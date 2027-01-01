@@ -64,9 +64,29 @@ adb shell cmd locale set-app-locales "$package" --user 0 --locales zh-Hans-CN
 adb shell cmd uimode night yes
 adb shell am force-stop "$package"
 adb shell am start -W -n "$package/.MainActivity"
-sleep 3
-if ! adb shell pidof "$package"; then
-    adb logcat -d -s AndroidRuntime:E | tail -60
-    exit 1
-fi
-adb exec-out screencap -p >build/previews/dark.png
+
+# Package changes can stall Pixel Launcher on a busy emulator. Capture only a
+# stable, focused app window and leave any app crash or ANR visible to the test.
+current_focus() {
+    adb shell dumpsys window | sed -n '/mCurrentFocus=/p'
+}
+for _ in {1..12}; do
+    sleep 2
+    adb shell pidof "$package" >/dev/null || break
+    focus=$(current_focus)
+    case "$focus" in
+        *"Not Responding: com.google.android.apps.nexuslauncher"*)
+            adb shell am force-stop com.google.android.apps.nexuslauncher
+            ;;
+        *" $package/"*"MainActivity"*)
+            adb exec-out screencap -p >build/dark.png
+            if [[ "$(current_focus)" == "$focus" && -s build/dark.png ]]; then
+                mv build/dark.png build/previews/
+                exit 0
+            fi
+            ;;
+    esac
+done
+current_focus
+adb logcat -d -s AndroidRuntime:E | tail -60
+exit 1
