@@ -1,0 +1,67 @@
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, android/native]
+    paths:
+      - 'android/**'
+      - 'ios/Config/AustStudy.h'
+      - 'product/entry/src/main/cpp/rust/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Android targets and test the shared Rust library
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          cargo test --locked --manifest-path ../product/entry/src/main/cpp/rust/Cargo.toml
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: Test and assemble the release
+        run: bash gradlew --no-daemon testDebugUnitTest assembleRelease assembleDebug assembleDebugAndroidTest
+      - name: Check package layout and 16 KB alignment
+        run: |
+          apk=$(find build/outputs/apk/release -name '*-unsigned.apk' -print -quit)
+          test -n "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -tq "$apk" "lib/$abi/libauststudy.so"
+          done
+          cp "$apk" build/AUSTHelper-unsigned.apk
+          sha256sum build/AUSTHelper-unsigned.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AUSTHelper-Android
+          path: android/build/AUSTHelper-unsigned.apk
+          compression-level: 0
+          if-no-files-found: error
+      - name: Verify Android UI, offline storage and JNI on an emulator
+        run: bash scripts/emulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Android-preview
+          path: |
+            android/build/previews/*.png
+            android/build/outputs/androidTest-results/connected/**/*.xml
+          if-no-files-found: ignore
