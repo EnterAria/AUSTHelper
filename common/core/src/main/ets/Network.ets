@@ -9,7 +9,7 @@ import { mobileJwClient } from "./MobileJwClient";
 import { getEmptyMobileJwSession, mobileJwSessionToUserInfo } from "./MobileJwTypes";
 import type { MobileJwBizTypeInfo, MobileJwCoursePlanCourse, MobileJwCoursePlanGroup, MobileJwCoursePlanResponse, MobileJwCourseTableItem, MobileJwCourseUnitItem, MobileJwExamTaskItem, MobileJwGradeLesson, MobileJwGradeResponse, MobileJwNamedItem, MobileJwRoomCampus, MobileJwRoomOccupancyDay, MobileJwRoomOccupancyRoom, MobileJwSemesterItem, MobileJwSemesterResponse, MobileJwSession, MobileJwUserDetailGroup, MobileJwUserDetailItem } from "./MobileJwTypes";
 import { cachedSchedule } from './Tools';
-import { getAutoLoginPassword, loadMobileSession, removeMobileSession, setAutoLoginPassword, storeMobileSession } from './MobileLoginStore';
+import { getAutoLoginKey, getAutoLoginPassword, loadMobileSession, removeMobileSession, setAutoLoginPassword, storeMobileSession } from './MobileLoginStore';
 
 @ObservedV2
 export class UserData {
@@ -179,7 +179,7 @@ export class Network {
         if (!account.trim() || !password || revision !== this.sessionRevision) {
             return false;
         }
-        return this.authenticate(account.trim(), password, revision);
+        return this.authenticate(account.trim(), password, revision, this.needsMobileJwKey() ? getAutoLoginKey() : '');
     }
 
     async restoreLoginState(): Promise<boolean> {
@@ -197,8 +197,12 @@ export class Network {
         }
     }
 
-    private async authenticate(account: string, password: string, revision: number): Promise<boolean> {
-        const session = await mobileJwClient.login(account, password);
+    needsMobileJwKey(): boolean {
+        return mobileJwClient.needsLoginKey();
+    }
+
+    private async authenticate(account: string, password: string, revision: number, loginKey: string): Promise<boolean> {
+        const session = await mobileJwClient.login(account, password, loginKey);
         if (!session || revision !== this.sessionRevision) {
             return false;
         }
@@ -218,12 +222,13 @@ export class Network {
         return true;
     }
 
-    async loginMobileJw(account: string, password: string, autoLogin: boolean = false): Promise<boolean> {
+    async loginMobileJw(account: string, password: string, autoLogin: boolean = false, loginKey: string = ''): Promise<boolean> {
         this.invalidateRequests();
         const revision = this.sessionRevision;
-        const success = await this.authenticate(account.trim(), password, revision);
+        const key = this.needsMobileJwKey() ? loginKey.trim() : '';
+        const success = await this.authenticate(account.trim(), password, revision, key);
         if (success && revision === this.sessionRevision) {
-            setAutoLoginPassword(autoLogin ? password : '');
+            setAutoLoginPassword(autoLogin ? password : '', autoLogin ? key : '');
             return true;
         }
         return false;

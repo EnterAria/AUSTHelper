@@ -173,15 +173,20 @@ export class MobileJwClient {
     return session;
   }
 
-  async login(account: string, password: string): Promise<MobileJwSession | undefined> {
-    if (MOBILE_JW_DEFAULT_SECRET.length === 0) {
+  needsLoginKey(): boolean {
+    return MOBILE_JW_DEFAULT_SECRET.length === 0;
+  }
+
+  async login(account: string, password: string, inputKey: string = ''): Promise<MobileJwSession | undefined> {
+    const key = MOBILE_JW_DEFAULT_SECRET || inputKey.trim();
+    if (key.length === 0) {
       return undefined;
     }
     const params: MobileJwParam[] = [
       new MobileJwParam('user_code', account),
       new MobileJwParam('passwd', this.base64Encode(password))
     ];
-    const text = await this.postBusiness('/login', MOBILE_JW_DEFAULT_SECRET, params, '');
+    const text = await this.postBusiness('/login', key, params, '');
     if (text === undefined || text.length === 0) {
       return undefined;
     }

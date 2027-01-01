@@ -18,18 +18,23 @@ struct LoginPage {
   aboutToDisappear(): void {
     this.active = false
     this.form.password = ''
+    this.form.loginKey = ''
     if (this.form.isLoading) {
       network.cancelLogin()
     }
   }
 
   private async doLogin(): Promise<void> {
+    if (network.needsMobileJwKey() && !this.form.loginKey.trim()) {
+      this.form.error = $r('app.string.login_key_hint')
+      return
+    }
     if (!this.form.begin()) {
       return
     }
     const account = this.form.account.trim()
     try {
-      const ok = await network.loginMobileJw(account, this.form.password, this.form.autoLogin)
+      const ok = await network.loginMobileJw(account, this.form.password, this.form.autoLogin, this.form.loginKey)
       if (!this.active) {
         return
       }
@@ -64,6 +69,7 @@ struct LoginPage {
     }) {
       LoginForm({
         form: this.form,
+        requestKey: network.needsMobileJwKey(),
         heading: $r('app.string.EntryAbility_label'),
         hint: $r('app.string.login_hint'),
         onSubmit: () => this.doLogin()

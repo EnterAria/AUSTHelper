@@ -917,6 +917,14 @@
       "value": "Check your connection and sign-in details, then try again."
     },
     {
+      "name": "login_key",
+      "value": "Academic API key"
+    },
+    {
+      "name": "login_key_hint",
+      "value": "Enter an authorized API key. Auto login stores your key and password securely on this device."
+    },
+    {
       "name": "login_auto_tip",
       "value": "Save the password securely on this device to renew expired sessions."
     },

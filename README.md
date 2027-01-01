@@ -52,7 +52,7 @@ $cfg = 'common/core/src/main/ets/LocalJwConfig.ets'
 if (!(Test-Path $cfg)) { Copy-Item "$cfg.example" $cfg }
 ```
 
-[配置模板](common/core/src/main/ets/LocalJwConfig.ets.example)中的空值足以完成编译。实际登录教务系统需要在本地 `LocalJwConfig.ets` 填入获授权的教务接口密钥 `MOBILE_JW_DEFAULT_SECRET`。此项与学生账号密码分开配置，Git 已忽略该本地文件。
+公开分发时使用空白[配置模板](common/core/src/main/ets/LocalJwConfig.ets.example)。安装后在教务登录页填写获授权的接口密钥。开启自动登录后，系统安全存储会把密钥和密码保存在该设备上，关闭自动登录或退出账号时清除。若在本地 `LocalJwConfig.ets` 预设密钥，编译后的安装包将包含该配置。
 
 ### 2. 安装依赖并编译
 

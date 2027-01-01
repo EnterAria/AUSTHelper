@@ -5,6 +5,7 @@ import { PAGE_START } from './PageDestination'
 export class LoginFormData {
   @Trace account: string
   @Trace password: string = ''
+  @Trace loginKey: string = ''
   @Trace autoLogin: boolean
   @Trace isLoading: boolean = false
   @Trace error: ResourceStr = ''
@@ -34,6 +35,7 @@ export struct LoginForm {
   @Param @Require heading: ResourceStr
   @Param @Require hint: Resource
   @Param accountHint: Resource = $r('app.string.account')
+  @Param requestKey: boolean = false
   @Event onSubmit: () => void
 
   build() {
@@ -77,12 +79,33 @@ export struct LoginForm {
             .height(50)
             .borderRadius(14)
             .backgroundColor($r('app.color.start_window_background'))
-            .enterKeyType(EnterKeyType.Done)
-            .onSubmit(() => this.onSubmit())
+            .enterKeyType(this.requestKey ? EnterKeyType.Next : EnterKeyType.Done)
+            .onSubmit(() => {
+              if (this.requestKey) {
+                this.getUIContext().getFocusController().requestFocus('loginKey')
+              } else {
+                this.onSubmit()
+              }
+            })
             .onChange((value: string) => {
               this.form.password = value
               this.form.error = ''
             })
+          if (this.requestKey) {
+            TextInput({ placeholder: $r('app.string.login_key'), text: this.form.loginKey })
+              .id('loginKey')
+              .type(InputType.Password)
+              .enableAutoFill(false)
+              .height(50)
+              .borderRadius(14)
+              .backgroundColor($r('app.color.start_window_background'))
+              .enterKeyType(EnterKeyType.Done)
+              .onSubmit(() => this.onSubmit())
+              .onChange((value: string) => {
+                this.form.loginKey = value
+                this.form.error = ''
+              })
+          }
           Row({ space: 10 }) {
             Text($r('app.string.auto_login')).layoutWeight(1).fontSize(16).fontWeight(FontWeight.Medium)
             Toggle({ type: ToggleType.Switch, isOn: this.form.autoLogin })
@@ -92,7 +115,8 @@ export struct LoginForm {
                 this.form.autoLogin = value
               })
           }.width('100%').margin({ top: 4 })
-          Text($r('app.string.login_auto_tip')).fontSize(13).fontColor($r('sys.color.font_secondary'))
+          Text(this.requestKey ? $r('app.string.login_key_hint') : $r('app.string.login_auto_tip'))
+            .fontSize(13).fontColor($r('sys.color.font_secondary'))
           if (this.form.error !== '') {
             Text(this.form.error).fontColor($r('sys.color.warning')).fontSize(14)
           }

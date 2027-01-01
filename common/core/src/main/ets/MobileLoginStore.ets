@@ -5,6 +5,7 @@ import { getEmptyMobileJwSession, MobileJwSession } from './MobileJwTypes';
 
 const SESSION = 'mobileJwSession';
 const PASSWORD = 'password';
+const LOGIN_KEY = 'mobileJwLoginKey';
 
 function assetKey(name: string): asset.AssetMap {
     const key: asset.AssetMap = new Map();
@@ -112,9 +113,17 @@ export function getAutoLoginPassword(): string {
     return readSecret(PASSWORD) || preferencesUtil.getPreferencesValue('aust', PASSWORD, '') as string;
 }
 
-export function setAutoLoginPassword(password: string): boolean {
-    const enabled = password.length > 0 && saveSecret(PASSWORD, password);
+export function getAutoLoginKey(): string {
+    return readSecret(LOGIN_KEY);
+}
+
+export function setAutoLoginPassword(password: string, loginKey: string = ''): boolean {
+    const enabled = password.length > 0 && saveSecret(PASSWORD, password)
+        && (!loginKey || saveSecret(LOGIN_KEY, loginKey));
     preferencesUtil.putPreferencesValue('aust', 'autoLogin', enabled);
+    if (!enabled || !loginKey) {
+        clearSecret(LOGIN_KEY);
+    }
     if (!enabled) {
         clearSecret(PASSWORD);
     }
