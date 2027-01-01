@@ -1,0 +1,40 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, ios/native]
+    paths:
+      - 'ios/**'
+      - 'product/entry/src/main/cpp/rust/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the toolchain and shared Rust library
+        run: |
+          xcodebuild -version
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          cargo test --locked --manifest-path product/entry/src/main/cpp/rust/Cargo.toml
+      - name: Test Swift and build for iPhone and Simulator
+        working-directory: ios
+        run: bash scripts/ci.sh
+      - name: Save the unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: AUSTHelper-iOS
+          path: ios/build/*.ipa
+          if-no-files-found: error
+          compression-level: 0
