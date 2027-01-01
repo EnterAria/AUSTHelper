@@ -45,6 +45,7 @@ struct RoomsView: View {
             else { ProgressView() }
         }
         .navigationTitle("空教室")
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: model.academic.signedIn) { await load() }
     }
 

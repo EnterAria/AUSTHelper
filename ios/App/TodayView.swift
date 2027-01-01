@@ -23,6 +23,7 @@ struct TodayView: View {
             .background(Color(uiColor: .systemGroupedBackground))
         }
         .navigationTitle("今天")
+        .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { model.tab = .account } label: { AvatarView(size: 32) }.accessibilityLabel("我的账号")

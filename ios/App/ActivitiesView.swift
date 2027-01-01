@@ -105,6 +105,7 @@ struct ActivitiesView: View {
                 .sheet(isPresented: $scan) { AttendanceView(expectedID: nil) }
             }
         }.navigationTitle("第二课堂")
+        .toolbarTitleDisplayMode(.inlineLarge)
     }
 
     private func load(page: Int) async {
@@ -299,6 +300,7 @@ private struct ActivityRecordView: View {
                 }.refreshable { await load() }
             } else { ProgressView() }
         }.navigationTitle("二课成绩")
+        .navigationBarTitleDisplayMode(.inline)
             .task(id: model.activities.signedIn) { await load() }
     }
 
