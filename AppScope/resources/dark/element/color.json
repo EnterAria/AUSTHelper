@@ -1,0 +1,56 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#10151F"
+    },
+    {
+      "name": "text_color",
+      "value": "#EDF2FC"
+    },
+    {
+      "name": "list_item_color",
+      "value": "#253146"
+    },
+    {
+      "name": "shadow_color",
+      "value": "#90000000"
+    },
+    {
+      "name": "main_color",
+      "value": "#95B8FF"
+    },
+    {
+      "name": "card_back_color",
+      "value": "#1B2433"
+    },
+    {
+      "name": "agenda_surface",
+      "value": "#12396F"
+    },
+    {
+      "name": "agenda_highlight",
+      "value": "#284CA2"
+    },
+    {
+      "name": "accent_indigo",
+      "value": "#C2B5FF"
+    },
+    {
+      "name": "brand_tint",
+      "value": "#223B60"
+    },
+    {
+      "name": "indigo_tint",
+      "value": "#332C54"
+    },
+    {
+      "name": "selected_material_tint",
+      "value": "#D02D56A9"
+    },
+    {
+      "name": "control_light",
+      "value": "#59618FD9"
+    }
+  ]
+}

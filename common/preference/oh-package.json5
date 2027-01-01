@@ -1,0 +1,9 @@
+{
+  "name": "preference",
+  "version": "1.0.0",
+  "description": "安理助手偏好设置与本地快照",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

@@ -1,0 +1,980 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "описание модуля"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "описание"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Помощник AUST"
+    },
+    {
+      "name": "settings",
+      "value": "Настройки"
+    },
+    {
+      "name": "login",
+      "value": "Войти"
+    },
+    {
+      "name": "logoff",
+      "value": "Выйти"
+    },
+    {
+      "name": "not_logged_in_yet",
+      "value": "Ещё не вошли"
+    },
+    {
+      "name": "go_login",
+      "value": "Перейти к входу"
+    },
+    {
+      "name": "good_morning",
+      "value": "Доброе утро"
+    },
+    {
+      "name": "good_noon",
+      "value": "Добрый день"
+    },
+    {
+      "name": "good_afternoon",
+      "value": "Добрый день"
+    },
+    {
+      "name": "good_night",
+      "value": "Добрый вечер"
+    },
+    {
+      "name": "exited",
+      "value": "Выход выполнен"
+    },
+    {
+      "name": "sure",
+      "value": "Подтвердить"
+    },
+    {
+      "name": "login_fail_tip",
+      "value": "Кажется, вход не удался"
+    },
+    {
+      "name": "refresh",
+      "value": "Обновить"
+    },
+    {
+      "name": "back",
+      "value": "Назад"
+    },
+    {
+      "name": "acquisition_failed",
+      "value": "Ошибка получения"
+    },
+    {
+      "name": "notice_and_announcement",
+      "value": "Уведомления и объявления"
+    },
+    {
+      "name": "academic_progress",
+      "value": "Учебный прогресс"
+    },
+    {
+      "name": "credit",
+      "value": "Кредиты"
+    },
+    {
+      "name": "subject",
+      "value": "Дисциплина"
+    },
+    {
+      "name": "gpa",
+      "value": "Средний балл"
+    },
+    {
+      "name": "ranking",
+      "value": "Рейтинг"
+    },
+    {
+      "name": "retry",
+      "value": "Повторить"
+    },
+    {
+      "name": "transcript",
+      "value": "Академическая справка"
+    },
+    {
+      "name": "exam_schedule",
+      "value": "Расписание экзаменов"
+    },
+    {
+      "name": "add_to_calendar",
+      "value": "Добавить в календарь"
+    },
+    {
+      "name": "exam",
+      "value": "Экзамен"
+    },
+    {
+      "name": "added_to_calendar",
+      "value": "Добавлено в календарь"
+    },
+    {
+      "name": "add_failed",
+      "value": "Ошибка добавления"
+    },
+    {
+      "name": "calendar_reason",
+      "value": "Для добавления в расписание"
+    },
+    {
+      "name": "personal_information",
+      "value": "Личная информация"
+    },
+    {
+      "name": "audit_result",
+      "value": "Результат проверки"
+    },
+    {
+      "name": "audit_time",
+      "value": "Время проверки"
+    },
+    {
+      "name": "audit_remark",
+      "value": "Примечание"
+    },
+    {
+      "name": "required_credit",
+      "value": "Требуемые кредиты"
+    },
+    {
+      "name": "completed_credit",
+      "value": "Набранные кредиты"
+    },
+    {
+      "name": "course_code",
+      "value": "Код курса"
+    },
+    {
+      "name": "no_module_detail",
+      "value": "Нет данных по модулям"
+    },
+    {
+      "name": "no_course_detail",
+      "value": "Нет данных по курсам"
+    },
+    {
+      "name": "major",
+      "value": "Специальность"
+    },
+    {
+      "name": "college",
+      "value": "Факультет"
+    },
+    {
+      "name": "student_id",
+      "value": "Студенческий билет"
+    },
+    {
+      "name": "grade",
+      "value": "Курс"
+    },
+    {
+      "name": "class",
+      "value": "Класс"
+    },
+    {
+      "name": "hello",
+      "value": "Привет"
+    },
+    {
+      "name": "school_timetable",
+      "value": "Расписание занятий"
+    },
+    {
+      "name": "free_room_query",
+      "value": "Free Classroom"
+    },
+    {
+      "name": "no_free_room",
+      "value": "No free classrooms match the current filters"
+    },
+    {
+      "name": "weekday_string",
+      "value": "Пн/Вт/Ср/Чт/Пт/Сб/Вс"
+    },
+    {
+      "name": "back_to_today",
+      "value": "На сегодня"
+    },
+    {
+      "name": "not_class",
+      "value": "Сегодня занятий нет"
+    },
+    {
+      "name": "no_schedule_needs_to_be_added",
+      "value": "Нет расписания для добавления"
+    },
+    {
+      "name": "permission_denied",
+      "value": "Нет разрешения"
+    },
+    {
+      "name": "adding_tip",
+      "value": "Добавление может занять время"
+    },
+    {
+      "name": "loading",
+      "value": "Загрузка"
+    },
+    {
+      "name": "expired",
+      "value": "Истекло"
+    },
+    {
+      "name": "day_later",
+      "value": "Через %s дней"
+    },
+    {
+      "name": "hour_later",
+      "value": "Через %s часов"
+    },
+    {
+      "name": "minute_later",
+      "value": "Через %s минут"
+    },
+    {
+      "name": "cancel",
+      "value": "Отмена"
+    },
+    {
+      "name": "login_expired_tip",
+      "value": "Сессия истекла. Войти снова?"
+    },
+    {
+      "name": "tip",
+      "value": "Подсказка"
+    },
+    {
+      "name": "unable_to_connect_to_the_server",
+      "value": "Ошибка подключения к серверу"
+    },
+    {
+      "name": "class_widget",
+      "value": "Виджет занятий"
+    },
+    {
+      "name": "exam_widget",
+      "value": "Виджет экзаменов"
+    },
+    {
+      "name": "not_exam",
+      "value": "Ближайших экзаменов нет"
+    },
+    {
+      "name": "evaluation_completed",
+      "value": "Оценка завершена"
+    },
+    {
+      "name": "evaluate_all",
+      "value": "Оценить все"
+    },
+    {
+      "name": "teaching_evaluation",
+      "value": "Оценка преподавания"
+    },
+    {
+      "name": "the_list_is_empty",
+      "value": "Список пуст"
+    },
+    {
+      "name": "export_cookies",
+      "value": "Экспорт Cookies"
+    },
+    {
+      "name": "warming",
+      "value": "Предупреждение"
+    },
+    {
+      "name": "export_cookies_warming",
+      "value": "Cookies дают доступ к вашему аккаунту. Продолжить?"
+    },
+    {
+      "name": "Login_with_cookies",
+      "value": "Войти через Cookies"
+    },
+    {
+      "name": "attempting_to_log_in",
+      "value": "Попытка входа"
+    },
+    {
+      "name": "auto",
+      "value": "Авто"
+    },
+    {
+      "name": "language",
+      "value": "Язык"
+    },
+    {
+      "name": "ignore",
+      "value": "Игнорировать"
+    },
+    {
+      "name": "cancel_ignore",
+      "value": "Отменить игнорирование"
+    },
+    {
+      "name": "auto_login",
+      "value": "Автоматическая регистрация"
+    },
+    {
+      "name": "account",
+      "value": "Номер счета"
+    },
+    {
+      "name": "password",
+      "value": "Пароль"
+    },
+    {
+      "name": "auto_login_tip",
+      "value": "Попытка автоматического входа, подождите"
+    },
+    {
+      "name": "auto_login_failed",
+      "value": "Автовход не удался, перенаправление на страницу входа"
+    },
+    {
+      "name": "navigating_to_eams",
+      "value": "Переход в учебную систему"
+    },
+    {
+      "name": "crawler_base",
+      "value": "Адрес краулера расписания"
+    },
+    {
+      "name": "crawler_base_placeholder",
+      "value": "Например: http://192.168.1.100:3000"
+    },
+    {
+      "name": "crawler_base_tip",
+      "value": "Необязательно. Используется только при сбое прямого запроса к системе."
+    },
+    {
+      "name": "experiment_reservation",
+      "value": "Экспериментальное бронирование"
+    },
+    {
+      "name": "seat_number",
+      "value": "Номер места"
+    },
+    {
+      "name": "semester_not_yet_begun",
+      "value": "Семестр не начался"
+    },
+    {
+      "name": "semester_ended",
+      "value": "Семестр окончен"
+    },
+    {
+      "name": "week",
+      "value": "неделя"
+    },
+    {
+      "name": "share",
+      "value": "поделиться"
+    },
+    {
+      "name": "second_classroom",
+      "value": "Внеучебная деятельность"
+    },
+    {
+      "name": "second_class_login_title",
+      "value": "Вход"
+    },
+    {
+      "name": "second_class_login_tip",
+      "value": "Вход с отдельным аккаунтом внеучебной деятельности. Учебное заведение: Аньхойский политехнический университет."
+    },
+    {
+      "name": "second_class_school",
+      "value": "Учебное заведение"
+    },
+    {
+      "name": "second_class_school_fixed",
+      "value": "Фиксировано"
+    },
+    {
+      "name": "second_class_account_hint",
+      "value": "Введите номер аккаунта"
+    },
+    {
+      "name": "second_class_overview",
+      "value": "Обзор"
+    },
+    {
+      "name": "second_class_square",
+      "value": "Мероприятия"
+    },
+    {
+      "name": "second_class_my_activities",
+      "value": "Мои мероприятия"
+    },
+    {
+      "name": "second_class_score_report",
+      "value": "Отчёт об успеваемости"
+    },
+    {
+      "name": "second_class_total_hours",
+      "value": "Всего часов"
+    },
+    {
+      "name": "second_class_credit",
+      "value": "Кредиты"
+    },
+    {
+      "name": "second_class_score",
+      "value": "Балл"
+    },
+    {
+      "name": "second_class_logout",
+      "value": "Выйти"
+    },
+    {
+      "name": "second_class_logged_out",
+      "value": "Выполнен выход"
+    },
+    {
+      "name": "second_class_login_first",
+      "value": "Нет входа во внеучебную деятельность"
+    },
+    {
+      "name": "second_class_enroll",
+      "value": "Записаться"
+    },
+    {
+      "name": "second_class_cancel_enroll",
+      "value": "Отменить запись"
+    },
+    {
+      "name": "second_class_enrolled",
+      "value": "Записан"
+    },
+    {
+      "name": "second_class_enroll_success",
+      "value": "Успешно записан"
+    },
+    {
+      "name": "second_class_cancel_success",
+      "value": "Запись отменена"
+    },
+    {
+      "name": "second_class_operate_fail",
+      "value": "Ошибка операции"
+    },
+    {
+      "name": "second_class_basic_info",
+      "value": "Основная информация"
+    },
+    {
+      "name": "second_class_intro",
+      "value": "Описание"
+    },
+    {
+      "name": "second_class_manager",
+      "value": "Администратор"
+    },
+    {
+      "name": "second_class_organizer",
+      "value": "Организатор"
+    },
+    {
+      "name": "second_class_activity_time",
+      "value": "Время проведения"
+    },
+    {
+      "name": "second_class_enroll_time",
+      "value": "Период записи"
+    },
+    {
+      "name": "second_class_location",
+      "value": "Место"
+    },
+    {
+      "name": "second_class_signup_count",
+      "value": "Записалось"
+    },
+    {
+      "name": "second_class_search",
+      "value": "Поиск"
+    },
+    {
+      "name": "second_class_search_hint",
+      "value": "Поиск мероприятий"
+    },
+    {
+      "name": "second_class_sort_hot",
+      "value": "Популярные"
+    },
+    {
+      "name": "second_class_sort_new",
+      "value": "Новые"
+    },
+    {
+      "name": "second_class_sort_start",
+      "value": "Скоро начало"
+    },
+    {
+      "name": "second_class_sort_hours",
+      "value": "Больше часов"
+    },
+    {
+      "name": "second_class_status_enrolling",
+      "value": "Идёт запись"
+    },
+    {
+      "name": "second_class_status_finished",
+      "value": "Завершено"
+    },
+    {
+      "name": "second_class_my_all",
+      "value": "Все"
+    },
+    {
+      "name": "second_class_status_wait_enroll",
+      "value": "Ожидают записи"
+    },
+    {
+      "name": "second_class_status_wait_start",
+      "value": "Ожидают начала"
+    },
+    {
+      "name": "second_class_status_running",
+      "value": "Идут"
+    },
+    {
+      "name": "second_class_no_activity",
+      "value": "Нет мероприятий"
+    },
+    {
+      "name": "second_class_no_more",
+      "value": "Больше нет"
+    },
+    {
+      "name": "second_class_classify_progress",
+      "value": "Прогресс по категориям"
+    },
+    {
+      "name": "second_class_qualified",
+      "value": "Выполнено"
+    },
+    {
+      "name": "second_class_not_qualified",
+      "value": "Не выполнено"
+    },
+    {
+      "name": "second_class_cancel_reason",
+      "value": "Причина (необязательно)"
+    },
+    {
+      "name": "second_class_activity_detail",
+      "value": "О мероприятии"
+    },
+    {
+      "name": "second_class_score_note",
+      "value": "Примечание: только для справки"
+    },
+    {
+      "name": "second_class_scan",
+      "value": "Скан отметки"
+    },
+    {
+      "name": "second_class_scan_tip",
+      "value": "Отсканируйте QR-код, показанный администратором, для отметки"
+    },
+    {
+      "name": "second_class_scan_start",
+      "value": "Начать сканирование"
+    },
+    {
+      "name": "second_class_scan_again",
+      "value": "Сканировать снова"
+    },
+    {
+      "name": "second_class_sign_success",
+      "value": "Отметка выполнена"
+    },
+    {
+      "name": "second_class_scan_invalid",
+      "value": "Некорректный QR-код отметки"
+    },
+    {
+      "name": "second_class_scan_fail",
+      "value": "Ошибка сканирования, повторите"
+    },
+    {
+      "name": "score_term_label",
+      "value": "%1$s–%2$s · Сем. %3$s"
+    },
+    {
+      "name": "lesson_week_empty",
+      "value": "На этой неделе занятий нет"
+    },
+    {
+      "name": "lesson_sign_in",
+      "value": "Войдите, чтобы увидеть расписание занятий и аудитории."
+    },
+    {
+      "name": "exam_sign_in",
+      "value": "Войдите, чтобы увидеть даты и места экзаменов."
+    },
+    {
+      "name": "second_class_sign_in",
+      "value": "Войдите в аккаунт внеучебной деятельности, чтобы увидеть свои часы и мероприятия."
+    },
+    {
+      "name": "avatar_change",
+      "value": "Изменить фото профиля"
+    },
+    {
+      "name": "avatar_choose",
+      "value": "Выбрать из галереи"
+    },
+    {
+      "name": "avatar_reset",
+      "value": "Восстановить стандартный аватар"
+    },
+    {
+      "name": "avatar_failed",
+      "value": "Не удалось обновить фото. Повторите попытку."
+    },
+    {
+      "name": "logs_clear",
+      "value": "Очистить журнал"
+    },
+    {
+      "name": "logs_export",
+      "value": "Экспортировать журнал"
+    },
+    {
+      "name": "score_all_terms",
+      "value": "Все семестры"
+    },
+    {
+      "name": "score_search",
+      "value": "Поиск по названию"
+    },
+    {
+      "name": "score_no_results",
+      "value": "Курсы не найдены"
+    },
+    {
+      "name": "score_empty",
+      "value": "Оценок пока нет"
+    },
+    {
+      "name": "score_count",
+      "value": "Оценок"
+    },
+    {
+      "name": "score_credits",
+      "value": "Кредиты курсов"
+    },
+    {
+      "name": "score_weighted_gpa",
+      "value": "Средний балл"
+    },
+    {
+      "name": "score_share_failed",
+      "value": "Не удалось поделиться"
+    },
+    {
+      "name": "exam_ongoing",
+      "value": "Идёт"
+    },
+    {
+      "name": "exam_finished",
+      "value": "Завершён"
+    },
+    {
+      "name": "exam_pending",
+      "value": "Время уточняется"
+    },
+    {
+      "name": "exam_cached",
+      "value": "Не удалось обновить. Показано сохранённое расписание."
+    },
+    {
+      "name": "room_today",
+      "value": "Сегодня"
+    },
+    {
+      "name": "room_start",
+      "value": "С занятия"
+    },
+    {
+      "name": "room_end",
+      "value": "По занятие"
+    },
+    {
+      "name": "room_building",
+      "value": "Корпус"
+    },
+    {
+      "name": "room_available",
+      "value": "Свободные аудитории"
+    },
+    {
+      "name": "room_until",
+      "value": "Свободно до"
+    },
+    {
+      "name": "room_floor",
+      "value": "Этаж"
+    },
+    {
+      "name": "room_capacity",
+      "value": "Мест"
+    },
+    {
+      "name": "room_change_filters",
+      "value": "Измените время, корпус или название аудитории."
+    },
+    {
+      "name": "room_search_hint",
+      "value": "Название или номер аудитории"
+    },
+    {
+      "name": "lesson_cache_fallback",
+      "value": "Не удалось обновить. Показано сохранённое расписание."
+    },
+    {
+      "name": "lesson_week_short",
+      "value": "%1$d нед."
+    },
+    {
+      "name": "lesson_week",
+      "value": "Неделя %s"
+    },
+    {
+      "name": "lesson_no_classes",
+      "value": "В этом семестре пока нет занятий"
+    },
+    {
+      "name": "lesson_no_more_today",
+      "value": "На сегодня занятий больше нет"
+    },
+    {
+      "name": "copied",
+      "value": "Скопировано"
+    },
+    {
+      "name": "copy_failed",
+      "value": "Не удалось скопировать"
+    },
+    {
+      "name": "home_now",
+      "value": "Сейчас"
+    },
+    {
+      "name": "home_next",
+      "value": "Следующее занятие"
+    },
+    {
+      "name": "home_today",
+      "value": "Занятия сегодня"
+    },
+    {
+      "name": "home_next_exam",
+      "value": "Ближайший экзамен"
+    },
+    {
+      "name": "home_open_schedule",
+      "value": "Расписание на неделю"
+    },
+    {
+      "name": "home_unavailable",
+      "value": "Не удалось загрузить занятия"
+    },
+    {
+      "name": "home_saved",
+      "value": "Сохранено"
+    },
+    {
+      "name": "home_offline",
+      "value": "Нет связи с учебной системой"
+    },
+    {
+      "name": "home_login_title",
+      "value": "Вход в учебную систему"
+    },
+    {
+      "name": "home_login_desc",
+      "value": "Занятия, экзамены и успеваемость в одном месте."
+    },
+    {
+      "name": "home_grade_only",
+      "value": "По имеющимся оценкам"
+    },
+    {
+      "name": "home_courses",
+      "value": "Сдано"
+    },
+    {
+      "name": "home_exam_empty",
+      "value": "Нет запланированных экзаменов"
+    },
+    {
+      "name": "login_hint",
+      "value": "Войдите с учётной записью учебной системы AUST."
+    },
+    {
+      "name": "login_fill",
+      "value": "Введите логин и пароль."
+    },
+    {
+      "name": "login_error",
+      "value": "Проверьте подключение, логин и пароль."
+    },
+    {
+      "name": "login_auto_tip",
+      "value": "Сохранить пароль в защищённом хранилище устройства для повторного входа."
+    },
+    {
+      "name": "login_save_failed",
+      "value": "Вход выполнен, но данные для автовхода не сохранены."
+    },
+    {
+      "name": "logout_confirm",
+      "value": "Выйти и удалить с устройства данные входа, расписание и экзамены?"
+    },
+    {
+      "name": "login_edit",
+      "value": "Войти снова или сменить аккаунт"
+    },
+    {
+      "name": "name",
+      "value": "Имя"
+    },
+    {
+      "name": "view_details",
+      "value": "Подробнее"
+    },
+    {
+      "name": "basic_information",
+      "value": "Основные сведения"
+    },
+    {
+      "name": "academic_status",
+      "value": "Статус обучения"
+    },
+    {
+      "name": "english_name",
+      "value": "Имя на английском"
+    },
+    {
+      "name": "gender",
+      "value": "Пол"
+    },
+    {
+      "name": "school_system",
+      "value": "Срок обучения"
+    },
+    {
+      "name": "education_level",
+      "value": "Уровень образования"
+    },
+    {
+      "name": "study_form",
+      "value": "Форма обучения"
+    },
+    {
+      "name": "campus",
+      "value": "Кампус"
+    },
+    {
+      "name": "enrollment_date",
+      "value": "Дата зачисления"
+    },
+    {
+      "name": "graduation_date",
+      "value": "Дата выпуска"
+    },
+    {
+      "name": "student_status",
+      "value": "Статус студента"
+    },
+    {
+      "name": "is_registered",
+      "value": "Состоит на учёте"
+    },
+    {
+      "name": "is_on_campus",
+      "value": "В кампусе"
+    },
+    {
+      "name": "status_effective_date",
+      "value": "Дата изменения статуса"
+    },
+    {
+      "name": "remaining_credit",
+      "value": "Осталось кредитов"
+    },
+    {
+      "name": "remaining_subject",
+      "value": "Осталось дисциплин"
+    },
+    {
+      "name": "module_progress",
+      "value": "Модули"
+    },
+    {
+      "name": "diagnostic_logs",
+      "value": "Журнал диагностики"
+    },
+    {
+      "name": "second_class_hours",
+      "value": "Часы"
+    },
+    {
+      "name": "second_class_active",
+      "value": "Актуальные"
+    },
+    {
+      "name": "second_class_reset",
+      "value": "Сбросить фильтры"
+    },
+    {
+      "name": "second_class_full",
+      "value": "Мест нет"
+    },
+    {
+      "name": "second_class_closed",
+      "value": "Регистрация закрыта"
+    },
+    {
+      "name": "second_class_pending",
+      "value": "На рассмотрении"
+    },
+    {
+      "name": "second_class_confirm_logout",
+      "value": "Чтобы снова увидеть часы и свои мероприятия, потребуется войти в систему."
+    },
+    {
+      "name": "second_class_no_match",
+      "value": "Подходящих мероприятий нет"
+    },
+    {
+      "name": "second_class_no_record",
+      "value": "Часы пока не начислены"
+    },
+    {
+      "name": "second_class_completed",
+      "value": "Выполнено %1$d из %2$d"
+    },
+    {
+      "name": "second_class_unavailable",
+      "value": "Регистрация недоступна"
+    }
+  ]
+}

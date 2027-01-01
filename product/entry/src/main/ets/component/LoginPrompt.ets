@@ -1,0 +1,27 @@
+@ComponentV2
+export struct LoginPrompt {
+  @Param @Require icon: Resource
+  @Param @Require message: Resource
+  @Event onLogin: () => void
+
+  build() {
+    Column({ space: 16 }) {
+      Stack() {
+        SymbolGlyph(this.icon).fontSize(32).fontColor([$r('app.color.main_color')])
+      }
+      .size({ width: 72, height: 72 })
+      .backgroundColor($r('app.color.brand_tint'))
+      .borderRadius(24)
+      .accessibilityLevel('no')
+      Text(this.message)
+        .fontSize(16).fontColor($r('app.color.text_color'))
+        .textAlign(TextAlign.Center).constraintSize({ maxWidth: 288 })
+      Button($r('app.string.go_login'))
+        .fontSize(16).fontColor(Color.White).backgroundColor($r('app.color.agenda_surface'))
+        .constraintSize({ minWidth: 144, minHeight: 46 })
+        .onClick(() => this.onLogin())
+    }
+    .width('100%')
+    .padding({ left: 20, right: 20 })
+  }
+}

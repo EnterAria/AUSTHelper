@@ -1,0 +1,84 @@
+{
+  "routerMap": [
+    {
+      "name": "loginPage",
+      "pageSourceFile": "src/main/ets/pages/LoginPage.ets",
+      "buildFunction": "loginPageBuilder"
+    },
+    {
+      "name": "settingsPage",
+      "pageSourceFile": "src/main/ets/pages/SettingsPage.ets",
+      "buildFunction": "settingsPageBuilder"
+    },
+    {
+      "name": "profilePage",
+      "pageSourceFile": "src/main/ets/pages/ProfilePage.ets",
+      "buildFunction": "profilePageBuilder"
+    },
+    {
+      "name": "academicProgressPage",
+      "pageSourceFile": "src/main/ets/pages/AcademicProgressPage.ets",
+      "buildFunction": "academicProgressPageBuilder"
+    },
+    {
+      "name": "academicModulePage",
+      "pageSourceFile": "src/main/ets/pages/AcademicModulePage.ets",
+      "buildFunction": "academicModulePageBuilder"
+    },
+    {
+      "name": "academicCoursePage",
+      "pageSourceFile": "src/main/ets/pages/AcademicCoursePage.ets",
+      "buildFunction": "academicCoursePageBuilder"
+    },
+    {
+      "name": "logPage",
+      "pageSourceFile": "src/main/ets/pages/LogPage.ets",
+      "buildFunction": "logPageBuilder"
+    },
+    {
+      "name": "scorePage",
+      "pageSourceFile": "src/main/ets/pages/ScorePage.ets",
+      "buildFunction": "scorePageBuilder"
+    },
+    {
+      "name": "examPage",
+      "pageSourceFile": "src/main/ets/pages/ExamPage.ets",
+      "buildFunction": "examPageBuilder"
+    },
+    {
+      "name": "lessonPage",
+      "pageSourceFile": "src/main/ets/pages/LessonPage.ets",
+      "buildFunction": "lessonPageBuilder"
+    },
+    {
+      "name": "freeRoomPage",
+      "pageSourceFile": "src/main/ets/pages/FreeRoomPage.ets",
+      "buildFunction": "freeRoomPageBuilder"
+    },
+    {
+      "name": "secondClassPage",
+      "pageSourceFile": "src/main/ets/pages/SecondClassHomePage.ets",
+      "buildFunction": "secondClassPageBuilder"
+    },
+    {
+      "name": "secondClassLoginPage",
+      "pageSourceFile": "src/main/ets/pages/SecondClassLoginPage.ets",
+      "buildFunction": "secondClassLoginPageBuilder"
+    },
+    {
+      "name": "secondClassActivityDetail",
+      "pageSourceFile": "src/main/ets/pages/SecondClassActivityDetailPage.ets",
+      "buildFunction": "secondClassActivityDetailBuilder"
+    },
+    {
+      "name": "secondClassScan",
+      "pageSourceFile": "src/main/ets/pages/SecondClassScanPage.ets",
+      "buildFunction": "secondClassScanBuilder"
+    },
+    {
+      "name": "secondClassScorePage",
+      "pageSourceFile": "src/main/ets/pages/SecondClassScorePage.ets",
+      "buildFunction": "secondClassScorePageBuilder"
+    }
+  ]
+}

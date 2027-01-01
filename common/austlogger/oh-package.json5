@@ -1,0 +1,9 @@
+{
+  "name": "austlogger",
+  "version": "1.0.0",
+  "description": "一个轻量级日志模块，提供最基础的日志记录功能以及一个简单的日志查看器UI",
+  "main": "Index.ets",
+  "author": "AUST",
+  "license": "GPL-3.0",
+  "dependencies": {}
+}

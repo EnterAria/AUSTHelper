@@ -1,0 +1,12 @@
+{
+  "name": "core",
+  "version": "1.0.0",
+  "description": "教务与第二课堂客户端及会话管理",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "preference": "file:../preference",
+    "austlogger": "file:../austlogger"
+  }
+}

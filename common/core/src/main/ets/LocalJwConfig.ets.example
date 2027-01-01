@@ -1,0 +1,1 @@
+export const MOBILE_JW_DEFAULT_SECRET: string = '';

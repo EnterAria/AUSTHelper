@@ -1,0 +1,83 @@
+<p align="center">
+  <img src="AppScope/resources/base/media/app_icon.png" alt="安理助手应用图标" width="88">
+</p>
+
+<h1 align="center">安理助手 · AUST Helper</h1>
+
+<p align="center">
+  <img alt="应用版本 2.1.0" src="https://img.shields.io/badge/版本-2.1.0-085496">
+  <img alt="HarmonyOS SDK 26" src="https://img.shields.io/badge/HarmonyOS-SDK%2026-1556b0">
+  <a href="LICENSE"><img alt="MITNC-1.1" src="https://img.shields.io/badge/License-MITNC--1.1-6750a4"></a>
+</p>
+
+安理助手是面向安徽理工大学学生的第三方 HarmonyOS 应用。打开首页就能看到正在上的课、下一节课的教室和最近一场考试。课间想找地方自习，可以按教学楼和节次查询空教室，查看每间教室能连续使用到第几节。
+
+## 功能
+
+| 场景 | 可以做什么 |
+| --- | --- |
+| 课程与考试 | 按周查看课表和作息时间，查看考试时间与地点，添加到系统日历，使用课程和考试桌面卡片 |
+| 成绩与学业 | 按学期或课程名筛选成绩，查看筛选结果的学分与加权绩点，核对培养方案和学业进度 |
+| 空教室 | 按日期、起止节次、教学楼和教室名称筛选，查看楼层、容量和连续空闲时段 |
+| 第二课堂 | 查询分类学时和二课成绩，搜索活动、报名或取消报名，扫描管理员出示的二维码签到或签退 |
+
+**加权绩点**按筛选范围内的课程学分加权计算。尚未发布绩点的课程只计入学分合计，已经发布的零绩点会参与加权。学业认定以教务系统为准。
+
+## 账号和本地数据
+
+- **教务系统**使用安徽理工大学教务账号。开启自动登录后，应用可在会话失效时使用本机安全存储中的凭据续登。同步失败时，课表和考试页可显示上次保存的数据。
+- **第二课堂**使用智慧共青团的独立账号，学校已设为安徽理工大学。可在第二课堂中单独退出登录。
+- **旧版课表服务**仅用于历史 EAMS 流程。日常使用可以将设置中的“课表爬虫地址”留空。
+
+## 从源码构建
+
+准备 DevEco Studio、HarmonyOS 26.0.0 SDK（含 Native 工具链）、Rust 和 Cargo。下列命令在 PowerShell 中执行，需要能从 PATH 调用 Git、Rustup、OHPM 和 DevEco CLI。
+
+### 1. 获取代码并准备本地配置
+
+```powershell
+git clone https://github.com/EnterAria/AUSTHelper.git
+cd AUSTHelper
+$cfg = 'common/core/src/main/ets/LocalJwConfig.ets'
+if (!(Test-Path $cfg)) { Copy-Item "$cfg.example" $cfg }
+```
+
+[配置模板](common/core/src/main/ets/LocalJwConfig.ets.example)中的空值足以完成编译。实际登录教务系统需要在本地 `LocalJwConfig.ets` 填入获授权的教务接口密钥 `MOBILE_JW_DEFAULT_SECRET`。此项与学生账号密码分开配置，Git 已忽略该本地文件。
+
+### 2. 安装依赖并编译
+
+```powershell
+rustup target add aarch64-unknown-linux-ohos x86_64-unknown-linux-ohos
+ohpm install
+devecocli build --modules entry
+```
+
+CMake 会调用 Cargo 构建 ARM64 和 x86_64 静态库。默认未签名产物位于 `product/entry/build/default/outputs/default/entry-default-unsigned.hap`。
+
+也可以在 DevEco Studio 打开仓库根目录，完成工程同步后运行 `entry`。真机调试前，在 **Project Structure → Signing Configs** 中配置自己的调试签名。提交改动前请检查 `build-profile.json5`，确保其中只包含可公开的构建设置。
+
+### 3. 运行计算模块测试
+
+在已配置原生链接器的开发终端中执行以下命令，覆盖绩点计算和教室连续空闲时段判断。
+
+```powershell
+cargo test --offline --locked --manifest-path product/entry/src/main/cpp/rust/Cargo.toml
+```
+
+## 源码导航
+
+| 目录 | 职责 |
+| --- | --- |
+| [product/entry/src/main/ets](product/entry/src/main/ets) | ArkUI 页面、路由、桌面卡片和日历交互 |
+| [product/entry/src/main/cpp](product/entry/src/main/cpp) | Rust 计算模块及 C++ Node-API 绑定 |
+| [common/core](common/core) | 教务和第二课堂客户端、会话管理、系统安全存储与数据解析 |
+| [common/preference](common/preference) | 本地偏好设置与数据快照 |
+| [common/austlogger](common/austlogger) | 诊断日志与查看界面 |
+
+## 来源与许可
+
+本项目由社区独立开发，早期前端基于鱼Salmon 的 [HLJUHelper](https://gitcode.com/LiquidStudio/HLJUHelper) 改造。感谢原作者和历次贡献者。
+
+- 本项目原创且有权授权的部分采用 [MIT + No Capture 1.1](LICENSE)（`MITNC-1.1`）。这是一份源码可见许可，允许符合条款的使用者修改、分发和商用。排除条款以许可证全文为准。
+- HLJUHelper 原有 MIT 代码保留[原作者版权与 MIT 许可](LICENSES/mit.txt)。`common/core` 和 `common/preference` 按各模块声明沿用 [Apache-2.0](LICENSES/apache-2.0.txt)，由 SalmonLogger 改造的 `common/austlogger` 沿用 [GPL-3.0](LICENSES/gpl-3.0.txt)。再分发时请一并查阅所含模块的许可条款。
+- 学校标识、平台名称和教务数据的权利归各自权利人所有。

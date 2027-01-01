@@ -1,0 +1,980 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "AUST Assistant"
+    },
+    {
+      "name": "settings",
+      "value": "Settings"
+    },
+    {
+      "name": "login",
+      "value": "Login"
+    },
+    {
+      "name": "logoff",
+      "value": "Logoff"
+    },
+    {
+      "name": "not_logged_in_yet",
+      "value": "Not logged in yet."
+    },
+    {
+      "name": "go_login",
+      "value": "Go login"
+    },
+    {
+      "name": "good_morning",
+      "value": "Good morning"
+    },
+    {
+      "name": "good_noon",
+      "value": "Good noon"
+    },
+    {
+      "name": "good_afternoon",
+      "value": "Good afternoon"
+    },
+    {
+      "name": "good_night",
+      "value": "Good night"
+    },
+    {
+      "name": "exited",
+      "value": "Exited"
+    },
+    {
+      "name": "sure",
+      "value": "Sure"
+    },
+    {
+      "name": "login_fail_tip",
+      "value": "It seems that the login has not been successful yet"
+    },
+    {
+      "name": "refresh",
+      "value": "Refresh"
+    },
+    {
+      "name": "back",
+      "value": "Back"
+    },
+    {
+      "name": "acquisition_failed",
+      "value": "Acquisition failed"
+    },
+    {
+      "name": "notice_and_announcement",
+      "value": "Notice and Announcement"
+    },
+    {
+      "name": "academic_progress",
+      "value": "Academic progress"
+    },
+    {
+      "name": "credit",
+      "value": "Credit"
+    },
+    {
+      "name": "subject",
+      "value": "Subject"
+    },
+    {
+      "name": "gpa",
+      "value": "GPA"
+    },
+    {
+      "name": "ranking",
+      "value": "Ranking"
+    },
+    {
+      "name": "retry",
+      "value": "Retry"
+    },
+    {
+      "name": "transcript",
+      "value": "Transcript"
+    },
+    {
+      "name": "exam_schedule",
+      "value": "Exam schedule"
+    },
+    {
+      "name": "add_to_calendar",
+      "value": "Add to Calendar"
+    },
+    {
+      "name": "exam",
+      "value": "Exam"
+    },
+    {
+      "name": "added_to_calendar",
+      "value": "Added to calendar"
+    },
+    {
+      "name": "add_failed",
+      "value": "Add failed"
+    },
+    {
+      "name": "calendar_reason",
+      "value": "Used to add a schedule"
+    },
+    {
+      "name": "personal_information",
+      "value": "Personal Information"
+    },
+    {
+      "name": "major",
+      "value": "Major"
+    },
+    {
+      "name": "college",
+      "value": "College"
+    },
+    {
+      "name": "student_id",
+      "value": "Student ID"
+    },
+    {
+      "name": "grade",
+      "value": "Grade"
+    },
+    {
+      "name": "class",
+      "value": "Class"
+    },
+    {
+      "name": "name",
+      "value": "Name"
+    },
+    {
+      "name": "view_details",
+      "value": "View Details"
+    },
+    {
+      "name": "basic_information",
+      "value": "Basic Information"
+    },
+    {
+      "name": "academic_status",
+      "value": "Academic Status"
+    },
+    {
+      "name": "english_name",
+      "value": "English Name"
+    },
+    {
+      "name": "gender",
+      "value": "Gender"
+    },
+    {
+      "name": "school_system",
+      "value": "School System"
+    },
+    {
+      "name": "education_level",
+      "value": "Education Level"
+    },
+    {
+      "name": "study_form",
+      "value": "Study Form"
+    },
+    {
+      "name": "campus",
+      "value": "Campus"
+    },
+    {
+      "name": "enrollment_date",
+      "value": "Enrollment Date"
+    },
+    {
+      "name": "graduation_date",
+      "value": "Graduation Date"
+    },
+    {
+      "name": "student_status",
+      "value": "Student Status"
+    },
+    {
+      "name": "is_registered",
+      "value": "Registered"
+    },
+    {
+      "name": "is_on_campus",
+      "value": "On Campus"
+    },
+    {
+      "name": "status_effective_date",
+      "value": "Status Effective Date"
+    },
+    {
+      "name": "remaining_credit",
+      "value": "Remaining Credit"
+    },
+    {
+      "name": "remaining_subject",
+      "value": "Remaining Subjects"
+    },
+    {
+      "name": "module_progress",
+      "value": "Module Progress"
+    },
+    {
+      "name": "audit_result",
+      "value": "Review Result"
+    },
+    {
+      "name": "audit_time",
+      "value": "Review Time"
+    },
+    {
+      "name": "audit_remark",
+      "value": "Remark"
+    },
+    {
+      "name": "required_credit",
+      "value": "Required Credit"
+    },
+    {
+      "name": "completed_credit",
+      "value": "Completed Credit"
+    },
+    {
+      "name": "course_code",
+      "value": "Course Code"
+    },
+    {
+      "name": "no_module_detail",
+      "value": "No module details"
+    },
+    {
+      "name": "no_course_detail",
+      "value": "No course details"
+    },
+    {
+      "name": "diagnostic_logs",
+      "value": "Diagnostic Logs"
+    },
+    {
+      "name": "hello",
+      "value": "Hello"
+    },
+    {
+      "name": "school_timetable",
+      "value": "School Timetable"
+    },
+    {
+      "name": "free_room_query",
+      "value": "Free Classroom"
+    },
+    {
+      "name": "no_free_room",
+      "value": "No free classrooms match the current filters"
+    },
+    {
+      "name": "weekday_string",
+      "value": "Mon/Tue/Wed/Thu/Fri/Sat/Sun"
+    },
+    {
+      "name": "back_to_today",
+      "value": "Back to today"
+    },
+    {
+      "name": "not_class",
+      "value": "There are no classes today."
+    },
+    {
+      "name": "no_schedule_needs_to_be_added",
+      "value": "No schedule needs to be added"
+    },
+    {
+      "name": "permission_denied",
+      "value": "Permission denied"
+    },
+    {
+      "name": "adding_tip",
+      "value": "Adding, may take some time"
+    },
+    {
+      "name": "loading",
+      "value": "Loading..."
+    },
+    {
+      "name": "expired",
+      "value": "Expired"
+    },
+    {
+      "name": "cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "day_later",
+      "value": "%s day later"
+    },
+    {
+      "name": "hour_later",
+      "value": "%s hour later"
+    },
+    {
+      "name": "minute_later",
+      "value": "%s minute later "
+    },
+    {
+      "name": "login_expired_tip",
+      "value": "The login status may have expired. Login again?"
+    },
+    {
+      "name": "tip",
+      "value": "Tip"
+    },
+    {
+      "name": "unable_to_connect_to_the_server",
+      "value": "Unable to connect to the server"
+    },
+    {
+      "name": "class_widget",
+      "value": "Course widget"
+    },
+    {
+      "name": "exam_widget",
+      "value": "Exam widget"
+    },
+    {
+      "name": "not_exam",
+      "value": "There haven't been any exams recently"
+    },
+    {
+      "name": "evaluation_completed",
+      "value": "Evaluation completed"
+    },
+    {
+      "name": "evaluate_all",
+      "value": "Evaluate all"
+    },
+    {
+      "name": "teaching_evaluation",
+      "value": "Teaching evaluation"
+    },
+    {
+      "name": "the_list_is_empty",
+      "value": "The list is empty"
+    },
+    {
+      "name": "export_cookies",
+      "value": "Export cookies"
+    },
+    {
+      "name": "warming",
+      "value": "Warming"
+    },
+    {
+      "name": "export_cookies_warming",
+      "value": "Others can access your account through this cookie. Do you want to continue?"
+    },
+    {
+      "name": "Login_with_cookies",
+      "value": "Login with cookies"
+    },
+    {
+      "name": "attempting_to_log_in",
+      "value": "Attempting to log in"
+    },
+    {
+      "name": "auto",
+      "value": "Auto"
+    },
+    {
+      "name": "language",
+      "value": "Language"
+    },
+    {
+      "name": "ignore",
+      "value": "Ignore"
+    },
+    {
+      "name": "cancel_ignore",
+      "value": "Cancel ignore"
+    },
+    {
+      "name": "auto_login",
+      "value": "Auto login"
+    },
+    {
+      "name": "account",
+      "value": "Account"
+    },
+    {
+      "name": "password",
+      "value": "Password"
+    },
+    {
+      "name": "auto_login_tip",
+      "value": "We are attempting automatic login, please wait"
+    },
+    {
+      "name": "auto_login_failed",
+      "value": "Auto login failed, redirecting to login page"
+    },
+    {
+      "name": "navigating_to_eams",
+      "value": "Navigating to academic system"
+    },
+    {
+      "name": "crawler_base",
+      "value": "Course crawler endpoint"
+    },
+    {
+      "name": "crawler_base_placeholder",
+      "value": "e.g. http://192.168.1.100:3000"
+    },
+    {
+      "name": "crawler_base_tip",
+      "value": "Optional. Used only when direct course-table requests fail."
+    },
+    {
+      "name": "experiment_reservation",
+      "value": "Experiment reservation"
+    },
+    {
+      "name": "seat_number",
+      "value": "Seat number"
+    },
+    {
+      "name": "semester_ended",
+      "value": "The semester has ended"
+    },
+    {
+      "name": "semester_not_yet_begun",
+      "value": "The semester has not yet begun"
+    },
+    {
+      "name": "week",
+      "value": "Week"
+    },
+    {
+      "name": "share",
+      "value": "Share"
+    },
+    {
+      "name": "second_classroom",
+      "value": "Second Classroom"
+    },
+    {
+      "name": "second_class_login_title",
+      "value": "Second Classroom Login"
+    },
+    {
+      "name": "second_class_login_tip",
+      "value": "Log in with your independent Second Classroom (Smart Youth League) account. The school is fixed to Anhui University of Science and Technology."
+    },
+    {
+      "name": "second_class_school",
+      "value": "School"
+    },
+    {
+      "name": "second_class_school_fixed",
+      "value": "Fixed"
+    },
+    {
+      "name": "second_class_account_hint",
+      "value": "Enter Second Classroom account"
+    },
+    {
+      "name": "second_class_overview",
+      "value": "Overview"
+    },
+    {
+      "name": "second_class_square",
+      "value": "Activities"
+    },
+    {
+      "name": "second_class_my_activities",
+      "value": "My Activities"
+    },
+    {
+      "name": "second_class_score_report",
+      "value": "Score Report"
+    },
+    {
+      "name": "second_class_total_hours",
+      "value": "Total Hours"
+    },
+    {
+      "name": "second_class_credit",
+      "value": "Credits"
+    },
+    {
+      "name": "second_class_score",
+      "value": "Score"
+    },
+    {
+      "name": "second_class_logout",
+      "value": "Log out of Second Classroom"
+    },
+    {
+      "name": "second_class_logged_out",
+      "value": "Logged out"
+    },
+    {
+      "name": "second_class_login_first",
+      "value": "Second Classroom is not logged in"
+    },
+    {
+      "name": "second_class_enroll",
+      "value": "Enroll Now"
+    },
+    {
+      "name": "second_class_cancel_enroll",
+      "value": "Cancel Enrollment"
+    },
+    {
+      "name": "second_class_enrolled",
+      "value": "Enrolled"
+    },
+    {
+      "name": "second_class_enroll_success",
+      "value": "Enrolled successfully"
+    },
+    {
+      "name": "second_class_cancel_success",
+      "value": "Enrollment canceled"
+    },
+    {
+      "name": "second_class_operate_fail",
+      "value": "Operation failed"
+    },
+    {
+      "name": "second_class_basic_info",
+      "value": "Basic Info"
+    },
+    {
+      "name": "second_class_intro",
+      "value": "Introduction"
+    },
+    {
+      "name": "second_class_manager",
+      "value": "Manager"
+    },
+    {
+      "name": "second_class_organizer",
+      "value": "Organizer"
+    },
+    {
+      "name": "second_class_activity_time",
+      "value": "Activity Time"
+    },
+    {
+      "name": "second_class_enroll_time",
+      "value": "Enrollment Time"
+    },
+    {
+      "name": "second_class_location",
+      "value": "Location"
+    },
+    {
+      "name": "second_class_signup_count",
+      "value": "Enrolled"
+    },
+    {
+      "name": "second_class_search",
+      "value": "Search"
+    },
+    {
+      "name": "second_class_search_hint",
+      "value": "Search activities"
+    },
+    {
+      "name": "second_class_sort_hot",
+      "value": "Hottest"
+    },
+    {
+      "name": "second_class_sort_new",
+      "value": "Newest"
+    },
+    {
+      "name": "second_class_sort_start",
+      "value": "Starting Soon"
+    },
+    {
+      "name": "second_class_sort_hours",
+      "value": "Most Hours"
+    },
+    {
+      "name": "second_class_status_enrolling",
+      "value": "Enrolling"
+    },
+    {
+      "name": "second_class_status_finished",
+      "value": "Finished"
+    },
+    {
+      "name": "second_class_my_all",
+      "value": "All"
+    },
+    {
+      "name": "second_class_status_wait_enroll",
+      "value": "To Enroll"
+    },
+    {
+      "name": "second_class_status_wait_start",
+      "value": "To Start"
+    },
+    {
+      "name": "second_class_status_running",
+      "value": "Ongoing"
+    },
+    {
+      "name": "second_class_no_activity",
+      "value": "No activities"
+    },
+    {
+      "name": "second_class_no_more",
+      "value": "No more"
+    },
+    {
+      "name": "second_class_classify_progress",
+      "value": "Category Progress"
+    },
+    {
+      "name": "second_class_qualified",
+      "value": "Completed"
+    },
+    {
+      "name": "second_class_not_qualified",
+      "value": "Incomplete"
+    },
+    {
+      "name": "second_class_cancel_reason",
+      "value": "Reason (optional)"
+    },
+    {
+      "name": "second_class_activity_detail",
+      "value": "Activity Detail"
+    },
+    {
+      "name": "second_class_score_note",
+      "value": "Note: for reference only, follow the school's official policy"
+    },
+    {
+      "name": "second_class_scan",
+      "value": "Scan to Sign In"
+    },
+    {
+      "name": "second_class_scan_tip",
+      "value": "Scan the QR code shown by the activity manager to sign in/out"
+    },
+    {
+      "name": "second_class_scan_start",
+      "value": "Start Scanning"
+    },
+    {
+      "name": "second_class_scan_again",
+      "value": "Scan Again"
+    },
+    {
+      "name": "second_class_sign_success",
+      "value": "Signed in/out successfully"
+    },
+    {
+      "name": "second_class_scan_invalid",
+      "value": "Not a valid sign-in QR code"
+    },
+    {
+      "name": "second_class_scan_fail",
+      "value": "Scan failed, please try again"
+    },
+    {
+      "name": "score_term_label",
+      "value": "%1$s–%2$s · Term %3$s"
+    },
+    {
+      "name": "lesson_week_empty",
+      "value": "No classes this week"
+    },
+    {
+      "name": "lesson_sign_in",
+      "value": "Sign in to see your weekly timetable and classrooms."
+    },
+    {
+      "name": "exam_sign_in",
+      "value": "Sign in to see exam dates and locations."
+    },
+    {
+      "name": "second_class_sign_in",
+      "value": "Use your Second Classroom account to see your hours and activities."
+    },
+    {
+      "name": "avatar_change",
+      "value": "Change profile photo"
+    },
+    {
+      "name": "avatar_choose",
+      "value": "Choose from Gallery"
+    },
+    {
+      "name": "avatar_reset",
+      "value": "Restore default avatar"
+    },
+    {
+      "name": "avatar_failed",
+      "value": "Couldn’t update your photo. Try again."
+    },
+    {
+      "name": "logs_clear",
+      "value": "Clear logs"
+    },
+    {
+      "name": "logs_export",
+      "value": "Export logs"
+    },
+    {
+      "name": "score_all_terms",
+      "value": "All semesters"
+    },
+    {
+      "name": "score_search",
+      "value": "Search courses"
+    },
+    {
+      "name": "score_no_results",
+      "value": "No matching courses"
+    },
+    {
+      "name": "score_empty",
+      "value": "No grades yet"
+    },
+    {
+      "name": "score_count",
+      "value": "Grades"
+    },
+    {
+      "name": "score_credits",
+      "value": "Course credits"
+    },
+    {
+      "name": "score_weighted_gpa",
+      "value": "Weighted GPA"
+    },
+    {
+      "name": "score_share_failed",
+      "value": "Couldn’t share"
+    },
+    {
+      "name": "exam_ongoing",
+      "value": "In progress"
+    },
+    {
+      "name": "exam_finished",
+      "value": "Ended"
+    },
+    {
+      "name": "exam_pending",
+      "value": "Time TBD"
+    },
+    {
+      "name": "exam_cached",
+      "value": "Refresh failed. Showing the last saved schedule."
+    },
+    {
+      "name": "room_today",
+      "value": "Today"
+    },
+    {
+      "name": "room_start",
+      "value": "From period"
+    },
+    {
+      "name": "room_end",
+      "value": "To period"
+    },
+    {
+      "name": "room_building",
+      "value": "Building"
+    },
+    {
+      "name": "room_available",
+      "value": "Available rooms"
+    },
+    {
+      "name": "room_until",
+      "value": "Free until"
+    },
+    {
+      "name": "room_floor",
+      "value": "Floor"
+    },
+    {
+      "name": "room_capacity",
+      "value": "Seats"
+    },
+    {
+      "name": "room_change_filters",
+      "value": "Try other periods, a different building or another room name."
+    },
+    {
+      "name": "room_search_hint",
+      "value": "Find a room by name or number"
+    },
+    {
+      "name": "lesson_cache_fallback",
+      "value": "Sync failed. Showing the saved timetable."
+    },
+    {
+      "name": "lesson_week_short",
+      "value": "W%1$d"
+    },
+    {
+      "name": "lesson_week",
+      "value": "Week %s"
+    },
+    {
+      "name": "lesson_no_classes",
+      "value": "No classes scheduled this semester"
+    },
+    {
+      "name": "lesson_no_more_today",
+      "value": "No more classes today"
+    },
+    {
+      "name": "copied",
+      "value": "Copied"
+    },
+    {
+      "name": "copy_failed",
+      "value": "Could not copy"
+    },
+    {
+      "name": "home_now",
+      "value": "In class"
+    },
+    {
+      "name": "home_next",
+      "value": "Next class"
+    },
+    {
+      "name": "home_today",
+      "value": "Today’s classes"
+    },
+    {
+      "name": "home_next_exam",
+      "value": "Next exam"
+    },
+    {
+      "name": "home_open_schedule",
+      "value": "View weekly timetable"
+    },
+    {
+      "name": "home_unavailable",
+      "value": "Could not load today’s classes"
+    },
+    {
+      "name": "home_saved",
+      "value": "Saved schedule"
+    },
+    {
+      "name": "home_offline",
+      "value": "Academic service unavailable"
+    },
+    {
+      "name": "home_login_title",
+      "value": "Sign in to academic services"
+    },
+    {
+      "name": "home_login_desc",
+      "value": "See your classes, exams and academic progress."
+    },
+    {
+      "name": "home_grade_only",
+      "value": "Based on available grades"
+    },
+    {
+      "name": "home_courses",
+      "value": "Passed"
+    },
+    {
+      "name": "home_exam_empty",
+      "value": "No upcoming exams scheduled"
+    },
+    {
+      "name": "login_hint",
+      "value": "Use your AUST academic account."
+    },
+    {
+      "name": "login_fill",
+      "value": "Enter your account and password."
+    },
+    {
+      "name": "login_error",
+      "value": "Check your connection and sign-in details, then try again."
+    },
+    {
+      "name": "login_auto_tip",
+      "value": "Save the password securely on this device to renew expired sessions."
+    },
+    {
+      "name": "login_save_failed",
+      "value": "Signed in. Could not save automatic sign-in details."
+    },
+    {
+      "name": "logout_confirm",
+      "value": "Sign out and clear the saved credentials, timetable and exams on this device?"
+    },
+    {
+      "name": "login_edit",
+      "value": "Sign in again or switch account"
+    },
+    {
+      "name": "second_class_hours",
+      "value": "Hours"
+    },
+    {
+      "name": "second_class_active",
+      "value": "Upcoming & live"
+    },
+    {
+      "name": "second_class_reset",
+      "value": "Reset filters"
+    },
+    {
+      "name": "second_class_full",
+      "value": "Full"
+    },
+    {
+      "name": "second_class_closed",
+      "value": "Registration closed"
+    },
+    {
+      "name": "second_class_pending",
+      "value": "Under review"
+    },
+    {
+      "name": "second_class_confirm_logout",
+      "value": "Sign in again to view your hours and activities."
+    },
+    {
+      "name": "second_class_no_match",
+      "value": "No matching activities"
+    },
+    {
+      "name": "second_class_no_record",
+      "value": "No hours recorded yet"
+    },
+    {
+      "name": "second_class_completed",
+      "value": "%1$d of %2$d completed"
+    },
+    {
+      "name": "second_class_unavailable",
+      "value": "Registration unavailable"
+    }
+  ]
+}

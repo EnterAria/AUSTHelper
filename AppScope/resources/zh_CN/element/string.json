@@ -1,0 +1,980 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "安理助手"
+    },
+    {
+      "name": "settings",
+      "value": "设置"
+    },
+    {
+      "name": "login",
+      "value": "登录"
+    },
+    {
+      "name": "logoff",
+      "value": "注销登录"
+    },
+    {
+      "name": "not_logged_in_yet",
+      "value": "还没有登录"
+    },
+    {
+      "name": "go_login",
+      "value": "去登录"
+    },
+    {
+      "name": "good_morning",
+      "value": "早上好"
+    },
+    {
+      "name": "good_noon",
+      "value": "中午好"
+    },
+    {
+      "name": "good_afternoon",
+      "value": "下午好"
+    },
+    {
+      "name": "good_night",
+      "value": "晚上好"
+    },
+    {
+      "name": "exited",
+      "value": "已退出"
+    },
+    {
+      "name": "sure",
+      "value": "确定"
+    },
+    {
+      "name": "login_fail_tip",
+      "value": "似乎还没有登录成功呢"
+    },
+    {
+      "name": "refresh",
+      "value": "刷新"
+    },
+    {
+      "name": "back",
+      "value": "返回"
+    },
+    {
+      "name": "acquisition_failed",
+      "value": "获取失败"
+    },
+    {
+      "name": "notice_and_announcement",
+      "value": "通知与公告"
+    },
+    {
+      "name": "academic_progress",
+      "value": "学业进度"
+    },
+    {
+      "name": "credit",
+      "value": "学分"
+    },
+    {
+      "name": "subject",
+      "value": "学科"
+    },
+    {
+      "name": "gpa",
+      "value": "绩点"
+    },
+    {
+      "name": "ranking",
+      "value": "排名"
+    },
+    {
+      "name": "retry",
+      "value": "重试"
+    },
+    {
+      "name": "transcript",
+      "value": "成绩单"
+    },
+    {
+      "name": "exam_schedule",
+      "value": "考试日程"
+    },
+    {
+      "name": "add_to_calendar",
+      "value": "添加到日历"
+    },
+    {
+      "name": "exam",
+      "value": "考试"
+    },
+    {
+      "name": "added_to_calendar",
+      "value": "已添加到日历"
+    },
+    {
+      "name": "add_failed",
+      "value": "添加失败"
+    },
+    {
+      "name": "calendar_reason",
+      "value": "用于添加到日程"
+    },
+    {
+      "name": "personal_information",
+      "value": "个人信息"
+    },
+    {
+      "name": "audit_result",
+      "value": "审核结果"
+    },
+    {
+      "name": "audit_time",
+      "value": "审核时间"
+    },
+    {
+      "name": "audit_remark",
+      "value": "备注"
+    },
+    {
+      "name": "required_credit",
+      "value": "要求学分"
+    },
+    {
+      "name": "completed_credit",
+      "value": "已修学分"
+    },
+    {
+      "name": "course_code",
+      "value": "课程序号"
+    },
+    {
+      "name": "no_module_detail",
+      "value": "暂无模块明细"
+    },
+    {
+      "name": "no_course_detail",
+      "value": "暂无课程明细"
+    },
+    {
+      "name": "major",
+      "value": "专业"
+    },
+    {
+      "name": "college",
+      "value": "学院"
+    },
+    {
+      "name": "student_id",
+      "value": "学号"
+    },
+    {
+      "name": "grade",
+      "value": "年级"
+    },
+    {
+      "name": "class",
+      "value": "班级"
+    },
+    {
+      "name": "hello",
+      "value": "你好"
+    },
+    {
+      "name": "school_timetable",
+      "value": "课程表"
+    },
+    {
+      "name": "free_room_query",
+      "value": "空教室查询"
+    },
+    {
+      "name": "no_free_room",
+      "value": "当前条件下暂无空教室"
+    },
+    {
+      "name": "weekday_string",
+      "value": "周一/周二/周三/周四/周五/周六/周日"
+    },
+    {
+      "name": "back_to_today",
+      "value": "回到今日"
+    },
+    {
+      "name": "not_class",
+      "value": "今天没有课啦"
+    },
+    {
+      "name": "no_schedule_needs_to_be_added",
+      "value": "没有日程需要被添加"
+    },
+    {
+      "name": "permission_denied",
+      "value": "没有权限"
+    },
+    {
+      "name": "adding_tip",
+      "value": "正在添加，可能需要花一点时间"
+    },
+    {
+      "name": "loading",
+      "value": "正在加载"
+    },
+    {
+      "name": "expired",
+      "value": "已过期"
+    },
+    {
+      "name": "day_later",
+      "value": "%s天后"
+    },
+    {
+      "name": "hour_later",
+      "value": "%s小时后"
+    },
+    {
+      "name": "minute_later",
+      "value": "%s分钟后"
+    },
+    {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "login_expired_tip",
+      "value": "登录状态可能已经失效。重新登录？"
+    },
+    {
+      "name": "tip",
+      "value": "提示"
+    },
+    {
+      "name": "unable_to_connect_to_the_server",
+      "value": "无法连接至服务器"
+    },
+    {
+      "name": "class_widget",
+      "value": "课程卡片"
+    },
+    {
+      "name": "exam_widget",
+      "value": "考试卡片"
+    },
+    {
+      "name": "not_exam",
+      "value": "近期没有考试啦"
+    },
+    {
+      "name": "evaluation_completed",
+      "value": "评教完成"
+    },
+    {
+      "name": "evaluate_all",
+      "value": "评教全部"
+    },
+    {
+      "name": "teaching_evaluation",
+      "value": "评教"
+    },
+    {
+      "name": "the_list_is_empty",
+      "value": "列表为空"
+    },
+    {
+      "name": "export_cookies",
+      "value": "导出Cookies"
+    },
+    {
+      "name": "warming",
+      "value": "警告"
+    },
+    {
+      "name": "export_cookies_warming",
+      "value": "其他人可通过此Cookies访问你的账号，是否继续？"
+    },
+    {
+      "name": "Login_with_cookies",
+      "value": "使用Cookies登录"
+    },
+    {
+      "name": "attempting_to_log_in",
+      "value": "正在尝试登录"
+    },
+    {
+      "name": "auto",
+      "value": "自动"
+    },
+    {
+      "name": "language",
+      "value": "语言"
+    },
+    {
+      "name": "ignore",
+      "value": "忽略"
+    },
+    {
+      "name": "cancel_ignore",
+      "value": "取消忽略"
+    },
+    {
+      "name": "auto_login",
+      "value": "自动登录"
+    },
+    {
+      "name": "account",
+      "value": "账号"
+    },
+    {
+      "name": "password",
+      "value": "密码"
+    },
+    {
+      "name": "auto_login_tip",
+      "value": "正在尝试自动登录，请稍后"
+    },
+    {
+      "name": "auto_login_failed",
+      "value": "自动登录失败，正在跳转登录页"
+    },
+    {
+      "name": "navigating_to_eams",
+      "value": "正在跳转到教务系统"
+    },
+    {
+      "name": "crawler_base",
+      "value": "课表爬虫地址"
+    },
+    {
+      "name": "crawler_base_placeholder",
+      "value": "例如：http://192.168.1.100:3000"
+    },
+    {
+      "name": "crawler_base_tip",
+      "value": "可选。仅在直连教务系统失败时用于兜底抓取课表。"
+    },
+    {
+      "name": "experiment_reservation",
+      "value": "实验预约"
+    },
+    {
+      "name": "seat_number",
+      "value": "座位号"
+    },
+    {
+      "name": "semester_ended",
+      "value": "学期已结束"
+    },
+    {
+      "name": "semester_not_yet_begun",
+      "value": "学期未开始"
+    },
+    {
+      "name": "week",
+      "value": "周"
+    },
+    {
+      "name": "share",
+      "value": "分享"
+    },
+    {
+      "name": "second_classroom",
+      "value": "第二课堂"
+    },
+    {
+      "name": "second_class_login_title",
+      "value": "登录第二课堂"
+    },
+    {
+      "name": "second_class_login_tip",
+      "value": "使用第二课堂（智慧共青团）独立账号密码登录，学校固定为安徽理工大学。"
+    },
+    {
+      "name": "second_class_school",
+      "value": "学校"
+    },
+    {
+      "name": "second_class_school_fixed",
+      "value": "已固定"
+    },
+    {
+      "name": "second_class_account_hint",
+      "value": "请输入第二课堂账号"
+    },
+    {
+      "name": "second_class_overview",
+      "value": "概览"
+    },
+    {
+      "name": "second_class_square",
+      "value": "活动广场"
+    },
+    {
+      "name": "second_class_my_activities",
+      "value": "我的活动"
+    },
+    {
+      "name": "second_class_score_report",
+      "value": "二课成绩单"
+    },
+    {
+      "name": "second_class_total_hours",
+      "value": "总学时"
+    },
+    {
+      "name": "second_class_credit",
+      "value": "学分"
+    },
+    {
+      "name": "second_class_score",
+      "value": "成绩"
+    },
+    {
+      "name": "second_class_logout",
+      "value": "退出第二课堂登录"
+    },
+    {
+      "name": "second_class_logged_out",
+      "value": "已退出第二课堂"
+    },
+    {
+      "name": "second_class_login_first",
+      "value": "还没有登录第二课堂"
+    },
+    {
+      "name": "second_class_enroll",
+      "value": "立即报名"
+    },
+    {
+      "name": "second_class_cancel_enroll",
+      "value": "取消报名"
+    },
+    {
+      "name": "second_class_enrolled",
+      "value": "已报名"
+    },
+    {
+      "name": "second_class_enroll_success",
+      "value": "报名成功"
+    },
+    {
+      "name": "second_class_cancel_success",
+      "value": "已取消报名"
+    },
+    {
+      "name": "second_class_operate_fail",
+      "value": "操作失败"
+    },
+    {
+      "name": "second_class_basic_info",
+      "value": "基本信息"
+    },
+    {
+      "name": "second_class_intro",
+      "value": "活动简介"
+    },
+    {
+      "name": "second_class_manager",
+      "value": "活动管理员"
+    },
+    {
+      "name": "second_class_organizer",
+      "value": "组织单位"
+    },
+    {
+      "name": "second_class_activity_time",
+      "value": "活动时间"
+    },
+    {
+      "name": "second_class_enroll_time",
+      "value": "报名时间"
+    },
+    {
+      "name": "second_class_location",
+      "value": "活动地址"
+    },
+    {
+      "name": "second_class_signup_count",
+      "value": "报名人数"
+    },
+    {
+      "name": "second_class_search",
+      "value": "搜索"
+    },
+    {
+      "name": "second_class_search_hint",
+      "value": "搜索活动名称"
+    },
+    {
+      "name": "second_class_sort_hot",
+      "value": "最热"
+    },
+    {
+      "name": "second_class_sort_new",
+      "value": "最新"
+    },
+    {
+      "name": "second_class_sort_start",
+      "value": "最快开始"
+    },
+    {
+      "name": "second_class_sort_hours",
+      "value": "最高学时"
+    },
+    {
+      "name": "second_class_status_enrolling",
+      "value": "报名中"
+    },
+    {
+      "name": "second_class_status_finished",
+      "value": "已完结"
+    },
+    {
+      "name": "second_class_my_all",
+      "value": "全部"
+    },
+    {
+      "name": "second_class_status_wait_enroll",
+      "value": "待报名"
+    },
+    {
+      "name": "second_class_status_wait_start",
+      "value": "待开始"
+    },
+    {
+      "name": "second_class_status_running",
+      "value": "进行中"
+    },
+    {
+      "name": "second_class_no_activity",
+      "value": "暂无活动"
+    },
+    {
+      "name": "second_class_no_more",
+      "value": "没有更多了"
+    },
+    {
+      "name": "second_class_classify_progress",
+      "value": "分类学时进度"
+    },
+    {
+      "name": "second_class_qualified",
+      "value": "已修满"
+    },
+    {
+      "name": "second_class_not_qualified",
+      "value": "未修满"
+    },
+    {
+      "name": "second_class_cancel_reason",
+      "value": "取消原因（选填）"
+    },
+    {
+      "name": "second_class_activity_detail",
+      "value": "活动详情"
+    },
+    {
+      "name": "second_class_score_note",
+      "value": "注：仅供参考，具体达标要求请依据学校认定方案"
+    },
+    {
+      "name": "second_class_scan",
+      "value": "扫码签到"
+    },
+    {
+      "name": "second_class_scan_tip",
+      "value": "扫描活动管理员出示的二维码即可完成签到/签退"
+    },
+    {
+      "name": "second_class_scan_start",
+      "value": "开始扫码"
+    },
+    {
+      "name": "second_class_scan_again",
+      "value": "再扫一次"
+    },
+    {
+      "name": "second_class_sign_success",
+      "value": "签到/签退成功"
+    },
+    {
+      "name": "second_class_scan_invalid",
+      "value": "未识别到有效的签到二维码"
+    },
+    {
+      "name": "second_class_scan_fail",
+      "value": "扫码失败，请重试"
+    },
+    {
+      "name": "score_term_label",
+      "value": "%1$s–%2$s · 第%3$s学期"
+    },
+    {
+      "name": "lesson_week_empty",
+      "value": "本周暂无课程"
+    },
+    {
+      "name": "lesson_sign_in",
+      "value": "登录教务系统后可查看每周课程和上课地点"
+    },
+    {
+      "name": "exam_sign_in",
+      "value": "登录教务系统后可查看考试时间和地点"
+    },
+    {
+      "name": "second_class_sign_in",
+      "value": "使用智慧共青团账号查看学时和已报名的活动"
+    },
+    {
+      "name": "avatar_change",
+      "value": "更换头像"
+    },
+    {
+      "name": "avatar_choose",
+      "value": "从相册选择"
+    },
+    {
+      "name": "avatar_reset",
+      "value": "恢复默认头像"
+    },
+    {
+      "name": "avatar_failed",
+      "value": "头像更新失败，请重试"
+    },
+    {
+      "name": "logs_clear",
+      "value": "清空日志"
+    },
+    {
+      "name": "logs_export",
+      "value": "导出日志"
+    },
+    {
+      "name": "score_all_terms",
+      "value": "全部学期"
+    },
+    {
+      "name": "score_search",
+      "value": "搜索课程名称"
+    },
+    {
+      "name": "score_no_results",
+      "value": "未找到匹配的课程"
+    },
+    {
+      "name": "score_empty",
+      "value": "暂无成绩"
+    },
+    {
+      "name": "score_count",
+      "value": "成绩条数"
+    },
+    {
+      "name": "score_credits",
+      "value": "课程学分"
+    },
+    {
+      "name": "score_weighted_gpa",
+      "value": "加权绩点"
+    },
+    {
+      "name": "score_share_failed",
+      "value": "分享失败"
+    },
+    {
+      "name": "exam_ongoing",
+      "value": "进行中"
+    },
+    {
+      "name": "exam_finished",
+      "value": "已结束"
+    },
+    {
+      "name": "exam_pending",
+      "value": "时间待定"
+    },
+    {
+      "name": "exam_cached",
+      "value": "刷新失败，正在显示上次的考试安排"
+    },
+    {
+      "name": "room_today",
+      "value": "今天"
+    },
+    {
+      "name": "room_start",
+      "value": "开始节次"
+    },
+    {
+      "name": "room_end",
+      "value": "结束节次"
+    },
+    {
+      "name": "room_building",
+      "value": "教学楼"
+    },
+    {
+      "name": "room_available",
+      "value": "可用教室"
+    },
+    {
+      "name": "room_until",
+      "value": "空闲至"
+    },
+    {
+      "name": "room_floor",
+      "value": "楼层"
+    },
+    {
+      "name": "room_capacity",
+      "value": "容量"
+    },
+    {
+      "name": "room_change_filters",
+      "value": "试试其他节次、教学楼或教室名"
+    },
+    {
+      "name": "room_search_hint",
+      "value": "搜索教室名称或编号"
+    },
+    {
+      "name": "lesson_cache_fallback",
+      "value": "同步失败，已保留上次课表"
+    },
+    {
+      "name": "lesson_week_short",
+      "value": "%1$d周"
+    },
+    {
+      "name": "lesson_week",
+      "value": "第 %s 周"
+    },
+    {
+      "name": "lesson_no_classes",
+      "value": "本学期暂无课程安排"
+    },
+    {
+      "name": "lesson_no_more_today",
+      "value": "今天没有待上的课了"
+    },
+    {
+      "name": "copied",
+      "value": "已复制"
+    },
+    {
+      "name": "copy_failed",
+      "value": "复制失败"
+    },
+    {
+      "name": "home_now",
+      "value": "正在上课"
+    },
+    {
+      "name": "home_next",
+      "value": "下一节课"
+    },
+    {
+      "name": "home_today",
+      "value": "今日课程"
+    },
+    {
+      "name": "home_next_exam",
+      "value": "最近一场考试"
+    },
+    {
+      "name": "home_open_schedule",
+      "value": "查看本周课表"
+    },
+    {
+      "name": "home_unavailable",
+      "value": "今日课程加载失败"
+    },
+    {
+      "name": "home_saved",
+      "value": "上次同步"
+    },
+    {
+      "name": "home_offline",
+      "value": "暂时无法连接教务系统"
+    },
+    {
+      "name": "home_login_title",
+      "value": "登录教务系统"
+    },
+    {
+      "name": "home_login_desc",
+      "value": "登录后查看今日课程、近期考试和学业进度"
+    },
+    {
+      "name": "home_grade_only",
+      "value": "按已有成绩统计"
+    },
+    {
+      "name": "home_courses",
+      "value": "已过课程"
+    },
+    {
+      "name": "home_exam_empty",
+      "value": "暂无已排期的考试"
+    },
+    {
+      "name": "login_hint",
+      "value": "使用安徽理工大学教务系统账号登录"
+    },
+    {
+      "name": "login_fill",
+      "value": "请填写账号和密码"
+    },
+    {
+      "name": "login_error",
+      "value": "登录失败，请检查网络和账号密码后重试"
+    },
+    {
+      "name": "login_auto_tip",
+      "value": "开启后，登录失效时将使用本机安全存储的密码续登。"
+    },
+    {
+      "name": "login_save_failed",
+      "value": "已登录，但设备未能保存自动登录信息"
+    },
+    {
+      "name": "logout_confirm",
+      "value": "将清除本机的教务登录信息、课表和考试缓存。确认退出？"
+    },
+    {
+      "name": "login_edit",
+      "value": "重新登录或更换账号"
+    },
+    {
+      "name": "name",
+      "value": "姓名"
+    },
+    {
+      "name": "view_details",
+      "value": "查看详情"
+    },
+    {
+      "name": "basic_information",
+      "value": "基本信息"
+    },
+    {
+      "name": "academic_status",
+      "value": "学籍状态"
+    },
+    {
+      "name": "english_name",
+      "value": "英文名"
+    },
+    {
+      "name": "gender",
+      "value": "性别"
+    },
+    {
+      "name": "school_system",
+      "value": "学制"
+    },
+    {
+      "name": "education_level",
+      "value": "学历层次"
+    },
+    {
+      "name": "study_form",
+      "value": "学习形式"
+    },
+    {
+      "name": "campus",
+      "value": "校区"
+    },
+    {
+      "name": "enrollment_date",
+      "value": "入校时间"
+    },
+    {
+      "name": "graduation_date",
+      "value": "毕业时间"
+    },
+    {
+      "name": "student_status",
+      "value": "学籍状态"
+    },
+    {
+      "name": "is_registered",
+      "value": "是否在籍"
+    },
+    {
+      "name": "is_on_campus",
+      "value": "是否在校"
+    },
+    {
+      "name": "status_effective_date",
+      "value": "学籍生效日期"
+    },
+    {
+      "name": "remaining_credit",
+      "value": "还差学分"
+    },
+    {
+      "name": "remaining_subject",
+      "value": "还差门数"
+    },
+    {
+      "name": "module_progress",
+      "value": "模块完成"
+    },
+    {
+      "name": "diagnostic_logs",
+      "value": "诊断日志"
+    },
+    {
+      "name": "second_class_hours",
+      "value": "学时"
+    },
+    {
+      "name": "second_class_active",
+      "value": "未结束"
+    },
+    {
+      "name": "second_class_reset",
+      "value": "重置筛选"
+    },
+    {
+      "name": "second_class_full",
+      "value": "名额已满"
+    },
+    {
+      "name": "second_class_closed",
+      "value": "报名已截止"
+    },
+    {
+      "name": "second_class_pending",
+      "value": "审核中"
+    },
+    {
+      "name": "second_class_confirm_logout",
+      "value": "退出后需要重新登录才能查看学时和我的活动。"
+    },
+    {
+      "name": "second_class_no_match",
+      "value": "没有符合条件的活动"
+    },
+    {
+      "name": "second_class_no_record",
+      "value": "暂无学时记录"
+    },
+    {
+      "name": "second_class_completed",
+      "value": "已修满 %1$d / %2$d 项"
+    },
+    {
+      "name": "second_class_unavailable",
+      "value": "暂不可报名"
+    }
+  ]
+}
