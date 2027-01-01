@@ -16,18 +16,22 @@ xcodebuild "${common[@]}" -configuration Release -destination 'generic/platform=
     CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" build
 device=build/DerivedData/Build/Products/Release-iphoneos/AUSTHelper.app
 test -f "$device/PlugIns/StudyWidgets.appex/StudyWidgets"
-xcrun lipo -verify_arch arm64 "$device/AUSTHelper"
+xcrun lipo "$device/AUSTHelper" -verify_arch arm64
+xcrun lipo "$device/PlugIns/StudyWidgets.appex/StudyWidgets" -verify_arch arm64
 test ! -e "$device/embedded.mobileprovision"
 
 # Keep the widget build for signing with an App Group. A Personal Team can
 # re-sign the standalone app without requesting app group entitlements.
-mkdir -p build/package/Payload
-app=build/package/Payload/AUSTHelper.app
+package=$(mktemp -d "$PWD/build/ipa.XXXXXXXX")
+trap 'rm -rf "$package"' EXIT
+mkdir -p "$package/Payload"
+app="$package/Payload/AUSTHelper.app"
 ditto "$device" "$app"
-(cd build/package && ditto -c -k --keepParent Payload ../AUSTHelper-Widgets.ipa)
+(cd "$package" && zip -qryX AUSTHelper-Widgets.ipa Payload)
 rm -r "$app/PlugIns"
 plutil -remove AUSTAppGroup "$app/Info.plist"
-(cd build/package && ditto -c -k --keepParent Payload ../AUSTHelper.ipa)
+(cd "$package" && zip -qryX AUSTHelper.ipa Payload)
+mv "$package"/*.ipa build/
 for ipa in build/*.ipa; do
     unzip -tq "$ipa"
     if unzip -Z1 "$ipa" | grep -Ei 'LocalJwConfig|\.mobileprovision|\.p12$|\.pem$|\.key$'; then
@@ -53,6 +57,9 @@ if [[ -n "$device_id" ]]; then
     xcrun simctl launch "$device_id" "$bundle" -AppleLanguages '(zh-Hans)' -AppleLocale zh_CN
     sleep 5
     xcrun simctl io "$device_id" screenshot build/today.png
+    xcrun simctl ui "$device_id" appearance dark
+    sleep 2
+    xcrun simctl io "$device_id" screenshot build/dark.png
     xcrun simctl openurl "$device_id" austhelper://classes
     sleep 2
     xcrun simctl io "$device_id" screenshot build/schedule.png

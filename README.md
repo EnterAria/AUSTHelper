@@ -10,7 +10,17 @@
   <a href="LICENSE"><img alt="MITNC-1.1" src="https://img.shields.io/badge/License-MITNC--1.1-6750a4"></a>
 </p>
 
-安理助手是面向安徽理工大学学生的第三方 HarmonyOS 应用。打开首页就能看到正在上的课、下一节课的教室和最近一场考试。课间想找地方自习，可以按教学楼和节次查询空教室，查看每间教室能连续使用到第几节。
+安理助手是面向安徽理工大学学生的第三方应用，提供 HarmonyOS 和 iOS 原生客户端。打开首页就能看到正在上的课、下一节课的教室和最近一场考试。课间想找地方自习，可以按教学楼和节次查询空教室，查看每间教室能连续使用到第几节。
+
+## iPhone 安装与编译
+
+支持 iOS 17 及以上版本，在 iOS 26 及以上版本使用系统液态玻璃样式。到 [Releases](https://github.com/EnterAria/AUSTHelper/releases) 下载 `AUSTHelper.ipa`，在电脑上用侧载工具和自己的 Apple 账号签名安装。带小组件的 `AUSTHelper-Widgets.ipa` 需要为主应用和扩展配置同一个 App Group。
+
+首次登录教务系统时，在手机上输入获授权的接口密钥，或导入 [LocalJwConfig.ets](common/core/src/main/ets/LocalJwConfig.ets.example) 格式的本机配置。第二课堂可以使用智慧共青团账号独立登录。
+
+在 Mac 上安装 Xcode 26 和 Rust 稳定版，运行 `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`，打开 [AUSTHelper.xcodeproj](ios/AUSTHelper.xcodeproj)。Intel 模拟器另需 `x86_64-apple-ios`。真机调试时为两个目标选择开发团队，配置工程内的 `AUST_BUNDLE_ID` 和 `AUST_APP_GROUP`。Xcode 在构建时调用 Cargo 链接共享 Rust 静态库。
+
+[iOS 工作流](.github/workflows/ios.yml) 运行 Rust 测试和 Swift 接口测试，编译真机包与模拟器应用。Mac 上执行 `bash ios/scripts/ci.sh` 可复现打包，产物位于 `ios/build/`。
 
 ## 功能
 
@@ -29,7 +39,7 @@
 - **第二课堂**使用智慧共青团的独立账号，学校已设为安徽理工大学。可在第二课堂中单独退出登录。
 - **旧版课表服务**仅用于历史 EAMS 流程。日常使用可以将设置中的“课表爬虫地址”留空。
 
-## 从源码构建
+## 从源码构建 HarmonyOS 版
 
 准备 DevEco Studio、HarmonyOS 26.0.0 SDK（含 Native 工具链）、Rust 和 Cargo。下列命令在 PowerShell 中执行，需要能从 PATH 调用 Git、Rustup、OHPM 和 DevEco CLI。
 

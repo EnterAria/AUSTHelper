@@ -1,4 +1,5 @@
-#pragma once
+#ifndef AUST_STUDY_H
+#define AUST_STUDY_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -12,3 +13,5 @@ typedef struct {
 
 AustScoreSummary aust_summarize(const double *pairs, size_t len);
 bool aust_room_windows(uint16_t *cells, size_t len, size_t periods);
+
+#endif
