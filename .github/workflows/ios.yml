@@ -38,3 +38,10 @@ jobs:
           path: ios/build/*.ipa
           if-no-files-found: error
           compression-level: 0
+      - name: Save simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iPhone-preview
+          path: ios/build/*.png
+          if-no-files-found: ignore
