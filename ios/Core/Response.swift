@@ -6,12 +6,12 @@ enum ServiceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .malformed: return String(localized: "服务返回的数据不完整，请稍后刷新。")
-        case .expired: return String(localized: "登录已过期，请重新登录。")
-        case .missingKey: return String(localized: "首次登录请填写获授权的教务接口密钥。")
-        case .noSemester: return String(localized: "教务系统暂未提供当前学期。")
-        case .storage: return String(localized: "无法访问钥匙串，请解锁设备后重试。")
-        case .rejected(let message): return message.isEmpty ? String(localized: "请求未成功，请稍后重试。") : message
+        case .malformed: return NSLocalizedString("服务返回的数据不完整，请稍后刷新。", comment: "")
+        case .expired: return NSLocalizedString("登录已过期，请重新登录。", comment: "")
+        case .missingKey: return NSLocalizedString("首次登录请填写获授权的教务接口密钥。", comment: "")
+        case .noSemester: return NSLocalizedString("教务系统暂未提供当前学期。", comment: "")
+        case .storage: return NSLocalizedString("无法访问钥匙串，请解锁设备后重试。", comment: "")
+        case .rejected(let message): return message.isEmpty ? NSLocalizedString("请求未成功，请稍后重试。", comment: "") : message
         }
     }
 }

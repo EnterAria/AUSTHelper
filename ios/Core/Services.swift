@@ -5,7 +5,7 @@ enum Service: String, Identifiable {
     case academic
     case activities
     var id: String { rawValue }
-    var name: String { self == .academic ? String(localized: "教务系统") : String(localized: "第二课堂") }
+    var name: String { self == .academic ? NSLocalizedString("教务系统", comment: "") : NSLocalizedString("第二课堂", comment: "") }
 
     func login(account: String, password: String, key: String) async throws -> Session {
         switch self {
@@ -178,7 +178,7 @@ struct MobileAPI {
             "semester_id": semester.id, "campus_id": session.campus
         ], business: false)
         let buildings = try await Building.parse(buildingRequest)
-        guard !buildings.isEmpty else { throw ServiceError.rejected(String(localized: "暂无可查询的教学楼。")) }
+        guard !buildings.isEmpty else { throw ServiceError.rejected(NSLocalizedString("暂无可查询的教学楼。", comment: "")) }
         let slots = (try? await unitRequest) ?? []
         let maxUnit = (try? await maxRequest.int("max_unit")) ?? 0
         let limit = (1...24).contains(maxUnit) ? maxUnit : min(slots.last?.id ?? 12, 24)

@@ -68,11 +68,11 @@ struct StudyEvent: Codable, Identifiable, Hashable {
 
     var id: String { "\(date)|\(series)|\(time)" }
     var time: String {
-        guard let start else { return String(localized: "时间待定") }
+        guard let start else { return NSLocalizedString("时间待定", comment: "") }
         return CampusTime.time(start) + (end.map { " – " + CampusTime.time($0) } ?? "")
     }
     var dayLabel: String {
-        guard let day = CampusTime.day(date) else { return String(localized: "日期待定") }
+        guard let day = CampusTime.day(date) else { return NSLocalizedString("日期待定", comment: "") }
         return CampusTime.label(day)
     }
     func isUpcoming(at now: Date) -> Bool {

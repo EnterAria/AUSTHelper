@@ -49,7 +49,7 @@ struct Transcript {
     init(_ data: Record) throws {
         officialGPA = data.text("total_gp")
         courses = try data.requireList("semester_lessons").flatMap { semester in
-            let name = semester.text("code", "id").nonempty ?? String(localized: "未标明学期")
+            let name = semester.text("code", "id").nonempty ?? NSLocalizedString("未标明学期", comment: "")
             return semester.list("lessons").enumerated().compactMap { Grade($1, term: name, index: $0) }
         }
     }
@@ -104,7 +104,7 @@ struct PlanModule: Identifiable {
 
     init(_ row: Record, path: String, grades: [String: Grade]) {
         id = path
-        name = row.text("name", "course_type_name", "id").nonempty ?? String(localized: "未命名模块")
+        name = row.text("name", "course_type_name", "id").nonempty ?? NSLocalizedString("未命名模块", comment: "")
         note = row.text("remark")
         children = row.list("plan_course_groups").enumerated().map {
             PlanModule($1, path: "\(path).\($0)", grades: grades)
@@ -129,7 +129,7 @@ struct AcademicPlan {
     let modules: [PlanModule]
 
     init(_ data: Record, transcript: Transcript) throws {
-        name = data.text("name").nonempty ?? String(localized: "培养方案")
+        name = data.text("name").nonempty ?? NSLocalizedString("培养方案", comment: "")
         let grades = transcript.best
         modules = try data.requireList("plan_course_groups").enumerated().map {
             PlanModule($1, path: String($0), grades: grades)

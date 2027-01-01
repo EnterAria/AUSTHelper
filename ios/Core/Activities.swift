@@ -49,14 +49,14 @@ struct Activity: Identifiable {
     var canCancel: Bool { enrolled && (4...7).contains(status) }
     var canScan: Bool { enrolled && (5...8).contains(status) }
     var statusText: String {
-        if enrolled { return application == 2 ? String(localized: "待审核") : String(localized: "已报名") }
+        if enrolled { return application == 2 ? NSLocalizedString("待审核", comment: "") : NSLocalizedString("已报名", comment: "") }
         switch status {
-        case 4: return String(localized: "待报名")
-        case 5: return full ? String(localized: "已满员") : String(localized: "报名中")
-        case 6: return String(localized: "待开始")
-        case 7: return String(localized: "进行中")
-        case 8...: return String(localized: "已结束")
-        default: return String(localized: "暂未开放")
+        case 4: return NSLocalizedString("待报名", comment: "")
+        case 5: return full ? NSLocalizedString("已满员", comment: "") : NSLocalizedString("报名中", comment: "")
+        case 6: return NSLocalizedString("待开始", comment: "")
+        case 7: return NSLocalizedString("进行中", comment: "")
+        case 8...: return NSLocalizedString("已结束", comment: "")
+        default: return NSLocalizedString("暂未开放", comment: "")
         }
     }
 
@@ -65,7 +65,7 @@ struct Activity: Identifiable {
     }
 
     static func interval(_ start: Date?, _ end: Date?) -> String {
-        guard let first = start ?? end else { return String(localized: "时间待定") }
+        guard let first = start ?? end else { return NSLocalizedString("时间待定", comment: "") }
         let label = CampusTime.label(first, format: "yyyy.M.d HH:mm")
         guard let end, end != first else { return label }
         let same = CampusTime.calendar.isDate(first, inSameDayAs: end)

@@ -4,8 +4,8 @@ import WidgetKit
 @main
 struct StudyWidgets: WidgetBundle {
     var body: some Widget {
-        AgendaWidget(exams: false)
-        AgendaWidget(exams: true)
+        ClassWidget()
+        ExamWidget()
     }
 }
 
@@ -45,33 +45,39 @@ private struct AgendaProvider: TimelineProvider {
     }
 }
 
-private struct AgendaWidget: Widget {
-    let exams: Bool
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: exams ? "AUSTExams" : "AUSTClasses", provider: AgendaProvider(exams: exams)) { entry in
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Image(systemName: exams ? "calendar.badge.clock" : "book.fill")
-                    Text(entry.event?.inProgress(at: entry.date) == true ? "进行中" : exams ? "最近考试" : "下一节课")
-                }.font(.caption.bold()).foregroundStyle(exams ? Color.orange : Color.blue).widgetAccentable()
-                Spacer(minLength: 0)
-                if let item = entry.event {
-                    Text(item.name).font(.headline).lineLimit(2).privacySensitive()
-                    Text(item.dayLabel).font(.caption)
-                    Text(item.time).font(.subheadline.monospacedDigit())
-                    if !item.location.isEmpty { Text(item.location).font(.caption).lineLimit(1).privacySensitive() }
-                } else {
-                    Text(entry.hasSchedule ? exams ? "暂无考试" : "暂无课程" : "打开安理助手同步日程")
-                        .font(.subheadline)
-                }
-                Spacer(minLength: 0)
+private struct ClassWidget: Widget {
+    var body: some WidgetConfiguration { agendaConfiguration(exams: false) }
+}
+
+private struct ExamWidget: Widget {
+    var body: some WidgetConfiguration { agendaConfiguration(exams: true) }
+}
+
+@MainActor
+private func agendaConfiguration(exams: Bool) -> some WidgetConfiguration {
+    StaticConfiguration(kind: exams ? "AUSTExams" : "AUSTClasses", provider: AgendaProvider(exams: exams)) { entry in
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: exams ? "calendar.badge.clock" : "book.fill")
+                Text(entry.event?.inProgress(at: entry.date) == true ? "进行中" : exams ? "最近考试" : "下一节课")
+            }.font(.caption.bold()).foregroundStyle(exams ? Color.orange : Color.blue).widgetAccentable()
+            Spacer(minLength: 0)
+            if let item = entry.event {
+                Text(item.name).font(.headline).lineLimit(2).privacySensitive()
+                Text(item.dayLabel).font(.caption)
+                Text(item.time).font(.subheadline.monospacedDigit())
+                if !item.location.isEmpty { Text(item.location).font(.caption).lineLimit(1).privacySensitive() }
+            } else {
+                Text(entry.hasSchedule ? exams ? "暂无考试" : "暂无课程" : "打开安理助手同步日程")
+                    .font(.subheadline)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .containerBackground(.background, for: .widget)
-            .widgetURL(URL(string: exams ? "austhelper://exams" : "austhelper://classes"))
+            Spacer(minLength: 0)
         }
-        .configurationDisplayName(exams ? "考试安排" : "课程表")
-        .description(exams ? "显示最近一场考试的时间和地点。" : "显示正在上或即将开始的课程。")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .containerBackground(.background, for: .widget)
+        .widgetURL(URL(string: exams ? "austhelper://exams" : "austhelper://classes"))
     }
+    .configurationDisplayName(exams ? "考试安排" : "课程表")
+    .description(exams ? "显示最近一场考试的时间和地点。" : "显示正在上或即将开始的课程。")
+    .supportedFamilies([.systemSmall, .systemMedium])
 }
