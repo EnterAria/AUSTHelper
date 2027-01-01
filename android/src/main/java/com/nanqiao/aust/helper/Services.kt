@@ -16,11 +16,11 @@ import kotlinx.serialization.Serializable
 import org.json.JSONArray
 import org.json.JSONObject
 
-class CampusError(@StringRes val resource: Int) : Exception()
+class CampusError(@get:StringRes val resource: Int) : Exception()
 class Expired : Exception()
 class Rejected(val reason: String) : Exception()
 
-enum class Service(@StringRes val label: Int) {
+enum class Service(@get:StringRes val label: Int) {
     Academic(R.string.academic), Activities(R.string.activities)
 }
 

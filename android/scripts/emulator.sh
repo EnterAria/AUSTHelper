@@ -6,9 +6,18 @@ mkdir -p build/previews
 sudo chmod a+rw /dev/kvm
 image="system-images;android-35;google_apis;x86_64"
 sdkmanager "emulator" "$image"
-echo no | avdmanager create avd -n aust -k "$image" --device pixel_6 --force
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avdmanager create avd -n aust -k "$image" --device pixel_6 --force \
+    --path "$ANDROID_AVD_HOME/aust.avd" <<< no
+test -f "$ANDROID_AVD_HOME/aust.avd/config.ini"
+# Keep the emulator and avdmanager on the same metadata directory across SDK versions.
+if [[ ! -f "$ANDROID_AVD_HOME/aust.ini" ]]; then
+    printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/aust.avd" >"$ANDROID_AVD_HOME/aust.ini"
+fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-emulator -avd aust -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >build/emulator.log 2>&1 &
+emulator -list-avds
+emulator -avd aust -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader >build/emulator.log 2>&1 &
 emulator_pid=$!
 trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
 for _ in {1..120}; do
@@ -29,15 +38,27 @@ done
 adb install -r "$(find build/outputs/apk/debug -name '*.apk' -print -quit)"
 adb install -r "$(find build/outputs/apk/androidTest -name '*.apk' -print -quit)"
 package=com.nanqiao.aust.helper
+adb shell cmd locale set-app-locales "$package" --user 0 --locales zh-Hans-CN
 adb shell am instrument -w -r "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee build/instrumentation.log
-grep -q 'OK (' build/instrumentation.log
+if ! grep -q 'OK (' build/instrumentation.log; then
+    adb logcat -d -s AndroidRuntime:E | tail -60
+    exit 1
+fi
 for screen in today timetable exams; do
     adb exec-out run-as "$package" cat "files/$screen.png" > "build/previews/$screen.png"
     test -s "build/previews/$screen.png"
 done
+# Exercise the optimized build with the runner's temporary debug certificate.
+# The unsigned distribution file was uploaded before this step.
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" \
+    --ks-pass pass:android --out build/smoke.apk build/AUSTHelper-unsigned.apk
+adb install -r build/smoke.apk
 adb shell cmd uimode night yes
 adb shell am force-stop "$package"
 adb shell am start -W -n "$package/.MainActivity"
 sleep 3
-adb shell pidof "$package"
+if ! adb shell pidof "$package"; then
+    adb logcat -d -s AndroidRuntime:E | tail -60
+    exit 1
+fi
 adb exec-out screencap -p >build/previews/dark.png

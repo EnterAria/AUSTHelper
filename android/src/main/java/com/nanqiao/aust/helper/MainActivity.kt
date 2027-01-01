@@ -23,6 +23,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -85,13 +86,13 @@ fun CampusTheme(content: @Composable () -> Unit) {
     ), content = content)
 }
 
-enum class Screen(@StringRes val title: Int, val icon: ImageVector) {
+enum class Screen(@get:StringRes val title: Int, val icon: ImageVector) {
     Today(R.string.today, Icons.Outlined.WbSunny),
     Courses(R.string.timetable, Icons.Outlined.CalendarMonth),
     Academic(R.string.study, Icons.Outlined.School),
     Activities(R.string.activities_short, Icons.Outlined.Groups),
     Account(R.string.me, Icons.Outlined.AccountCircle),
-    Exams(R.string.exams, Icons.Outlined.EventNote),
+    Exams(R.string.exams, Icons.AutoMirrored.Outlined.EventNote),
     Grades(R.string.grades, Icons.Outlined.BarChart),
     Progress(R.string.progress, Icons.Outlined.DonutLarge),
     Plan(R.string.plan, Icons.Outlined.AccountTree),

@@ -5,12 +5,12 @@
 <h1 align="center">安理助手 · AUST Helper</h1>
 
 <p align="center">
-  <img alt="应用版本 2.1.0" src="https://img.shields.io/badge/版本-2.1.0-085496">
+  <a href="https://github.com/EnterAria/AUSTHelper/releases"><img alt="下载安装包" src="https://img.shields.io/badge/下载-Releases-085496"></a>
   <img alt="HarmonyOS SDK 26" src="https://img.shields.io/badge/HarmonyOS-SDK%2026-1556b0">
   <a href="LICENSE"><img alt="MITNC-1.1" src="https://img.shields.io/badge/License-MITNC--1.1-6750a4"></a>
 </p>
 
-安理助手是面向安徽理工大学学生的第三方应用，提供 HarmonyOS 和 iOS 原生客户端。打开首页就能看到正在上的课、下一节课的教室和最近一场考试。课间想找地方自习，可以按教学楼和节次查询空教室，查看每间教室能连续使用到第几节。
+安理助手是面向安徽理工大学学生的第三方应用，提供 HarmonyOS、iOS 和 Android 原生客户端。三个平台使用同一套 Rust 代码计算加权绩点和教室连续空闲时段。打开首页就能看到正在上的课、下一节课的教室和最近一场考试。
 
 ## iPhone 安装与编译
 
@@ -21,6 +21,20 @@
 在 Mac 上安装 Xcode 26 和 Rust 稳定版，运行 `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`，打开 [AUSTHelper.xcodeproj](ios/AUSTHelper.xcodeproj)。Intel 模拟器另需 `x86_64-apple-ios`。真机调试时为两个目标选择开发团队，配置工程内的 `AUST_BUNDLE_ID` 和 `AUST_APP_GROUP`。Xcode 在构建时调用 Cargo 链接共享 Rust 静态库。
 
 [iOS 工作流](.github/workflows/ios.yml) 运行 Rust 测试和 Swift 接口测试，编译真机包与模拟器应用。Mac 上执行 `bash ios/scripts/ci.sh` 可复现打包，产物位于 `ios/build/`。
+
+## Android 安装与编译
+
+支持 Android 8.0 及以上版本，使用 Kotlin、Jetpack Compose 和 Google Material 3。Android 12 及以上版本跟随系统动态配色，宽屏设备使用侧边导航。到 [Releases](https://github.com/EnterAria/AUSTHelper/releases) 下载已签名的 `AUSTHelper.apk`。首次登录教务系统时可以输入获授权的密钥或选择本机的 `LocalJwConfig.ets`。
+
+用 Android Studio 打开 [android](android) 目录。构建需要 JDK 17、Android SDK 36、NDK 28.2.13676358、CMake 3.22.1 和 Rust 稳定版。在仓库根目录运行下列命令，Windows 可使用 `gradlew.bat`。
+
+```sh
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cd android
+./gradlew testDebugUnitTest assembleDebug
+```
+
+[Android 工作流](.github/workflows/android.yml) 编译三个 ABI，验证 APK 对齐、模拟器界面、JNI 和离线缓存。Release 构建产出未签名 APK，发布时使用独立的 Android 应用签名密钥。更新已安装的应用时需要匹配原签名。
 
 ## 功能
 
@@ -40,6 +54,8 @@
 - **旧版课表服务**仅用于历史 EAMS 流程。日常使用可以将设置中的“课表爬虫地址”留空。
 
 ## 从源码构建 HarmonyOS 版
+
+公开版提供未签名的 HAP 和 APP，安装到真机前请使用匹配应用标识和设备的证书及 Profile 对 HAP 签名。
 
 准备 DevEco Studio、HarmonyOS 26.0.0 SDK（含 Native 工具链）、Rust 和 Cargo。下列命令在 PowerShell 中执行，需要能从 PATH 调用 Git、Rustup、OHPM 和 DevEco CLI。
 

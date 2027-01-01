@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import java.text.NumberFormat
@@ -78,7 +79,7 @@ fun LinkRow(icon: ImageVector, @StringRes title: Int, subtitle: String = "", onC
 
 @Composable
 fun LoginPrompt(model: CampusModel, service: Service = Service.Academic) {
-    LinkRow(Icons.Outlined.Login, if (service == Service.Academic) R.string.login_academic else R.string.login_activities,
+    LinkRow(Icons.AutoMirrored.Outlined.Login, if (service == Service.Academic) R.string.login_academic else R.string.login_activities,
         stringResource(if (service == Service.Academic) R.string.academic_hint else R.string.activities_hint)) {
         model.loginService = service
     }
