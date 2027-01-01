@@ -48,11 +48,19 @@ for screen in today timetable exams; do
     adb exec-out run-as "$package" cat "files/$screen.png" > "build/previews/$screen.png"
     test -s "build/previews/$screen.png"
 done
-# Exercise the optimized build with the runner's temporary debug certificate.
-# The unsigned distribution file was uploaded before this step.
-"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" \
-    --ks-pass pass:android --out build/smoke.apk build/AUSTHelper-unsigned.apk
-adb install -r build/smoke.apk
+# Exercise a fresh install of the optimized APK with a disposable runner-only key.
+adb uninstall "$package.test"
+adb uninstall "$package"
+smoke_dir=$(mktemp -d "$RUNNER_TEMP/aust-smoke.XXXXXXXX")
+export SMOKE_PASSWORD="$(openssl rand -hex 20)"
+keytool -genkeypair -keystore "$smoke_dir/smoke.p12" -storetype PKCS12 \
+    -storepass:env SMOKE_PASSWORD -keypass:env SMOKE_PASSWORD -alias smoke \
+    -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Android Emulator" -noprompt
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$smoke_dir/smoke.p12" \
+    --ks-pass env:SMOKE_PASSWORD --out "$smoke_dir/smoke.apk" build/AUSTHelper-unsigned.apk
+unset SMOKE_PASSWORD
+adb install "$smoke_dir/smoke.apk"
+adb shell cmd locale set-app-locales "$package" --user 0 --locales zh-Hans-CN
 adb shell cmd uimode night yes
 adb shell am force-stop "$package"
 adb shell am start -W -n "$package/.MainActivity"
