@@ -1,0 +1,65 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+mkdir -p build
+manifest="../product/entry/src/main/cpp/rust/Cargo.toml"
+cargo build --manifest-path "$manifest" --locked --release --target-dir "$PWD/build/host"
+xcrun --sdk macosx swiftc -swift-version 5 -import-objc-header Config/AustStudy.h \
+    Core/*.swift Shared/*.swift Tests/main.swift -L build/host/release -laust_study -o build/check
+build/check
+plutil -lint AUSTHelper.xcodeproj/project.pbxproj Config/*.plist Config/*.entitlements
+
+common=(-project AUSTHelper.xcodeproj -scheme AUSTHelper -derivedDataPath "$PWD/build/DerivedData"
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO)
+xcodebuild "${common[@]}" -configuration Release -destination 'generic/platform=iOS' \
+    CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" build
+device=build/DerivedData/Build/Products/Release-iphoneos/AUSTHelper.app
+test -f "$device/PlugIns/StudyWidgets.appex/StudyWidgets"
+xcrun lipo -verify_arch arm64 "$device/AUSTHelper"
+test ! -e "$device/embedded.mobileprovision"
+
+# Keep the widget build for signing with an App Group. A Personal Team can
+# re-sign the standalone app without requesting app group entitlements.
+mkdir -p build/package/Payload
+app=build/package/Payload/AUSTHelper.app
+ditto "$device" "$app"
+(cd build/package && ditto -c -k --keepParent Payload ../AUSTHelper-Widgets.ipa)
+rm -r "$app/PlugIns"
+plutil -remove AUSTAppGroup "$app/Info.plist"
+(cd build/package && ditto -c -k --keepParent Payload ../AUSTHelper.ipa)
+for ipa in build/*.ipa; do
+    unzip -tq "$ipa"
+    if unzip -Z1 "$ipa" | grep -Ei 'LocalJwConfig|\.mobileprovision|\.p12$|\.pem$|\.key$'; then
+        exit 1
+    fi
+done
+shasum -a 256 build/*.ipa
+
+xcodebuild "${common[@]}" -configuration Debug -destination 'generic/platform=iOS Simulator' \
+    ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
+sim=build/DerivedData/Build/Products/Debug-iphonesimulator/AUSTHelper.app
+device_id=$(xcrun simctl list devices available -j | python3 -c '
+import json, sys
+runtimes = json.load(sys.stdin)["devices"]
+phones = [d for key in sorted(runtimes, reverse=True) if ".iOS-26" in key
+          for d in runtimes[key] if d["name"].startswith("iPhone")]
+print(phones[0]["udid"] if phones else "")
+')
+if [[ -n "$device_id" ]]; then
+    xcrun simctl bootstatus "$device_id" -b
+    xcrun simctl install "$device_id" "$sim"
+    bundle=$(plutil -extract CFBundleIdentifier raw "$sim/Info.plist")
+    xcrun simctl launch "$device_id" "$bundle" -AppleLanguages '(zh-Hans)' -AppleLocale zh_CN
+    sleep 5
+    xcrun simctl io "$device_id" screenshot build/today.png
+    xcrun simctl openurl "$device_id" austhelper://classes
+    sleep 2
+    xcrun simctl io "$device_id" screenshot build/schedule.png
+    xcrun simctl openurl "$device_id" austhelper://exams
+    sleep 2
+    xcrun simctl io "$device_id" screenshot build/exams.png
+    xcrun simctl terminate "$device_id" "$bundle"
+else
+    echo "::warning::No iOS 26 simulator runtime installed on this runner."
+fi
