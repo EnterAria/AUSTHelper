@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.AUST" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="primary">#075695</color>
+    <color name="surface">#F7F9FF</color>
+    <color name="on_surface">#13263A</color>
+</resources>
