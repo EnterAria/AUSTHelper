@@ -7,7 +7,7 @@ manifest="../product/entry/src/main/cpp/rust/Cargo.toml"
 cargo build --manifest-path "$manifest" --locked --release --target-dir "$PWD/build/host"
 xcrun --sdk macosx swiftc -swift-version 5 -import-objc-header Config/AustStudy.h \
     Core/*.swift Shared/*.swift Tests/main.swift -L build/host/release -laust_study -o build/check
-build/check
+build/check "$PWD/build/ui-test.json"
 plutil -lint AUSTHelper.xcodeproj/project.pbxproj Config/*.plist Config/*.entitlements
 
 common=(-project AUSTHelper.xcodeproj -scheme AUSTHelper -derivedDataPath "$PWD/build/DerivedData"
@@ -60,12 +60,20 @@ if [[ -n "$device_id" ]]; then
     xcrun simctl ui "$device_id" appearance dark
     sleep 2
     xcrun simctl io "$device_id" screenshot build/dark.png
-    xcrun simctl openurl "$device_id" austhelper://classes
-    sleep 2
-    xcrun simctl io "$device_id" screenshot build/schedule.png
-    xcrun simctl openurl "$device_id" austhelper://exams
-    sleep 2
-    xcrun simctl io "$device_id" screenshot build/exams.png
+    container=$(xcrun simctl get_app_container "$device_id" "$bundle" data)
+    mkdir -p "$container/Library/Application Support"
+    cp build/ui-test.json "$container/Library/Application Support/"
+    for route in classes exams; do
+        SIMCTL_CHILD_AUST_UI_TEST_URL="austhelper://$route" xcrun simctl launch --terminate-running-process \
+            "$device_id" "$bundle" -AppleLanguages '(zh-Hans)' -AppleLocale zh_CN
+        sleep 5
+        xcrun simctl io "$device_id" screenshot "build/$route.png"
+        xcrun simctl ui "$device_id" appearance light
+    done
+    if cmp -s build/classes.png build/exams.png; then
+        echo "::error::Schedule and exam previews have identical screenshots"
+        exit 1
+    fi
     xcrun simctl terminate "$device_id" "$bundle"
 else
     echo "::warning::No iOS 26 simulator runtime installed on this runner."

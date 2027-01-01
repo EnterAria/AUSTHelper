@@ -55,3 +55,33 @@ let body = MobileAPI.body(["z": "beta", "a": "alpha"], secret: "sample", timesta
 precondition(body == "&a=alpha&random=305&sign=AB2C23BD8E62B7AD63CDABA262DA5416&timestamp=1700000000000&z=beta")
 #endif
 print("Swift / Rust contract checks passed.")
+
+// Generate a deterministic class pattern in the current week for the simulator smoke test.
+if let path = CommandLine.arguments.dropFirst().first {
+    let today = CampusTime.calendar.startOfDay(for: Date())
+    let monday = CampusTime.offset(today, days: -CampusTime.weekday(today))
+    let session = Semester(id: "sample", title: "测试学期", start: CampusTime.offset(monday, days: -14),
+                           end: CampusTime.offset(monday, days: 42))
+    let slots = try Period.parse([
+        ("08:00", "08:45"), ("08:55", "09:40"), ("10:00", "10:45"), ("10:55", "11:40"),
+        ("14:00", "14:45"), ("14:55", "15:40"), ("16:00", "16:45"), ("16:55", "17:40"),
+        ("19:00", "19:45"), ("19:55", "20:40")
+    ].map { Record(["start_time": $0.0, "end_time": $0.1]) })
+    let subjects = ["高等数学", "数据结构", "大学英语", "大学物理", "计算机网络", "工程制图", "线性代数"]
+    let pattern = [(0, 1), (0, 5), (1, 3), (1, 7), (2, 1), (2, 5), (3, 3), (3, 9), (4, 1), (4, 7), (5, 3)]
+    let rows = pattern.enumerated().map { index, timing in
+        Record(["course_name": subjects[index % subjects.count],
+                "date": CampusTime.dateKey(CampusTime.offset(monday, days: timing.0)),
+                "start_unit": timing.1, "end_unit": timing.1 + 1,
+                "rooms": [["name": "A\(201 + index)"]]])
+    }
+    let events = try Schedule.lessons(rows, range: session.range(week: 3), periods: slots)
+    let timetable = Schedule(semester: session, periods: slots, events: events)
+    let upcoming = try Schedule.exams([1, 3, 6].enumerated().map { index, offset in
+        Record(["course_name": subjects[index], "time_start": "09:00", "time_end": "11:00",
+                "date": CampusTime.dateKey(CampusTime.offset(today, days: offset)),
+                "place_name": "A\(401 + index)", "exam_type_name": "期末考试"])
+    })
+    let fixture = AgendaCache(owner: UUID(), schedule: timetable, exams: upcoming)
+    try JSONEncoder().encode(fixture).write(to: URL(fileURLWithPath: path))
+}

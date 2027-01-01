@@ -150,8 +150,8 @@ private struct TodayCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(alignment: .bottomTrailing) {
-            Image("Seal").resizable().scaledToFit().frame(width: 216, height: 216)
-                .opacity(0.12).offset(x: 45, y: 58).accessibilityHidden(true)
+            Image("Seal").renderingMode(.template).resizable().scaledToFit().frame(width: 216, height: 216)
+                .foregroundStyle(.white).opacity(0.09).offset(x: 45, y: 58).accessibilityHidden(true)
         }
         .background(LinearGradient(colors: [Color(red: 0.04, green: 0.37, blue: 0.63), Color(red: 0.03, green: 0.17, blue: 0.36)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing))

@@ -46,22 +46,32 @@ private struct RootView: View {
         }
         .campusTabStyle(reduceMotion: reduceMotion)
         .onChange(of: model.academic.owner) { studyPath = [] }
-        .onOpenURL { url in
-            guard url.scheme == "austhelper" else { return }
-            switch url.host {
-            case "classes": model.tab = .schedule
-            case "exams":
-                studyPath = [.exams]
-                model.tab = .study
-            default: break
-            }
+        .onOpenURL(perform: open)
+        #if DEBUG && targetEnvironment(simulator)
+        .task {
+            guard let route = ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"],
+                  let url = URL(string: route) else { return }
+            model.loadTestAgenda()
+            open(url)
         }
+        #endif
         .sheet(item: $model.login) { service in
             LoginView(service: service).presentationDetents([.large])
         }
         .alert("安理助手", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
             Button("好", role: .cancel) {}
         } message: { Text(model.message ?? "") }
+    }
+
+    private func open(_ url: URL) {
+        guard url.scheme == "austhelper" else { return }
+        switch url.host {
+        case "classes": model.tab = .schedule
+        case "exams":
+            studyPath = [.exams]
+            model.tab = .study
+        default: break
+        }
     }
 }
 

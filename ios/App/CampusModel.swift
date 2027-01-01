@@ -26,6 +26,15 @@ final class CampusModel {
 
     private let cacheFile = URL.applicationSupportDirectory.appendingPathComponent("agenda.json")
 
+    #if DEBUG && targetEnvironment(simulator)
+    func loadTestAgenda() {
+        guard academic.session == nil,
+              let data = try? Data(contentsOf: URL.applicationSupportDirectory.appendingPathComponent("ui-test.json"))
+        else { return }
+        cache = try? JSONDecoder().decode(AgendaCache.self, from: data)
+    }
+    #endif
+
     init() {
         if let owner = academic.owner {
             let saved = try? JSONDecoder().decode(AgendaCache.self, from: Data(contentsOf: cacheFile))
