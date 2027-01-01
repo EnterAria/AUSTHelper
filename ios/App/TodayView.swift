@@ -131,7 +131,7 @@ private struct TodayCard: View {
             } else if let next {
                 VStack(alignment: .leading, spacing: 8) {
                     let today = next.date == CampusTime.dateKey(now)
-                    Text(next.inProgress(at: now) ? "正在上课" : today ? "下一节课" : "下一次上课 · " + next.dayLabel)
+                    Text(next.inProgress(at: now) ? String(localized: "正在上课") : today ? String(localized: "下一节课") : String(localized: "下一次上课") + " · " + next.dayLabel)
                         .font(.subheadline)
                     Text(next.name).font(.title.bold())
                     Text(next.time).font(.title3.weight(.medium)).monospacedDigit()

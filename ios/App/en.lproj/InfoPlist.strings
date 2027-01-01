@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "AUST Helper";
+"NSCameraUsageDescription" = "Scan attendance QR codes to check in or out of activities.";
+"NSCalendarsFullAccessUsageDescription" = "Add classes and exams, avoid duplicates and update exam locations and reminders.";

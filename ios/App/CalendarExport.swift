@@ -15,7 +15,7 @@ struct CalendarButton: View {
                 defer { working = false }
                 do {
                     let count = try await CalendarExport.save(events, exams: exams)
-                    result = count > 0 ? "已添加或更新 \(count) 项日程。" : "没有需要更新的日程。"
+                    result = count > 0 ? String(localized: "已添加或更新 \(count) 项日程。") : String(localized: "没有需要更新的日程。")
                 } catch { result = error.localizedDescription }
             }
         } label: {
@@ -40,10 +40,10 @@ private enum CalendarExport {
         guard let first = pending.compactMap(\.start).min(), let last = pending.compactMap(\.end).max() else { return 0 }
         let store = EKEventStore()
         guard try await store.requestFullAccessToEvents() else {
-            throw ServiceError.rejected("请在系统设置中允许访问日历，以便添加和去重。")
+            throw ServiceError.rejected(String(localized: "请在系统设置中允许访问日历，以便添加和去重。"))
         }
         guard let calendar = store.defaultCalendarForNewEvents, calendar.allowsContentModifications else {
-            throw ServiceError.rejected("请先在系统日历中设置可写的默认日历。")
+            throw ServiceError.rejected(String(localized: "请先在系统日历中设置可写的默认日历。"))
         }
         let link = URL(string: exams ? "austhelper://exams" : "austhelper://classes")
         let predicate = store.predicateForEvents(withStart: first, end: last, calendars: [calendar])

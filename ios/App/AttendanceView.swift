@@ -20,7 +20,7 @@ struct AttendanceView: View {
                         scanning = false
                         guard let payload, let code = AttendanceCode(payload),
                               expectedID == nil || code.activityID == expectedID else {
-                            status = "请扫描对应活动的签到或签退二维码。"
+                            status = String(localized: "请扫描对应活动的签到或签退二维码。")
                             return
                         }
                         submitting = true
@@ -51,11 +51,11 @@ struct AttendanceView: View {
     private func start() async {
         status = nil
         guard DataScannerViewController.isSupported else {
-            status = "此设备不支持系统实时扫码。"
+            status = String(localized: "此设备不支持系统实时扫码。")
             return
         }
         guard await AVCaptureDevice.requestAccess(for: .video), DataScannerViewController.isAvailable else {
-            status = "请在系统设置中允许相机访问并检查相机是否可用。"
+            status = String(localized: "请在系统设置中允许相机访问并检查相机是否可用。")
             return
         }
         scanning = true
@@ -66,7 +66,7 @@ struct AttendanceView: View {
         do {
             try await model.activities.perform { try await ActivityAPI(token: $0.token).attend(code) }
             success = true
-            status = "签到或签退已提交到第二课堂。"
+            status = String(localized: "签到或签退已提交到第二课堂。")
             model.activityRevision += 1
         } catch { status = error.localizedDescription }
     }

@@ -18,6 +18,7 @@ struct AvatarView: View {
 
 struct AccountView: View {
     @Environment(CampusModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @State private var photo: PhotosPickerItem?
     @State private var signOut: Service?
     @State private var removingKey = false
@@ -47,6 +48,9 @@ struct AccountView: View {
             accountSection(model.academic)
             accountSection(model.activities)
             Section("应用") {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: { Label("语言", systemImage: "globe") }
                 NavigationLink("诊断日志") {
                     List {
                         ForEach(Array(model.diagnostics.enumerated()), id: \.offset) { _, entry in

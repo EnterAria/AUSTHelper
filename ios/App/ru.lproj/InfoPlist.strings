@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Помощник AUST";
+"NSCameraUsageDescription" = "Сканировать QR-код для отметки участия в мероприятиях.";
+"NSCalendarsFullAccessUsageDescription" = "Добавлять занятия и экзамены без повторов, обновлять аудитории и напоминания.";

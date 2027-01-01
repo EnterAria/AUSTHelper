@@ -88,7 +88,7 @@ struct LoginView: View {
                     }
                     key = try Self.importKey(String(contentsOf: url, encoding: .utf8))
                     failure = nil
-                } catch { failure = "请选择含有效教务接口密钥的 LocalJwConfig.ets 文件。" }
+                } catch { failure = String(localized: "请选择含有效教务接口密钥的 LocalJwConfig.ets 文件。") }
             }
             .onDisappear {
                 task?.cancel()

@@ -228,7 +228,7 @@ private struct ActivityDetailView: View {
             try await model.activities.perform {
                 try await ActivityAPI(token: $0.token).enroll(id, cancellation: cancelled ? reason : nil)
             }
-            result = cancelled ? "已取消报名。" : "报名成功。"
+            result = cancelled ? String(localized: "已取消报名。") : String(localized: "报名成功。")
             reason = ""
             self.item = nil
             model.activityRevision += 1

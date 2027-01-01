@@ -96,7 +96,7 @@ final class CampusModel {
                 try FileManager.default.removeItem(at: avatarFile)
             }
             avatar = image
-        } catch { message = "头像保存失败，请重试。" }
+        } catch { message = String(localized: "头像保存失败，请重试。") }
     }
 
     func toggleIgnored(_ event: StudyEvent) {
@@ -111,7 +111,7 @@ final class CampusModel {
         do {
             try FileManager.default.createDirectory(at: cacheFile.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(cache).write(to: cacheFile, options: [.atomic, .completeFileProtection])
-        } catch { message = "本次日程未能保存到设备。" }
+        } catch { message = String(localized: "本次日程未能保存到设备。") }
         publishWidgets()
     }
 
