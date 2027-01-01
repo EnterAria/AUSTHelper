@@ -48,6 +48,8 @@ final class CampusModel {
         if service == .activities {
             activityRevision += 1
         } else {
+            syncID = UUID()
+            refreshing = false
             if cache?.owner != academic.owner { clearAcademicData() }
             if cache == nil, let owner = academic.owner { cache = AgendaCache(owner: owner) }
             Task { await refresh() }

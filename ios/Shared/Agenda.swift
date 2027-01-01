@@ -63,8 +63,14 @@ struct StudyEvent: Codable, Identifiable, Hashable {
     let start: Date?
     let end: Date?
     let finished: Bool
-    let periods: String
+    let firstPeriod: Int?
+    let lastPeriod: Int?
     let series: String
+
+    var periods: String {
+        guard let firstPeriod, let lastPeriod else { return "" }
+        return firstPeriod == lastPeriod ? String(firstPeriod) : "\(firstPeriod)–\(lastPeriod)"
+    }
 
     var id: String { "\(date)|\(series)|\(time)" }
     var time: String {

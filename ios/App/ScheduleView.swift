@@ -2,14 +2,22 @@ import SwiftUI
 
 struct ScheduleView: View {
     @Environment(CampusModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var week = 1
+    @State private var listMode = false
     @State private var showingPeriods = false
     @State private var selected: StudyEvent?
 
     var body: some View {
         Group {
             if let schedule = model.cache?.schedule {
-                weeklyList(schedule)
+                Group {
+                    if listMode || textSize.isAccessibilitySize {
+                        weeklyList(schedule)
+                    } else {
+                        TimetableGrid(schedule: schedule, week: $week, selected: $selected)
+                    }
+                }
                     .safeAreaInset(edge: .bottom) {
                         WeekControls(week: $week, semester: schedule.semester)
                     }
@@ -18,6 +26,11 @@ struct ScheduleView: View {
                     }
                     .toolbar {
                         ToolbarItemGroup(placement: .topBarTrailing) {
+                            if !textSize.isAccessibilitySize {
+                                Button { listMode.toggle() } label: {
+                                    Label(listMode ? "周视图" : "列表视图", systemImage: listMode ? "square.grid.3x3" : "list.bullet")
+                                }
+                            }
                             Button { showingPeriods = true } label: { Label("作息时间", systemImage: "clock") }
                             CalendarButton(events: schedule.visible, exams: false)
                         }
@@ -79,6 +92,11 @@ struct ScheduleView: View {
                                 EventRow(event: event, ignored: schedule.ignored.contains(event.series))
                                     .contentShape(Rectangle())
                             }.buttonStyle(.plain)
+                                .contextMenu {
+                                    Button(schedule.ignored.contains(event.series) ? "恢复课程" : "忽略课程") {
+                                        model.toggleIgnored(event)
+                                    }
+                                }
                         }
                     } header: {
                         let today = CampusTime.calendar.isDateInToday(day)

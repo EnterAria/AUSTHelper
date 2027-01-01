@@ -9,7 +9,8 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     TodayCard(now: clock.date)
                     if model.academic.session != nil {
-                        SyncStatus(error: model.scheduleError ?? model.examError, updated: model.cache?.scheduleUpdated)
+                        SyncStatus(error: model.scheduleError ?? model.examError,
+                                   updated: model.scheduleError == nil ? model.cache?.examsUpdated : model.cache?.scheduleUpdated)
                         agenda(clock.date)
                     }
                     shortcuts

@@ -27,8 +27,10 @@ private struct RootView: View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
             NavigationStack { TodayView() }
+                .id(model.academic.owner)
                 .tabItem { Label("今天", systemImage: "sun.max.fill") }.tag(CampusTab.today)
             NavigationStack { ScheduleView() }
+                .id(model.academic.owner)
                 .tabItem { Label("课表", systemImage: "calendar") }.tag(CampusTab.schedule)
             NavigationStack(path: $studyPath) {
                 StudyView()
@@ -39,6 +41,7 @@ private struct RootView: View {
                 .id(model.activities.owner)
                 .tabItem { Label("二课", systemImage: "person.2.fill") }.tag(CampusTab.activities)
             NavigationStack { AccountView() }
+                .id(model.academic.owner)
                 .tabItem { Label("我的", systemImage: "person.crop.circle") }.tag(CampusTab.account)
         }
         .campusTabStyle(reduceMotion: reduceMotion)

@@ -21,9 +21,13 @@ enum Service: String, Identifiable {
             result.college = user.text("depart_name")
             let types = user.list("biz_type_infos")
             let identity = data.text("cur_identity").nonempty ?? "0"
-            let extra = try? await MobileAPI(session: result).rows("/common/get-biz-types", ["identity": identity], business: false).first
-            result.business = extra?.text("id").nonempty ?? types.first?.text("id") ?? ""
-            result.campus = extra?.text("campus_id").nonempty ?? types.first?.text("campus_id") ?? ""
+            result.business = types.first?.text("id") ?? ""
+            result.campus = types.first?.text("campus_id") ?? ""
+            if result.business.isEmpty || result.campus.isEmpty {
+                let extra = try? await MobileAPI(session: result).rows("/common/get-biz-types", ["identity": identity], business: false).first
+                result.business = extra?.text("id").nonempty ?? result.business
+                result.campus = extra?.text("campus_id").nonempty ?? result.campus
+            }
             return result
         case .activities:
             let data = try await ActivityAPI(token: "").request("token", [

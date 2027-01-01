@@ -80,7 +80,7 @@ struct Schedule: Codable {
             let periods = first == last ? "\(first)" : "\(first)–\(last)"
             let series = "\(name)|\(teacher)|\(room)|\(CampusTime.weekday(day))|\(periods)"
             return StudyEvent(name: name, location: room, detail: teacher, date: key, start: start, end: end,
-                              finished: false, periods: periods, series: series)
+                              finished: false, firstPeriod: first, lastPeriod: last, series: series)
         }
     }
 
@@ -93,7 +93,7 @@ struct Schedule: Codable {
             let end = day.flatMap { CampusTime.clock(row.text("time_end"), on: $0) }
             return StudyEvent(name: name, location: row.text("place_name"), detail: row.text("exam_type_name"),
                               date: date, start: start, end: end, finished: row.bool("finished") == true,
-                              periods: "", series: row.text("exam_task_id").nonempty ?? name)
+                              firstPeriod: nil, lastPeriod: nil, series: row.text("exam_task_id").nonempty ?? name)
         }
         guard records.isEmpty || !exams.isEmpty else { throw ServiceError.malformed }
         return StudyEvent.sortedUnique(exams)
