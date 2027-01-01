@@ -17,12 +17,12 @@ concurrency:
 
 jobs:
   package:
-    runs-on: ${{ github.ref_name == 'main' && 'macos-26' || 'macos-15' }}
+    runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Check the toolchain and shared Rust library
@@ -34,7 +34,7 @@ jobs:
         working-directory: ios
         run: bash scripts/ci.sh
       - name: Save the unsigned IPA
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AUSTHelper-iOS
           path: ios/build/*.ipa
@@ -42,7 +42,7 @@ jobs:
           compression-level: 0
       - name: Save simulator screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iPhone-preview
           path: ios/build/*.png
