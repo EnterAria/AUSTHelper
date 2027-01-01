@@ -59,11 +59,13 @@ struct AccountView: View {
                     }
                     .overlay { if model.diagnostics.isEmpty { ContentUnavailableView("暂无记录", systemImage: "doc.text") } }
                     .navigationTitle("诊断日志")
+                    .navigationBarTitleDisplayMode(.inline)
                 }
                 LabeledContent("安理助手", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
             }
         }
         .navigationTitle("我的")
+        .toolbarTitleDisplayMode(.inlineLarge)
         .confirmationDialog("退出当前账号并清除本机数据？", isPresented: Binding(
             get: { signOut != nil }, set: { if !$0 { signOut = nil } }
         ), titleVisibility: .visible, presenting: signOut) { service in
@@ -140,6 +142,7 @@ private struct ProfileView: View {
             else if groups?.isEmpty == true { ContentUnavailableView("暂无个人信息", systemImage: "person") }
         }
         .navigationTitle("个人信息")
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: model.academic.signedIn) { await load() }
         .refreshable { await load() }
     }

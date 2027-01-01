@@ -67,6 +67,7 @@ struct LoginView: View {
             }
             .disabled(task != nil)
             .navigationTitle(service.name)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") { task?.cancel(); dismiss() }

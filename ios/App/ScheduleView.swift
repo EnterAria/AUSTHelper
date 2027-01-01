@@ -41,6 +41,7 @@ struct ScheduleView: View {
                                 LabeledContent("第 \(period.id) 节", value: period.start + " – " + period.end).monospacedDigit()
                             }
                             .navigationTitle("作息时间")
+                            .navigationBarTitleDisplayMode(.inline)
                             .toolbar { Button("完成") { showingPeriods = false } }
                         }.presentationDetents([.medium, .large])
                     }
@@ -57,6 +58,7 @@ struct ScheduleView: View {
                                     Text("本学期相同星期、节次、教师和教室的这门课将同步调整。忽略后，首页、小组件和日历导出会跳过这些课。")
                                 }
                             }.navigationTitle("课程详情")
+                            .navigationBarTitleDisplayMode(.inline)
                             .toolbar { Button("完成") { selected = nil } }
                         }.presentationDetents([.medium, .large])
                     }
@@ -67,6 +69,7 @@ struct ScheduleView: View {
             } else { ProgressView("正在同步课表…") }
         }
         .navigationTitle("课程表")
+        .toolbarTitleDisplayMode(.inlineLarge)
         .task { await model.refreshIfNeeded() }
     }
 
@@ -201,6 +204,7 @@ struct ExamsView: View {
             } else { ProgressView("正在同步考试…") }
         }
         .navigationTitle("考试安排")
+        .navigationBarTitleDisplayMode(.inline)
         .task { await model.refreshIfNeeded() }
     }
 }

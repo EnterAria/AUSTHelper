@@ -54,6 +54,7 @@ struct StudyView: View {
             }
         }
         .navigationTitle("教务")
+        .toolbarTitleDisplayMode(.inlineLarge)
     }
 }
 
@@ -127,6 +128,7 @@ struct GradesView: View {
             .onChange(of: transcript.terms) { _, terms in if !terms.contains(term) { term = "" } }
         }
         .navigationTitle("成绩查询")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -206,6 +208,7 @@ struct PlanView: View {
             }
         }
         .navigationTitle("学业进度")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -257,6 +260,7 @@ private struct ModuleView: View {
                                 LabeledContent("成绩", value: course.grade?.score.nonempty ?? "—")
                                 if !course.note.isEmpty { Text(course.note) }
                             }.navigationTitle("课程详情")
+                            .navigationBarTitleDisplayMode(.inline)
                         } label: {
                             LabeledContent(course.name, value: course.passed ? "已通过" : "待完成")
                         }
