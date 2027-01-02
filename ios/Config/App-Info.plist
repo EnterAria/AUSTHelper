@@ -4,6 +4,8 @@
 <dict>
 	<key>AUSTAppGroup</key>
 	<string>$(AUST_APP_GROUP)</string>
+	<key>AUSTMobileJwKey</key>
+	<string></string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

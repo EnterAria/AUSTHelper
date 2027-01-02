@@ -2,6 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct LoginView: View {
+    private enum Field { case password, key }
+    @FocusState private var focused: Field?
     @Environment(CampusModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceTransparency) private var solid
@@ -15,6 +17,8 @@ struct LoginView: View {
     @State private var failure: String?
     @State private var task: Task<Void, Never>?
     private var access: Account { model.account(for: service) }
+    private var showsKeyField: Bool { access.allowsKeyEntry && (!access.hasKey || showKey) }
+    private var canSubmit: Bool { !account.trimmed.isEmpty && !password.isEmpty && task == nil }
 
     var body: some View {
         NavigationStack {
@@ -32,23 +36,34 @@ struct LoginView: View {
                 Section {
                     TextField("学号", text: $account).textContentType(.username)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .submitLabel(.next).onSubmit { focused = .password }
                     SecureField(service == .academic ? "教务密码" : "第二课堂密码", text: $password)
                         .textContentType(.password)
+                        .focused($focused, equals: .password)
+                        .submitLabel(showsKeyField ? .next : .go)
+                        .onSubmit {
+                            if showsKeyField { focused = .key }
+                            else { submit() }
+                        }
                     Toggle("自动登录", isOn: $autoLogin)
                 } footer: {
                     Text("开启后，密码保存在这台设备的钥匙串中，用于登录过期时自动续登。")
                 }
-                if service == .academic {
+                if access.allowsKeyEntry {
                     Section {
-                        if access.hasKey && !showKey {
+                        if !showsKeyField {
                             Button("更新教务接口密钥") { showKey = true }
                         } else {
                             SecureField("教务接口密钥", text: $key).textContentType(.none)
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
+                                .focused($focused, equals: .key)
+                                .submitLabel(.go).onSubmit { submit() }
                             Button("从本机配置文件导入") { importing = true }
                         }
                     } footer: {
-                        Text("首次登录需要获授权的教务接口密钥。可手动填写或选择 LocalJwConfig.ets，成功登录后保存到钥匙串。")
+                        if !access.hasKey {
+                            Text("首次登录需要获授权的教务接口密钥。可手动填写或选择 LocalJwConfig.ets，成功登录后保存到钥匙串。")
+                        }
                     }
                 }
                 if let failure {
@@ -61,7 +76,7 @@ struct LoginView: View {
                             Text(task == nil ? "登录" : "正在登录…").font(.headline)
                         }.frame(maxWidth: .infinity)
                     }.prominentAction(solid).controlSize(.large)
-                        .disabled(account.trimmed.isEmpty || password.isEmpty || task != nil)
+                        .disabled(!canSubmit)
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
             }
@@ -108,7 +123,8 @@ struct LoginView: View {
     }
 
     private func submit() {
-        guard task == nil else { return }
+        guard canSubmit else { return }
+        focused = nil
         failure = nil
         task = Task {
             defer { task = nil }

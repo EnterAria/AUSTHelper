@@ -55,6 +55,7 @@ private struct RootView: View {
                   let url = URL(string: route) else { return }
             model.loadTestAgenda()
             switch url.host {
+            case "login": model.login = .academic
             case "study": model.tab = .study
             case "activities", "activity-detail", "activity-work": model.tab = .activities
             case "account": model.tab = .account

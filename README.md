@@ -16,7 +16,9 @@
 
 支持 iOS 17 及以上版本，在 iOS 26 及以上版本使用系统液态玻璃样式。到 [Releases](https://github.com/EnterAria/AUSTHelper/releases) 下载 `AUSTHelper.ipa`，在电脑上用侧载工具和自己的 Apple 账号签名安装。带小组件的 `AUSTHelper-Widgets.ipa` 需要为主应用和扩展配置同一个 App Group。
 
-首次登录教务系统时，在手机上输入获授权的接口密钥，或导入 [LocalJwConfig.ets](common/core/src/main/ets/LocalJwConfig.ets.example) 格式的本机配置。第二课堂可以使用智慧共青团账号独立登录。
+已配置的安装包只需输入学号和教务密码。开启自动登录后，会话过期时应用会自动续登。第二课堂可以使用智慧共青团账号独立登录。
+
+打包时准备好本机 [LocalJwConfig.ets](common/core/src/main/ets/LocalJwConfig.ets.example)，在仓库根目录运行 `python scripts/configure_mobile.py ios/build/AUSTHelper.ipa ios/build/release`，再签名安装。带小组件的包使用相同命令处理。配置会随成品包分发。未配置的源码构建可在手机上手动填写或导入配置。
 
 在 Mac 上安装 Xcode 26 和 Rust 稳定版，运行 `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`，打开 [AUSTHelper.xcodeproj](ios/AUSTHelper.xcodeproj)。Intel 模拟器另需 `x86_64-apple-ios`。真机调试时为两个目标选择开发团队，配置工程内的 `AUST_BUNDLE_ID` 和 `AUST_APP_GROUP`。Xcode 在构建时调用 Cargo 链接共享 Rust 静态库。
 

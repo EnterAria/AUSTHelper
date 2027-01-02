@@ -19,6 +19,8 @@ test -f "$device/PlugIns/StudyWidgets.appex/StudyWidgets"
 xcrun lipo "$device/AUSTHelper" -verify_arch arm64
 xcrun lipo "$device/PlugIns/StudyWidgets.appex/StudyWidgets" -verify_arch arm64
 test ! -e "$device/embedded.mobileprovision"
+login_config=$(plutil -extract AUSTMobileJwKey raw "$device/Info.plist")
+test -z "$login_config"
 
 # Keep the widget build for signing with an App Group. A Personal Team can
 # re-sign the standalone app without requesting app group entitlements.
@@ -78,6 +80,14 @@ if [[ -n "$device_id" ]]; then
         echo "::error::Schedule and exam previews have identical screenshots"
         exit 1
     fi
+    xcrun simctl terminate "$device_id" "$bundle"
+    # Verify the configured login form with a placeholder in the simulator only.
+    plutil -replace AUSTMobileJwKey -string "sample" "$sim/Info.plist"
+    xcrun simctl install "$device_id" "$sim"
+    SIMCTL_CHILD_AUST_UI_TEST_URL="austhelper://login" xcrun simctl launch \
+        "$device_id" "$bundle" -AppleLanguages '(zh-Hans)' -AppleLocale zh_CN
+    sleep 5
+    xcrun simctl io "$device_id" screenshot build/login.png
     xcrun simctl terminate "$device_id" "$bundle"
 else
     echo "::warning::No iOS 26 simulator runtime installed on this runner."
