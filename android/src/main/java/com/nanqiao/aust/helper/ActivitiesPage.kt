@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -142,10 +144,32 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
 
 @Composable
 private fun FloatingActions(actions: @Composable () -> Unit) {
-    FlowRow(Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        actions()
+    Layout(content = actions, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { buttons, constraints ->
+        val width = constraints.maxWidth
+        val gap = 12.dp.roundToPx()
+        val available = minOf(width, 420.dp.roundToPx())
+        val half = ((available - gap) / 2).coerceAtLeast(0)
+        // Measure the entire Material button, including icons, text and content padding.
+        val widest = buttons.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
+        val stacked = buttons.size > 1 && widest > half
+        val buttonWidth = when {
+            stacked -> available
+            buttons.size == 1 -> maxOf(half, widest).coerceAtMost(available)
+            else -> half
+        }
+        val buttonHeight = maxOf(48.dp.roundToPx(), buttons.maxOfOrNull { it.minIntrinsicHeight(buttonWidth) } ?: 0)
+        val children = buttons.map { it.measure(Constraints.fixed(buttonWidth, buttonHeight)) }
+        val rows = if (stacked) children.size else 1
+        val columns = if (stacked) 1 else children.size
+        val lineGap = 8.dp.roundToPx()
+        val start = (width - columns * buttonWidth - (columns - 1) * gap) / 2
+        layout(width, rows * buttonHeight + (rows - 1) * lineGap) {
+            children.forEachIndexed { index, button ->
+                val x = if (stacked) start else start + index * (buttonWidth + gap)
+                val y = if (stacked) index * (buttonHeight + lineGap) else 0
+                button.placeRelative(x, y)
+            }
+        }
     }
     Spacer(Modifier.height(12.dp))
 }
@@ -494,10 +518,11 @@ private fun WorkForm(model: CampusModel, activity: CampusActivity, initial: Acti
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         }
-        FloatingActions {
-            if (busy) {
-                CircularProgressIndicator(Modifier.size(44.dp))
-            } else if (editing) {
+        if (busy) {
+            CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).size(48.dp))
+            Spacer(Modifier.height(12.dp))
+        } else FloatingActions {
+            if (editing) {
                 ElevatedButton(onClick = { picker.launch(arrayOf("*/*")) },
                     enabled = work.files.size + uploads.size < 9, modifier = Modifier.heightIn(min = 48.dp),
                     elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 4.dp)) {

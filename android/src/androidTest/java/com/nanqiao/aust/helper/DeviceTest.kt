@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -80,6 +81,15 @@ class DeviceTest {
         }
     }
 
+    private fun assertMatchingButtons(first: SemanticsNodeInteraction, second: SemanticsNodeInteraction) {
+        val left = first.fetchSemanticsNode().boundsInRoot
+        val right = second.fetchSemanticsNode().boundsInRoot
+        assertEquals(left.top, right.top, 1f)
+        assertEquals(left.width, right.width, 1f)
+        assertEquals(left.height, right.height, 1f)
+        assertTrue(left.right < right.left)
+    }
+
     @Test fun activityDescriptionStopsAboveActions() {
         val description = "请提前到场，按照志愿者的指引有序入场。\n".repeat(38) + "感谢参与，期待下次活动再见！"
         val row = JSONObject().put("id", 1).put("name", "校园文化艺术节").put("status", 5)
@@ -94,6 +104,7 @@ class DeviceTest {
             }
             val body = compose.onNodeWithText(description)
             val button = compose.onNodeWithText(cancel)
+            assertMatchingButtons(button, compose.onNodeWithText(app.getString(R.string.scan)))
             val top = button.fetchSemanticsNode().boundsInRoot.top
             repeat(3) {
                 body.performTouchInput { swipeUp() }
@@ -123,7 +134,7 @@ class DeviceTest {
             compose.onNode(hasSetTextAction()).performTextInput("这次活动让我学会了更好地配合团队。")
             val add = compose.onNodeWithText(attach).assertIsDisplayed()
             send.assertIsDisplayed().assertIsEnabled()
-            assertEquals(add.fetchSemanticsNode().boundsInRoot.top, send.fetchSemanticsNode().boundsInRoot.top, 1f)
+            assertMatchingButtons(add, send)
             capture(attach, "activity-work")
             send.performClick()
             compose.onNodeWithText(app.getString(R.string.work_confirm)).assertIsDisplayed()
