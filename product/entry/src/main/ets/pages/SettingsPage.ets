@@ -158,20 +158,7 @@ struct SettingsPage {
 
 
         ListItem() {
-          SettingsMenuItem({
-            symbol: $r('sys.symbol.AI_translate'),
-            message: $r('app.string.language'),
-            list: [getContext().resourceManager.getStringSync($r('app.string.auto').id), '简体中文', 'English',
-              'Русский'],
-            selected: settingsData.language,
-            onSelect: (index: number) => {
-              if (index != settingsData.language) {
-                settingsData.language = index
-                preferencesUtil.putPreferencesValue('aust', 'language', index)
-                setLanguage(index)
-              }
-            }
-          })
+          LanguagePicker()
         }
         if (this.hasStudentData) {
           ListItem() {
@@ -369,6 +356,26 @@ export struct SettingsToggleItem {
       left: 15,
       top: 10,
       bottom: 10
+    })
+  }
+}
+
+@ComponentV2
+export struct LanguagePicker {
+  build() {
+    SettingsMenuItem({
+      symbol: $r('sys.symbol.AI_translate'),
+      message: $r('app.string.language'),
+      list: [getContext().resourceManager.getStringSync($r('app.string.auto').id), '简体中文', 'English',
+        'Русский'],
+      selected: settingsData.language,
+      onSelect: (index: number) => {
+        if (index != settingsData.language) {
+          settingsData.language = index
+          preferencesUtil.putPreferencesValue('aust', 'language', index)
+          setLanguage(index)
+        }
+      }
     })
   }
 }

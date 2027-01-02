@@ -983,6 +983,102 @@
     {
       "name": "second_class_unavailable",
       "value": "Registration unavailable"
+    },
+    {
+      "name": "campus_home",
+      "value": "Home"
+    },
+    {
+      "name": "campus_day_schedule",
+      "value": "Today’s classes"
+    },
+    {
+      "name": "campus_day_hint",
+      "value": "Sign in to see classes, rooms and exams."
+    },
+    {
+      "name": "campus_study_services",
+      "value": "Academic services"
+    },
+    {
+      "name": "campus_classes_exams",
+      "value": "Classes and exams"
+    },
+    {
+      "name": "campus_study_grades",
+      "value": "Study and grades"
+    },
+    {
+      "name": "campus_empty_plan",
+      "value": "No curriculum available"
+    },
+    {
+      "name": "campus_hours_record",
+      "value": "Hours and results"
+    },
+    {
+      "name": "campus_tab_schedule",
+      "value": "Schedule"
+    },
+    {
+      "name": "campus_tab_study",
+      "value": "Study"
+    },
+    {
+      "name": "campus_tab_activities",
+      "value": "Activities"
+    },
+    {
+      "name": "campus_tab_account",
+      "value": "Me"
+    },
+    {
+      "name": "campus_academic",
+      "value": "Academic system"
+    },
+    {
+      "name": "campus_grades",
+      "value": "Grades"
+    },
+    {
+      "name": "campus_plan",
+      "value": "Curriculum"
+    },
+    {
+      "name": "campus_rooms",
+      "value": "Free rooms"
+    },
+    {
+      "name": "campus_exams",
+      "value": "Exams"
+    },
+    {
+      "name": "campus_later",
+      "value": "Later today"
+    },
+    {
+      "name": "campus_app",
+      "value": "App"
+    },
+    {
+      "name": "campus_previous_week",
+      "value": "Previous week"
+    },
+    {
+      "name": "campus_next_week",
+      "value": "Next week"
+    },
+    {
+      "name": "campus_list_view",
+      "value": "List view"
+    },
+    {
+      "name": "campus_week_view",
+      "value": "Week view"
+    },
+    {
+      "name": "campus_version",
+      "value": "AUST Helper 2.2.0"
     }
   ]
 }

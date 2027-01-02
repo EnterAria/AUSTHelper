@@ -1,26 +1,37 @@
 import {
-  AcademicInfo, cachedExams, cachedTodaySchedule, ExamItem, HHMMToMilliseconds, LessonData, LessonItemCard, MillisecondsToDate,
-  MobileJwSession, network, remainingClasses, saveTodaySchedule, upcomingExams, UserData, userData, weekNumber
+  cachedExams, cachedTodaySchedule, ExamItem, HHMMToMilliseconds, LessonData, LessonItemCard, MillisecondsToDate,
+  MobileJwSession, network, remainingClasses, saveTodaySchedule, scClient, SecondClassClient, upcomingExams,
+  UserData, userData, weekNumber
 } from 'core'
 import { formBindingData, formProvider } from '@kit.FormKit'
-import {
-  HdsNavigation, HdsNavigationMenuItemOptions, HdsNavigationTitleMode, IconStyleMode, TitleSize
-} from '@kit.UIDesignKit'
+import { HdsNavigation } from '@kit.UIDesignKit'
 import { preferencesUtil } from 'preference'
-import { getCurrentWeekdayText, getGreeting } from '../util/ToolsUtil'
-import { academicProgressShareData, indexNavigation, indexPathStack } from '../util/ShareData'
+import { getCurrentWeekdayText, showToast } from '../util/ToolsUtil'
+import { indexNavigation, indexPathStack } from '../util/ShareData'
 import { keepIgnoredLessons, lessonTimeTable, validLessonData } from '../util/LessonSchedule'
 import { windowsUtil } from '../util/WindowsUtil'
-import { agendaMod, austTheme, listCardMod, pageBodyMod, pageEndOffset, riseIn } from '../component/LightStyles'
-import { immersiveTitleStyle } from '../component/PageDestination'
-import { SymbolGlyphModifier } from '@kit.ArkUI'
+import { agendaMod, austTheme, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, riseIn } from '../component/LightStyles'
+import {
+  CampusIcon, CampusPage, CampusRow, CampusSection, CampusTab, CampusTint, TAB_HEIGHT, TAB_MARGIN, tabStyle
+} from '../component/CampusLayout'
 import { SchoolSeal } from '../component/SchoolSeal'
 import { DecorBar } from '../component/DecorBar'
-import { AvatarState, avatarState } from '../util/Avatar'
+import { avatarState } from '../util/Avatar'
+import { LessonPage } from './LessonPage'
+import { SecondClassHomePage, openSecondClass } from './SecondClassHomePage'
+import { LanguagePicker } from './SettingsPage'
 
-function openPage(name: string): void {
+function openPage(name: string, param?: string): void {
   indexPathStack.clear(false)
-  indexPathStack.pushPathByName(name, undefined)
+  indexPathStack.pushPathByName(name, param)
+}
+
+function openAcademic(name: string, param?: string): void {
+  if (!userData.mobileLoggedIn) {
+    openPage('loginPage')
+    return
+  }
+  openPage(name, param)
 }
 
 async function refreshStudyWidgets(): Promise<void> {
@@ -37,31 +48,48 @@ async function refreshStudyWidgets(): Promise<void> {
   }
 }
 
-function metric(value: number): string {
-  if (!Number.isFinite(value) || value < 0) {
-    return '--'
+@ComponentV2
+struct AgendaAction {
+  @Param @Require label: Resource
+  @Event onOpen: () => void
+
+  build() {
+    Button({ type: ButtonType.Capsule }) {
+      Row({ space: 9 }) {
+        Text(this.label).fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.campus_end'))
+        SymbolGlyph($r('sys.symbol.arrow_right')).fontSize(17).fontColor([$r('app.color.campus_end')])
+      }
+    }
+    .backgroundColor(Color.White)
+    .constraintSize({ minHeight: 46 })
+    .padding({ left: 20, right: 20 })
+    .accessibilityText(this.label)
+    .onClick(() => this.onOpen())
   }
-  return Number(value.toFixed(2)).toString()
 }
 
 @Entry
 @ComponentV2
 struct Index {
-  @Local private avatar: AvatarState = avatarState
   @Local private data: UserData = userData
+  @Local private activities: SecondClassClient = scClient
   @Local private now: number = Date.now()
   @Local private restoring: boolean = true
+  @Local private currentTab: CampusTab = CampusTab.Home
+  @Local private squareRevision: number = 0
+  @Local private compact: boolean = false
   private timer: number = -1
-  private readonly homeScroller: Scroller = new Scroller()
+  private tabs: TabsController = new TabsController()
 
   aboutToAppear(): void {
     this.syncAvatar()
     this.restore()
+    scClient.restoreSession().catch(() => false)
   }
 
   @Monitor('data.mobileSession', 'data.mobileLoggedIn')
   private syncAvatar(): void {
-    this.avatar.syncAccount()
+    avatarState.syncAccount()
   }
 
   private async restore(): Promise<void> {
@@ -94,26 +122,12 @@ struct Index {
     this.onPageHide()
   }
 
-  private headerMenu(): HdsNavigationMenuItemOptions[] {
-    const items: HdsNavigationMenuItemOptions[] = []
-    if (this.data.mobileLoggedIn) {
-      items.push({
-        content: {
-          icon: this.avatar.photo ?? $r('sys.symbol.person'),
-          type: this.avatar.photo ? IconStyleMode.LARGE : IconStyleMode.NORMAL,
-          label: $r('app.string.personal_information'),
-          action: () => openPage('profilePage')
-        }
-      })
+  onBackPress(): boolean {
+    if (!indexPathStack.size() && this.currentTab !== CampusTab.Home) {
+      this.selectTab(CampusTab.Home)
+      return true
     }
-    items.push({
-      content: {
-        icon: $r('sys.symbol.gearshape'),
-        label: $r('app.string.settings'),
-        action: () => openPage('settingsPage')
-      }
-    })
-    return items
+    return false
   }
 
   private onModeChange(mode: NavigationMode): void {
@@ -123,84 +137,259 @@ struct Index {
     }
   }
 
-  private homeTitle(): ResourceStr {
-    return this.data.mobileLoggedIn ? getGreeting(this.getUIContext().getHostContext(), this.now) +
-      ' ' + (this.data.userInfo.name || '') : $r('app.string.EntryAbility_label')
-  }
-
-  private homeDate(): string {
-    return MillisecondsToDate(this.now) + '  ·  ' +
-      getCurrentWeekdayText(this.getUIContext().getHostContext(), this.now)
-  }
-
-  private standardMenu(): NavigationMenuItem[] {
-    const items: NavigationMenuItem[] = []
-    if (this.data.mobileLoggedIn) {
-      items.push({
-        symbolIcon: new SymbolGlyphModifier($r('sys.symbol.person')),
-        value: $r('app.string.personal_information'),
-        action: () => openPage('profilePage')
-      })
+  private selectTab(tab: CampusTab): void {
+    if (tab === CampusTab.Activities) {
+      this.squareRevision++
     }
-    items.push({
-      symbolIcon: new SymbolGlyphModifier($r('sys.symbol.gearshape')),
-      value: $r('app.string.settings'),
-      action: () => openPage('settingsPage')
+    this.tabs.changeIndex(tab)
+  }
+
+  private confirmActivityLogout(): void {
+    this.getUIContext().showAlertDialog({
+      title: $r('app.string.second_class_logout'),
+      message: $r('app.string.second_class_confirm_logout'),
+      primaryButton: { value: $r('app.string.cancel'), action: () => {} },
+      secondaryButton: {
+        value: $r('app.string.logoff'),
+        fontColor: $r('sys.color.warning'),
+        action: () => {
+          this.activities.logout()
+          showToast($r('app.string.second_class_logged_out'))
+        }
+      }
     })
-    return items
+  }
+
+  @Builder
+  private loginCard() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      SchoolSeal(true)
+      Column({ space: 16 }) {
+        Row({ space: 7 }) {
+          SymbolGlyph($r('sys.symbol.calendar')).fontSize(18).fontColor([Color.White])
+          Text(MillisecondsToDate(this.now) + '  ' + getCurrentWeekdayText(this.getUIContext().getHostContext(), this.now))
+            .fontSize(15).fontWeight(FontWeight.Medium).fontColor(Color.White)
+        }.width('100%')
+        Column({ space: 7 }) {
+          Text($r('app.string.campus_day_schedule')).fontSize(28).fontWeight(FontWeight.Bold).fontColor(Color.White)
+          Text($r('app.string.campus_day_hint')).fontSize(15).fontColor(Color.White)
+        }.alignItems(HorizontalAlign.Start)
+        if (this.restoring) {
+          LoadingProgress().color(Color.White).size({ width: 46, height: 46 })
+        } else {
+          AgendaAction({ label: $r('app.string.home_login_title'), onOpen: () => openPage('loginPage') })
+        }
+      }.alignItems(HorizontalAlign.Start).width('100%').padding(22)
+    }.width('100%').attributeModifier(agendaMod)
+  }
+
+  @Builder
+  private shortcut(title: Resource, symbol: Resource, tint: CampusTint, page: string) {
+    Button({ type: ButtonType.Normal }) {
+      Column({ space: 9 }) {
+        CampusIcon({ symbol: symbol, tint: tint, large: true })
+        Text(title)
+          .fontSize(15).fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_color'))
+          .textAlign(TextAlign.Center).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+      }.width('100%')
+    }
+    .backgroundColor(Color.Transparent)
+    .constraintSize({ minHeight: 76 })
+    .padding({ left: 2, right: 2 })
+    .width(this.compact ? '50%' : '25%')
+    .borderRadius(16)
+    .accessibilityText(title)
+    .onClick(() => {
+      if (page === 'examPage') {
+        openPage(page)
+      } else {
+        openAcademic(page)
+      }
+    })
   }
 
   @Builder
   private home() {
-    Scroll(this.homeScroller) {
-      Column({ space: 14 }) {
-        if (this.data.mobileLoggedIn) {
-          ForEach([this.data.mobileSession], (session: MobileJwSession) => {
-            Dashboard({ now: this.now, owner: session.userCode })
-          }, (session: MobileJwSession) => session.userCode + ':' + session.loginAt)
-        } else {
-          Stack({ alignContent: Alignment.End }) {
-            SchoolSeal()
-            Column({ space: 12 }) {
-              Text($r('app.string.home_login_title'))
-                .fontSize(24)
-                .fontWeight(FontWeight.Bold)
-                .fontColor(Color.White)
-              Text($r('app.string.home_login_desc'))
-                .fontSize(15)
-                .fontColor(Color.White)
-                .opacity(0.92)
-                .width('76%')
-              if (this.restoring) {
-                LoadingProgress().color(Color.White).size({ width: 40, height: 40 })
-              } else {
-                Button($r('app.string.go_login'))
-                  .backgroundColor(Color.White)
-                  .fontColor($r('app.color.agenda_surface'))
-                  .height(44)
-                  .padding({ left: 24, right: 24 })
-                  .onClick(() => openPage('loginPage'))
-              }
-            }
-            .alignItems(HorizontalAlign.Start)
-            .width('100%')
-            .padding(22)
-          }
-          .width('100%')
-          .attributeModifier(agendaMod)
-          Shortcuts()
+    CampusPage({
+      title: $r('app.string.EntryAbility_label'), showAccount: true,
+      onAccount: () => this.selectTab(CampusTab.Account)
+    }) {
+      if (this.data.mobileLoggedIn) {
+        ForEach([this.data.mobileSession], (session: MobileJwSession) => {
+          Dashboard({
+            now: this.now, owner: session.userCode,
+            onSchedule: () => this.selectTab(CampusTab.Schedule)
+          })
+        }, (session: MobileJwSession) => session.userCode + ':' + session.loginAt)
+      } else {
+        this.loginCard()
+      }
+
+      CampusSection({
+        title: $r('app.string.campus_study_services'), action: $r('app.string.second_class_my_all'),
+        onAction: () => this.selectTab(CampusTab.Study)
+      }) {
+        Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Start }) {
+          this.shortcut($r('app.string.campus_grades'), $r('sys.symbol.ranking_fill'), CampusTint.Blue, 'scorePage')
+          this.shortcut($r('app.string.campus_rooms'), $r('sys.symbol.building'), CampusTint.Teal, 'freeRoomPage')
+          this.shortcut($r('app.string.academic_progress'), $r('sys.symbol.graduationcap_fill'), CampusTint.Indigo,
+            'academicProgressPage')
+          this.shortcut($r('app.string.campus_exams'), $r('sys.symbol.calendar_badge_clock'), CampusTint.Amber, 'examPage')
         }
-      }.width('100%').padding({ top: 74 })
+        .width('100%').padding({ left: 8, right: 8, top: 16, bottom: 16 })
+        .onAreaChange((_old: Area, area: Area) => {
+          const ui = this.getUIContext()
+          this.compact = Number(area.width) < 16 + 280 * ui.fp2px(1) / ui.vp2px(1)
+        })
+      }
+      CampusSection({
+        title: $r('app.string.second_classroom'), action: $r('app.string.second_class_scan'), scan: true,
+        onAction: () => openSecondClass('secondClassScan')
+      }) {
+        CampusRow({
+          title: $r('app.string.second_class_square'), symbol: $r('sys.symbol.compass_circle_fill'),
+          onOpen: () => this.selectTab(CampusTab.Activities)
+        })
+        CampusRow({
+          title: $r('app.string.campus_hours_record'), symbol: $r('sys.symbol.medal'), tint: CampusTint.Amber,
+          divider: true, onOpen: () => openSecondClass('secondClassScorePage')
+        })
+      }
     }
-    .align(Alignment.Top)
-    .contentEndOffset(pageEndOffset())
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
-    .padding({ left: 16, right: 16 })
+  }
+
+  @Builder
+  private studentRow() {
+    CampusRow({
+      title: this.data.mobileLoggedIn ? this.data.userInfo.name || this.data.mobileSession.userCode :
+        $r('app.string.home_login_title'),
+      subtitle: this.data.mobileLoggedIn ? this.data.mobileSession.userCode : '',
+      symbol: $r('sys.symbol.person_crop_circle_fill'),
+      onOpen: () => openAcademic('profilePage')
+    })
+  }
+
+  @Builder
+  private study() {
+    CampusPage({ title: $r('app.string.campus_tab_study') }) {
+      Column() {
+        this.studentRow()
+      }.width('100%').backgroundColor($r('app.color.card_back_color')).borderRadius(22).clip(true)
+      CampusSection({ title: $r('app.string.campus_classes_exams') }) {
+        CampusRow({
+          title: $r('app.string.school_timetable'), symbol: $r('sys.symbol.calendar'),
+          onOpen: () => this.selectTab(CampusTab.Schedule)
+        })
+        CampusRow({
+          title: $r('app.string.campus_exams'), symbol: $r('sys.symbol.calendar_badge_clock'),
+          tint: CampusTint.Amber, divider: true, onOpen: () => openPage('examPage')
+        })
+        CampusRow({
+          title: $r('app.string.campus_rooms'), symbol: $r('sys.symbol.building'), tint: CampusTint.Teal,
+          divider: true, onOpen: () => openAcademic('freeRoomPage')
+        })
+      }
+      CampusSection({ title: $r('app.string.campus_study_grades') }) {
+        CampusRow({
+          title: $r('app.string.campus_grades'), symbol: $r('sys.symbol.ranking_fill'),
+          onOpen: () => openAcademic('scorePage')
+        })
+        CampusRow({
+          title: $r('app.string.academic_progress'), symbol: $r('sys.symbol.graduationcap_fill'),
+          tint: CampusTint.Indigo, divider: true, onOpen: () => openAcademic('academicProgressPage')
+        })
+        CampusRow({
+          title: $r('app.string.campus_plan'), symbol: $r('sys.symbol.book_pages_fill'),
+          tint: CampusTint.Teal, divider: true, onOpen: () => openAcademic('academicProgressPage', 'curriculum')
+        })
+      }
+    }
+  }
+
+  @Builder
+  private account() {
+    CampusPage({ title: $r('app.string.campus_tab_account') }) {
+      CampusSection({ title: $r('app.string.campus_academic') }) {
+        this.studentRow()
+        if (this.data.mobileLoggedIn) {
+          CampusRow({
+            title: $r('app.string.login_edit'), symbol: $r('sys.symbol.person'), divider: true,
+            onOpen: () => openPage('loginPage')
+          })
+        }
+      }
+      CampusSection({ title: $r('app.string.second_classroom') }) {
+        if (this.activities.session.hasToken()) {
+          CampusRow({
+            title: this.activities.session.userName || this.activities.session.account,
+            subtitle: this.activities.session.account, symbol: $r('sys.symbol.person_2_fill'),
+            onOpen: () => openSecondClass('secondClassScorePage')
+          })
+          CampusRow({
+            title: $r('app.string.second_class_logout'), symbol: $r('sys.symbol.arrow_right_and_square'),
+            divider: true, onOpen: () => this.confirmActivityLogout()
+          })
+        } else {
+          CampusRow({
+            title: $r('app.string.second_class_login_title'), symbol: $r('sys.symbol.person_2_fill'),
+            onOpen: () => openPage('secondClassLoginPage')
+          })
+        }
+      }
+      CampusSection({ title: $r('app.string.campus_app') }) {
+        LanguagePicker()
+        CampusRow({
+          title: $r('app.string.diagnostic_logs'), symbol: $r('sys.symbol.doc_text'), divider: true,
+          onOpen: () => openPage('logPage')
+        })
+        CampusRow({
+          title: $r('app.string.settings'), symbol: $r('sys.symbol.gearshape'), divider: true,
+          onOpen: () => openPage('settingsPage')
+        })
+      }
+      Text($r('app.string.campus_version')).fontSize(14).fontColor($r('sys.color.font_secondary'))
+        .width('100%').textAlign(TextAlign.Center)
+    }
+  }
+
+  @Builder
+  private campus() {
+    Tabs({ index: this.currentTab, controller: this.tabs, barPosition: BarPosition.End }) {
+      TabContent() {
+        this.home()
+      }.tabBar(tabStyle($r('app.string.campus_home'), $r('sys.symbol.house'), $r('sys.symbol.house_fill')))
+      TabContent() {
+        Stack() {
+          ForEach([this.data.mobileSession], (session: MobileJwSession) => {
+            LessonPage({ embedded: true, active: this.currentTab === CampusTab.Schedule })
+          }, (session: MobileJwSession) => session.userCode + ':' + session.loginAt)
+        }.width('100%').height('100%')
+      }.tabBar(tabStyle($r('app.string.campus_tab_schedule'), $r('sys.symbol.calendar'), $r('sys.symbol.calendar_fill')))
+      TabContent() {
+        this.study()
+      }.tabBar(tabStyle($r('app.string.campus_tab_study'), $r('sys.symbol.graduationcap'),
+        $r('sys.symbol.graduationcap_fill')))
+      TabContent() {
+        SecondClassHomePage({
+          embedded: true, active: this.currentTab === CampusTab.Activities, squareRevision: this.squareRevision
+        })
+      }.tabBar(tabStyle($r('app.string.campus_tab_activities'), $r('sys.symbol.person_2'), $r('sys.symbol.person_2_fill')))
+      TabContent() {
+        this.account()
+      }.tabBar(tabStyle($r('app.string.campus_tab_account'), $r('sys.symbol.person'), $r('sys.symbol.person_fill')))
+    }
+    .onChange((index: number) => {
+      this.currentTab = index
+    })
+    .scrollable(false)
+    .barMode(BarMode.Fixed)
+    .barOverlap(true)
+    .barHeight(TAB_HEIGHT)
+    .barFloatingStyle({ barBottomMargin: pageEndOffset(TAB_MARGIN), systemMaterial: floatingMaterial() })
     .attributeModifier(pageBodyMod)
     .width('100%')
     .backgroundColor($r('app.color.start_window_background'))
-    .expandSafeArea([SafeAreaType.SYSTEM])
   }
 
   build() {
@@ -211,100 +400,33 @@ struct Index {
         }
         if (canIUse('SystemCapability.UIDesign.HDSComponent.Core')) {
           HdsNavigation(indexPathStack) {
-            this.home()
+            this.campus()
           }
           .onNavigationModeChange((mode) => this.onModeChange(mode))
           .navBarWidth(450)
           .navBarWidthRange({ minWidth: 360, maxWidth: 680 })
-          .titleBar({
-            content: {
-              title: {
-                mainTitle: this.homeTitle(),
-                subTitle: this.homeDate(),
-                mainTitleSize: TitleSize.TITLE_ML
-              },
-              menu: { value: this.headerMenu() }
-            },
-            style: immersiveTitleStyle()
-          })
-          .bindToScrollable([this.homeScroller])
-          .hideBackButton(true)
-          .titleMode(HdsNavigationTitleMode.MINI)
+          .hideTitleBar(true)
           .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : 0 })
-          .height('100%')
-          .width('100%')
+          .height('100%').width('100%')
         } else {
           Navigation(indexPathStack) {
-            this.home()
+            this.campus()
           }
           .onNavigationModeChange((mode) => this.onModeChange(mode))
           .navBarWidth(450)
           .navBarWidthRange([360, 680])
-          .title({ main: this.homeTitle(), sub: this.homeDate() }, { barStyle: BarStyle.STACK })
-          .menus(this.standardMenu())
-          .hideBackButton(true)
-          .titleMode(NavigationTitleMode.Mini)
-          .height('100%')
-          .width('100%')
+          .hideTitleBar(true)
+          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : 0 })
+          .height('100%').width('100%')
         }
       }
     }
-  }
-}
-
-@ComponentV2
-struct Shortcuts {
-  @Local private data: UserData = userData
-
-  @Builder
-  link(label: Resource, icon: Resource, page: string, indigo: boolean) {
-    Button({ type: ButtonType.Normal }) {
-      Column({ space: 9 }) {
-        Stack() {
-          SymbolGlyph(icon).fontSize(23)
-            .fontColor([indigo ? $r('app.color.accent_indigo') : $r('app.color.main_color')])
-        }
-        .size({ width: 46, height: 46 })
-        .backgroundColor(indigo ? $r('app.color.indigo_tint') : $r('app.color.brand_tint'))
-        .borderRadius(16)
-        Text(label)
-          .fontSize(14)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_color'))
-          .maxLines(2)
-          .textAlign(TextAlign.Center)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-      }.width('100%')
-    }
-    .backgroundColor(Color.Transparent)
-    .constraintSize({ minHeight: 88 })
-    .padding({ top: 4, bottom: 4, left: 2, right: 2 })
-    .borderRadius(12)
-    .layoutWeight(1)
-    .accessibilityText(label)
-    .onClick(() => openPage(page))
-  }
-
-  build() {
-    Row() {
-      this.link($r('app.string.school_timetable'), $r('sys.symbol.calendar'), 'lessonPage', false)
-      if (this.data.mobileLoggedIn) {
-        this.link($r('app.string.transcript'), $r('sys.symbol.doc_text'), 'scorePage', true)
-        this.link($r('app.string.free_room_query'), $r('sys.symbol.building'), 'freeRoomPage', false)
-      } else {
-        this.link($r('app.string.exam_schedule'), $r('sys.symbol.calendar_badge_clock'), 'examPage', true)
-      }
-      this.link($r('app.string.second_classroom'), $r('sys.symbol.person_2'), 'secondClassPage', this.data.mobileLoggedIn)
-    }
-    .alignItems(VerticalAlign.Top)
-    .width('100%')
-    .padding({ top: 12, bottom: 12, left: 6, right: 6 })
-    .attributeModifier(listCardMod)
   }
 }
 
 @ComponentV2
 struct Dashboard {
+  @Event onSchedule: () => void
   @Param now: number = 0
   @Param owner: string = ''
   @Local private data: UserData = userData
@@ -314,8 +436,6 @@ struct Dashboard {
   @Local private synced: boolean = false
   @Local private examsSynced: boolean = false
   @Local private loading: boolean = false
-  @Local private progress: AcademicInfo | undefined = undefined
-  @Local private progressLoading: boolean = false
   private schedule: LessonData | undefined = undefined
   private examList: ExamItem[] = []
   private day: string = ''
@@ -363,7 +483,6 @@ struct Dashboard {
   private async refresh(): Promise<void> {
     const id = ++this.request
     this.loading = true
-    this.loadProgress()
     try {
       await Promise.all([this.loadLessons(id), this.loadExams(id)])
     } finally {
@@ -408,25 +527,6 @@ struct Dashboard {
     }
   }
 
-  private async loadProgress(): Promise<void> {
-    if (this.progressLoading) {
-      return
-    }
-    this.progressLoading = true
-    const session = this.data.mobileSession
-    try {
-      const info = await network.getAcademicInfo()
-      if (info && session === this.data.mobileSession && this.data.mobileLoggedIn) {
-        this.progress = info
-        academicProgressShareData.academicInfo = info
-      }
-    } catch {
-      this.progress = undefined
-    } finally {
-      this.progressLoading = false
-    }
-  }
-
   private classLabel(): Resource {
     if (this.classes.length === 0) {
       return $r('app.string.home_today')
@@ -447,12 +547,13 @@ struct Dashboard {
 
   @Builder
   agenda() {
-    Stack({ alignContent: Alignment.End }) {
-      SchoolSeal()
-      Column({ space: 10 }) {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      SchoolSeal(true)
+      Column({ space: 12 }) {
         Row({ space: 8 }) {
           SymbolGlyph($r('sys.symbol.calendar')).fontSize(18).fontColor([Color.White])
-          Text(this.classLabel()).fontSize(15).fontColor(Color.White).layoutWeight(1)
+          Text(MillisecondsToDate(this.now) + '  ' + getCurrentWeekdayText(this.getUIContext().getHostContext(), this.now))
+            .fontSize(15).fontColor(Color.White).layoutWeight(1)
           if (this.loading) {
             LoadingProgress().size({ width: 18, height: 18 }).color(Color.White)
           } else if (!this.synced && this.schedule) {
@@ -462,6 +563,7 @@ struct Dashboard {
           }
         }.width('100%').opacity(0.88)
         if (this.classes.length > 0) {
+          Text(this.classLabel()).fontSize(15).fontColor(Color.White)
           Text(this.classes[0].name)
             .fontSize(26)
             .fontWeight(FontWeight.Bold)
@@ -480,19 +582,18 @@ struct Dashboard {
             this.loading ? $r('app.string.loading') : $r('app.string.home_unavailable'))
             .fontSize(22).fontColor(Color.White).fontWeight(FontWeight.Bold)
         }
-        Row({ space: 6 }) {
-          Text($r('app.string.home_open_schedule')).fontSize(14).fontColor(Color.White)
-          SymbolGlyph($r('sys.symbol.arrow_right')).fontSize(16).fontColor([Color.White])
-        }.margin({ top: 4 }).opacity(0.88)
+        if (this.schedule) {
+          AgendaAction({ label: $r('app.string.home_open_schedule'), onOpen: () => this.onSchedule() })
+        } else if (!this.loading) {
+          AgendaAction({ label: $r('app.string.retry'), onOpen: () => this.refresh() })
+        }
       }
       .alignItems(HorizontalAlign.Start)
       .width('100%')
-      .padding(20)
+      .padding(22)
     }
     .width('100%')
     .attributeModifier(agendaMod)
-    .accessibilityGroup(true)
-    .onClick(() => openPage('lessonPage'))
   }
 
   @Builder
@@ -500,20 +601,13 @@ struct Dashboard {
     Row({ space: 12 }) {
       SymbolGlyph($r('sys.symbol.calendar_badge_clock')).fontSize(24).fontColor([$r('app.color.main_color')])
       Column({ space: 5 }) {
-        Text(this.exams.length > 0 ? $r('app.string.home_next_exam') : $r('app.string.exam_schedule'))
-          .fontSize(17).fontWeight(FontWeight.Medium)
-        if (this.exams.length > 0) {
-          Text(this.exams[0].subject)
+        Text($r('app.string.home_next_exam')).fontSize(17).fontWeight(FontWeight.Medium)
+        Text(this.exams[0].subject)
             .fontSize(18).fontWeight(FontWeight.Bold).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(this.exams[0].date + '   ' + this.exams[0].time + '   ' + this.exams[0].local)
-            .fontSize(14).opacity(0.76)
-          if (!this.examsSynced && !this.loading) {
-            Text($r('app.string.home_saved')).fontSize(13).opacity(0.65)
-          }
-        } else {
-          Text(this.loading ? $r('app.string.loading') : this.examsSynced ?
-            $r('app.string.home_exam_empty') : $r('app.string.acquisition_failed'))
-            .fontSize(14).opacity(0.7)
+        Text(this.exams[0].date + '   ' + this.exams[0].time + '   ' + this.exams[0].local)
+          .fontSize(14).opacity(0.76)
+        if (!this.examsSynced && !this.loading) {
+          Text($r('app.string.home_saved')).fontSize(13).opacity(0.65)
         }
       }.alignItems(HorizontalAlign.Start).layoutWeight(1)
       SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(18).fontColor([$r('app.color.text_color')]).opacity(0.55)
@@ -526,74 +620,28 @@ struct Dashboard {
   }
 
   @Builder
-  numberItem(label: Resource, value: string) {
-    Column({ space: 5 }) {
-      Text(value).fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_color'))
-        .maxLines(1).minFontSize(15).maxFontSize(22)
-      Text(label).fontSize(13).opacity(0.7)
-    }.alignItems(HorizontalAlign.Start).layoutWeight(1)
-  }
-
-  @Builder
-  progressDetails(info: AcademicInfo) {
-    Row({ space: 6 }) {
-      this.numberItem($r('app.string.completed_credit'), metric(info.credit))
-      this.numberItem($r('app.string.home_courses'), metric(info.subject))
-      this.numberItem($r('app.string.gpa'), metric(info.gpa))
-    }.width('100%')
-    if (info.totalCredit > 0 && info.remainingCredit >= 0) {
-      Progress({ value: Math.min(info.credit, info.totalCredit), total: info.totalCredit })
-        .color($r('app.color.main_color'))
-        .backgroundColor($r('app.color.brand_tint'))
-        .style({ strokeWidth: 7, strokeRadius: 4 })
-        .width('100%')
-      Row({ space: 5 }) {
-        Text($r('app.string.remaining_credit')).fontSize(14).opacity(0.7)
-        Text(metric(info.remainingCredit)).fontSize(14).fontWeight(FontWeight.Medium)
-        Blank()
-        Text(metric(info.credit) + ' / ' + metric(info.totalCredit))
-          .fontSize(14).fontColor($r('app.color.main_color'))
-      }.width('100%')
-    } else {
-      Text($r('app.string.home_grade_only')).fontSize(13).opacity(0.65)
+  laterClasses() {
+    Column({ space: 12 }) {
+      Text($r('app.string.campus_later')).fontSize(18).fontWeight(FontWeight.Bold)
+      ForEach(this.classes.slice(1), (lesson: LessonItemCard) => {
+        Divider()
+        Row({ space: 12 }) {
+          Text(lesson.startTime).fontWeight(FontWeight.Medium).fontColor($r('app.color.main_color'))
+          Column({ space: 4 }) {
+            Text(lesson.name).fontSize(17).fontWeight(FontWeight.Medium)
+            Text(lesson.classroom).fontSize(14).fontColor($r('sys.color.font_secondary'))
+          }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+        }.width('100%')
+      })
     }
-  }
-
-  @Builder
-  studyCard() {
-    Column({ space: 14 }) {
-      Row({ space: 8 }) {
-        Text($r('app.string.academic_progress')).fontSize(18).fontWeight(FontWeight.Medium).layoutWeight(1)
-        if (this.progressLoading) {
-          LoadingProgress().size({ width: 20, height: 20 })
-        } else if (!this.progress) {
-          Text($r('app.string.retry')).fontSize(15).fontColor($r('app.color.main_color'))
-        }
-        SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(18).fontColor([$r('app.color.text_color')]).opacity(0.55)
-      }.width('100%')
-      if (this.progress) {
-        this.progressDetails(this.progress)
-      } else if (!this.progressLoading) {
-        Text($r('app.string.acquisition_failed')).fontSize(15).opacity(0.7)
-      }
-    }
-    .alignItems(HorizontalAlign.Start)
-    .width('100%')
-    .padding(18)
+    .width('100%').alignItems(HorizontalAlign.Start).padding(16)
     .attributeModifier(listCardMod)
-    .accessibilityGroup(true)
-    .onClick(() => {
-      if (this.progress) {
-        academicProgressShareData.academicInfo = this.progress
-        openPage('academicProgressPage')
-      } else {
-        this.loadProgress()
-      }
-    })
+    .onClick(() => this.onSchedule())
   }
 
   build() {
-    Column({ space: 14 }) {
+    Column({ space: 16 }) {
+      this.agenda()
       if (!this.loading && (!this.synced || !this.examsSynced)) {
         Row({ space: 8 }) {
           SymbolGlyph($r('sys.symbol.wifi_slash')).fontSize(18).fontColor([$r('app.color.text_color')])
@@ -601,10 +649,12 @@ struct Dashboard {
           Button($r('app.string.retry')).height(36).onClick(() => this.refresh())
         }.width('100%')
       }
-      this.agenda()
-      Shortcuts()
-      this.examRow()
-      this.studyCard()
+      if (this.classes.length > 1) {
+        this.laterClasses()
+      }
+      if (this.exams.length > 0) {
+        this.examRow()
+      }
     }.width('100%').transition(riseIn())
   }
 }

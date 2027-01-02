@@ -1,3 +1,4 @@
+import { CampusHeading, CAMPUS_TITLE_HEIGHT } from './CampusLayout'
 import {
   HdsNavDestination, HdsNavigationMenuItemOptions, hdsMaterial,
   ScrollEffectType, TitleBarStyleOptions
@@ -5,7 +6,7 @@ import {
 
 // 渐变止于首项的起始位置，留白随内容滚动，起滑时卡片立即进入渐变区。
 const TITLE_GAP = 12
-export const TITLE_HEIGHT = 56
+export const TITLE_HEIGHT = CAMPUS_TITLE_HEIGHT
 export const PAGE_START = TITLE_HEIGHT + TITLE_GAP
 
 export function immersiveTitleStyle(hasHeader: boolean = false): TitleBarStyleOptions {
@@ -38,6 +39,7 @@ export interface PageHeader {
 
 @ComponentV2
 struct StandardHeader {
+  @Param topOffset: number = TITLE_HEIGHT
   @BuilderParam content: () => void
 
   build() {
@@ -45,13 +47,14 @@ struct StandardHeader {
       this.content()
     }
     .width('100%')
-    .margin({ top: TITLE_HEIGHT })
+    .margin({ top: this.topOffset })
     .backgroundColor($r('app.color.start_window_background'))
   }
 }
 
 @ComponentV2
 export struct PageDestination {
+  @Param embedded: boolean = false
   @Param @Require title: ResourceStr
   @Param menus: NavigationMenuItem[] = []
   @Param header: PageHeader | undefined = undefined
@@ -74,7 +77,19 @@ export struct PageDestination {
   }
 
   build() {
-    if (canIUse('SystemCapability.UIDesign.HDSComponent.Core')) {
+    if (this.embedded) {
+      Stack({ alignContent: Alignment.Top }) {
+        this.body()
+        Column() {
+          CampusHeading({ title: this.title, menus: this.menus })
+          if (this.header) {
+            StandardHeader({ content: this.header.builder, topOffset: 0 }).height(this.header.height)
+          }
+        }
+        .width('100%')
+        .backgroundColor($r('app.color.start_window_background'))
+      }.width('100%').height('100%')
+    } else if (canIUse('SystemCapability.UIDesign.HDSComponent.Core')) {
       HdsNavDestination() {
         this.body()
       }

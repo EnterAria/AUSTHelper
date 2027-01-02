@@ -51,6 +51,34 @@
     {
       "name": "control_light",
       "value": "#59618FD9"
+    },
+    {
+      "name": "campus_start",
+      "value": "#1A66D6"
+    },
+    {
+      "name": "campus_end",
+      "value": "#0A2E75"
+    },
+    {
+      "name": "campus_blue",
+      "value": "#87BCFF"
+    },
+    {
+      "name": "campus_teal",
+      "value": "#57DAC2"
+    },
+    {
+      "name": "campus_amber",
+      "value": "#FFB762"
+    },
+    {
+      "name": "teal_tint",
+      "value": "#173E40"
+    },
+    {
+      "name": "amber_tint",
+      "value": "#48321F"
     }
   ]
 }

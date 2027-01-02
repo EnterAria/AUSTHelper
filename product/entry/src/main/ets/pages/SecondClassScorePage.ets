@@ -14,7 +14,7 @@ struct SecondClassScorePage {
 
   build() {
     PageDestination({
-      title: $r('app.string.second_class_score_report'),
+      title: $r('app.string.campus_hours_record'),
       onReady: (context: NavDestinationContext) => {
         const data = context.pathInfo.param as ScReport | undefined
         this.report = data instanceof ScReport ? data : new ScReport()

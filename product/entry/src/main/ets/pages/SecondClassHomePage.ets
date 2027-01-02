@@ -1,47 +1,40 @@
 import { SymbolGlyphModifier } from '@kit.ArkUI'
-import { ScActivityItem, scClient } from 'core'
-import { showToast } from '../util/ToolsUtil'
+import { ScActivityItem, scClient, SecondClassClient } from 'core'
 import { indexPathStack } from '../util/ShareData'
 import { ScActivityRoute } from '../util/SecondClassShare'
 import { PageDestination } from '../component/PageDestination'
-import { floatingMaterial, pageBodyMod, pageEndOffset } from '../component/LightStyles'
-import { LoginPrompt } from '../component/LoginPrompt'
+import { controlMaterial, pageBodyMod } from '../component/LightStyles'
+import { CampusRow, CampusTint, TAB_CLEARANCE } from '../component/CampusLayout'
 import { ActivityFilterBar, ActivityFilters } from '../component/SecondClassFilters'
 import { ScActivityTab } from '../component/SecondClassActivities'
 import { ScLoading } from '../component/SecondClassLoading'
-import { ScRecord } from '../component/SecondClassRecord'
 
-const TAB_HEIGHT = 56
-const TAB_MARGIN = 8
-const TAB_CLEARANCE = TAB_HEIGHT + TAB_MARGIN + 12
-
-enum ScTab {
-  Overview,
-  Square,
-  Mine
-}
+const ACTION_HEIGHT = 64
+const SCOPE_HEIGHT = 56
 
 @Builder
 export function secondClassPageBuilder() {
   SecondClassHomePage()
 }
 
-function tabStyle(label: Resource, normal: Resource, selected: Resource): BottomTabBarStyle {
-  const ink = $r('app.color.text_color')
-  const blue = $r('app.color.main_color')
-  return new BottomTabBarStyle({
-    normal: new SymbolGlyphModifier(normal).fontSize(24).fontColor([ink]),
-    selected: new SymbolGlyphModifier(selected).fontSize(24).fontColor([blue])
-  }, label).labelStyle({ selectedColor: blue, unselectedColor: ink })
+export function openSecondClass(page: string): void {
+  if (scClient.hasSession()) {
+    indexPathStack.pushPathByName(page, undefined)
+  } else {
+    indexPathStack.pushPathByName('secondClassLoginPage', true)
+  }
 }
 
 @ComponentV2
-struct SecondClassHomePage {
+export struct SecondClassHomePage {
+  @Param embedded: boolean = false
+  @Param active: boolean = true
+  @Param squareRevision: number = 0
+  @Local private client: SecondClassClient = scClient
   @Local private squareFilters: ActivityFilters = new ActivityFilters(false)
   @Local private myFilters: ActivityFilters = new ActivityFilters(true)
-  @Local private currentTab: number = ScTab.Overview
+  @Local private mine: boolean = false
   @Local private ready: boolean = false
-  @Local private loggedIn: boolean = false
   @Local private activityRevision: number = 0
 
   aboutToAppear(): void {
@@ -49,41 +42,22 @@ struct SecondClassHomePage {
   }
 
   private async restore(): Promise<void> {
-    try {
-      if (!scClient.hasSession()) {
-        await scClient.restoreSession()
-      }
-    } catch {
-      showToast($r('app.string.acquisition_failed'))
-    } finally {
-      this.loggedIn = scClient.hasSession()
-      this.ready = true
+    if (!this.client.hasSession()) {
+      await this.client.restoreSession().catch(() => false)
     }
+    this.ready = true
   }
 
-  private syncSession(): void {
-    const loggedIn = scClient.hasSession()
-    if (this.ready && this.loggedIn !== loggedIn) {
-      this.loggedIn = loggedIn
-      this.activityRevision++
-    }
+  @Monitor('client.session', 'client.session.token')
+  private sessionChanged(): void {
+    this.mine = false
+    this.activityRevision++
   }
 
-  private confirmLogout(): void {
-    this.getUIContext().showAlertDialog({
-      title: $r('app.string.second_class_logout'),
-      message: $r('app.string.second_class_confirm_logout'),
-      primaryButton: { value: $r('app.string.cancel'), action: () => {} },
-      secondaryButton: {
-        value: $r('app.string.logoff'),
-        fontColor: $r('sys.color.warning'),
-        action: () => {
-          scClient.logout()
-          this.syncSession()
-          showToast($r('app.string.second_class_logged_out'))
-        }
-      }
-    })
+  @Monitor('squareRevision')
+  private showSquare(): void {
+    this.mine = false
+    this.squareFilters.reset()
   }
 
   private openDetail(item: ScActivityItem): void {
@@ -93,92 +67,95 @@ struct SecondClassHomePage {
     indexPathStack.pushPathByName('secondClassActivityDetail', route)
   }
 
+  @Computed
+  get loggedIn(): boolean {
+    return this.client.session.hasToken()
+  }
+
+  @Computed
+  get headerHeight(): number {
+    return ACTION_HEIGHT + SCOPE_HEIGHT + (this.mine && this.loggedIn ? this.myFilters.height : this.squareFilters.height)
+  }
+
   @Builder
-  private tabContent(tab: ScTab) {
-    if (!this.ready) {
-      ScLoading({ bottomSpacing: TAB_CLEARANCE })
-    } else if (!this.loggedIn && tab !== ScTab.Square) {
-      LoginPrompt({
-        icon: $r('sys.symbol.person'),
-        message: $r('app.string.second_class_sign_in'),
-        onLogin: () => indexPathStack.pushPathByName('secondClassLoginPage', true)
+  private scope(label: Resource, mine: boolean) {
+    Button(label)
+      .fontSize(15)
+      .height(38)
+      .layoutWeight(1)
+      .buttonStyle(ButtonStyleMode.NORMAL)
+      .fontColor(this.mine === mine ? Color.White : $r('app.color.text_color'))
+      .backgroundColor(this.mine === mine ? $r('app.color.agenda_surface') : Color.Transparent)
+      .systemMaterial(controlMaterial(this.mine === mine))
+      .onClick(() => {
+        this.mine = mine
       })
-      .padding({ bottom: pageEndOffset(TAB_CLEARANCE) })
-    } else if (tab === ScTab.Overview) {
-      ScRecord({
-        active: this.currentTab === tab,
-        bottomSpacing: TAB_CLEARANCE,
-        onSessionChange: () => this.syncSession()
-      })
-    } else {
-      ScActivityTab({
-        filters: tab === ScTab.Mine ? this.myFilters : this.squareFilters,
-        active: this.currentTab === tab,
-        revision: this.activityRevision,
-        bottomSpacing: TAB_CLEARANCE,
-        onSessionChange: () => this.syncSession(),
-        onOpen: (item: ScActivityItem) => this.openDetail(item)
-      })
-    }
   }
 
   @Builder
   private filterBar() {
-    if (this.currentTab === ScTab.Square) {
-      ActivityFilterBar({ filters: this.squareFilters })
-    } else if (this.currentTab === ScTab.Mine && this.loggedIn) {
-      ActivityFilterBar({ filters: this.myFilters })
-    }
+    Column() {
+      Column() {
+        CampusRow({
+          title: this.loggedIn ? $r('app.string.campus_hours_record') : $r('app.string.second_class_login_title'),
+          symbol: this.loggedIn ? $r('sys.symbol.medal') : $r('sys.symbol.person_2_fill'),
+          tint: this.loggedIn ? CampusTint.Amber : CampusTint.Blue,
+          onOpen: () => openSecondClass('secondClassScorePage')
+        })
+      }
+      .height(ACTION_HEIGHT).backgroundColor($r('app.color.card_back_color')).borderRadius(22).clip(true)
+      .margin({ left: 18, right: 18 })
+      Row({ space: 6 }) {
+        if (this.loggedIn) {
+          this.scope($r('app.string.second_class_square'), false)
+          this.scope($r('app.string.second_class_my_activities'), true)
+        } else {
+          Text($r('app.string.second_class_square')).fontSize(20).fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_color'))
+        }
+      }.height(SCOPE_HEIGHT).width('100%').padding({ left: 18, right: 18 })
+      if (this.mine && this.loggedIn) {
+        ActivityFilterBar({ filters: this.myFilters })
+      } else {
+        ActivityFilterBar({ filters: this.squareFilters })
+      }
+    }.width('100%').height(this.headerHeight)
   }
 
-  @Computed
-  get visibleFilters(): ActivityFilters | undefined {
-    if (this.ready && this.currentTab === ScTab.Square) {
-      return this.squareFilters
-    }
-    return this.ready && this.currentTab === ScTab.Mine && this.loggedIn ? this.myFilters : undefined
+  @Builder
+  private activities(filters: ActivityFilters, visible: boolean) {
+    ScActivityTab({
+      filters: filters,
+      active: this.active && visible,
+      revision: this.activityRevision,
+      headingHeight: this.headerHeight,
+      bottomSpacing: this.embedded ? TAB_CLEARANCE : 16,
+      onOpen: (item: ScActivityItem) => this.openDetail(item)
+    })
+    .visibility(visible ? Visibility.Visible : Visibility.None)
   }
 
   build() {
     PageDestination({
+      embedded: this.embedded,
       title: $r('app.string.second_classroom'),
-      menus: this.currentTab === ScTab.Overview && this.loggedIn ? [{
-        value: $r('app.string.second_class_logout'),
-        symbolIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_right_and_square')),
-        action: () => this.confirmLogout()
-      }] : [],
-      header: this.visibleFilters ?
-        { builder: (): void => this.filterBar(), height: this.visibleFilters.height } : undefined,
-      onShown: () => this.syncSession()
+      menus: [{
+        value: $r('app.string.second_class_scan'),
+        symbolIcon: new SymbolGlyphModifier($r('sys.symbol.qrcode')),
+        action: () => openSecondClass('secondClassScan')
+      }],
+      header: this.ready ? { builder: (): void => this.filterBar(), height: this.headerHeight } : undefined
     }) {
-      Tabs({ index: this.currentTab, barPosition: BarPosition.End }) {
-        TabContent() {
-          this.tabContent(ScTab.Overview)
+      Stack() {
+        if (!this.ready) {
+          ScLoading({ bottomSpacing: this.embedded ? TAB_CLEARANCE : 16 })
+        } else {
+          this.activities(this.squareFilters, !this.mine || !this.loggedIn)
+          if (this.loggedIn) {
+            this.activities(this.myFilters, this.mine)
+          }
         }
-        .tabBar(tabStyle($r('app.string.second_class_overview'),
-          $r('sys.symbol.square_grid_2x2'), $r('sys.symbol.square_fill_grid_2x2')))
-
-        TabContent() {
-          this.tabContent(ScTab.Square)
-        }
-        .tabBar(tabStyle($r('app.string.second_class_square'),
-          $r('sys.symbol.compass_circle'), $r('sys.symbol.compass_circle_fill')))
-
-        TabContent() {
-          this.tabContent(ScTab.Mine)
-        }
-        .tabBar(tabStyle($r('app.string.second_class_my_activities'),
-          $r('sys.symbol.person'), $r('sys.symbol.person_fill')))
-      }
-      .onChange((index: number) => {
-        this.currentTab = index
-      })
-      .barMode(BarMode.Fixed)
-      .barOverlap(true)
-      .barHeight(TAB_HEIGHT)
-      .barFloatingStyle({ barBottomMargin: pageEndOffset(TAB_MARGIN), systemMaterial: floatingMaterial() })
-      .attributeModifier(pageBodyMod)
-      .width('100%')
+      }.width('100%').attributeModifier(pageBodyMod)
     }
   }
 }

@@ -38,9 +38,9 @@ export const floatMaterialMod: FloatMaterialModifier = new FloatMaterialModifier
 class AgendaModifier implements AttributeModifier<CommonAttribute> {
   applyNormalAttribute(instance: CommonAttribute): void {
     instance.linearGradient({
-      angle: 115,
-      colors: [[$r('app.color.agenda_surface'), 0], [$r('app.color.agenda_highlight'), 1]]
-    }).borderRadius(24).clip(true)
+      angle: 135,
+      colors: [[$r('app.color.campus_start'), 0], [$r('app.color.campus_end'), 1]]
+    }).borderRadius(26).clip(true)
   }
 }
 

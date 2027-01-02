@@ -17,6 +17,7 @@ function activityKey(item: ScActivityItem): string {
 export struct ScActivityTab {
   @Param @Require filters: ActivityFilters
   @Param @Require bottomSpacing: number
+  @Param @Require headingHeight: number
   @Param active: boolean = false
   @Param revision: number = 0
   @Event onSessionChange: () => void = () => {}
@@ -218,7 +219,7 @@ export struct ScActivityTab {
       .padding({ left: 16, right: 16 })
       .scrollBar(BarState.Auto)
       .edgeEffect(EdgeEffect.Spring)
-      .contentStartOffset(PAGE_START + this.filters.height)
+      .contentStartOffset(PAGE_START + this.headingHeight)
       .contentEndOffset(pageEndOffset(this.bottomSpacing))
       .onReachEnd(() => this.loadMore())
     }
@@ -234,7 +235,7 @@ export struct ScActivityTab {
 
   build() {
     if (this.loadingPage === 1 && !this.items.length) {
-      ScLoading({ filterHeight: this.filters.height, bottomSpacing: this.bottomSpacing })
+      ScLoading({ filterHeight: this.headingHeight, bottomSpacing: this.bottomSpacing })
     } else {
       this.activities()
     }

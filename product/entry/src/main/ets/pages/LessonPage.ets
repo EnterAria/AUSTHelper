@@ -14,14 +14,16 @@ import {
 import { globalContext } from '../entryability/EntryAbility'
 import { controlMaterial, floatingMaterial, pageBodyMod, pageEndOffset, riseIn } from '../component/LightStyles'
 import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { TAB_CLEARANCE } from '../component/CampusLayout'
 import { LoginPrompt } from '../component/LoginPrompt'
 import { indexPathStack } from '../util/ShareData'
 import { austLogger } from 'austlogger'
 
-const LESSON_ROW_HEIGHT = 84
-const WEEK_HEADER_HEIGHT = 60
-const TIME_COLUMN_WIDTH = 56
-const GRID_SIDE_INSET = 10
+const LESSON_ROW_HEIGHT = 68
+const WEEK_HEADER_HEIGHT = 52
+const WEEK_CONTROLS_HEIGHT = 50
+const TIME_COLUMN_WIDTH = 38
+const GRID_SIDE_INSET = 8
 const REFRESH_INTERVAL = 24 * 60 * 60 * 1000
 
 function calendarKey(event: calendarManager.Event): string {
@@ -34,7 +36,10 @@ export function lessonPageBuilder() {
 }
 
 @ComponentV2
-struct LessonPage {
+export struct LessonPage {
+  @Param embedded: boolean = false
+  @Param active: boolean = true
+  @Local private listMode: boolean = false
   @Local data: UserData = userData
   @Local isLoading: boolean = false
   @Local hasSchedule: boolean = false
@@ -52,8 +57,21 @@ struct LessonPage {
   private requestId: number = 0
 
   aboutToAppear(): void {
+    const ui = this.getUIContext()
+    this.listMode = ui.fp2px(1) > ui.vp2px(1) * 1.25
     if (this.snapshot.schedule) {
       this.applySchedule(this.snapshot.schedule)
+    }
+    this.refreshWhenVisible()
+  }
+
+  @Monitor('active')
+  private refreshWhenVisible(): void {
+    if (!this.active) {
+      return
+    }
+    if (this.hasSchedule) {
+      this.updateToday()
     }
     const currentSemester = this.data.mobileSession.currentSemesterId || ''
     const changedSemester = currentSemester.length > 0 && this.snapshot.semesterId !== currentSemester
@@ -285,14 +303,48 @@ struct LessonPage {
 
   @Computed
   get headerHeight(): number {
-    return WEEK_HEADER_HEIGHT + (this.outsideTerm ? 24 : 0)
+    return WEEK_CONTROLS_HEIGHT + (this.listMode ? 0 : WEEK_HEADER_HEIGHT) + (this.outsideTerm ? 24 : 0)
   }
 
   @Builder
   private weekHeading() {
     if (this.currentPage < this.lazyTables.totalCount()) {
       Column() {
-        this.weekHeader(this.lazyTables.getData(this.currentPage))
+        Row({ space: 8 }) {
+          Button({ type: ButtonType.Circle }) {
+            SymbolGlyph($r('sys.symbol.chevron_left')).fontSize(18).fontColor([$r('app.color.text_color')])
+          }
+          .size({ width: 40, height: 40 })
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .systemMaterial(controlMaterial())
+          .enabled(this.currentPage > 0)
+          .accessibilityText($r('app.string.campus_previous_week'))
+          .onClick(() => this.controller.changeIndex(this.currentPage - 1, true))
+          Button({ type: ButtonType.Capsule }) {
+            Row({ space: 6 }) {
+              Text(this.weekLabel(this.currentPage + 1)).fontSize(16).fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_color'))
+              SymbolGlyph($r('sys.symbol.chevron_down')).fontSize(12).fontColor([$r('app.color.text_color')])
+            }
+          }
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .systemMaterial(controlMaterial())
+          .padding({ left: 18, right: 18 }).height(40)
+          .accessibilityText(this.weekLabel(this.currentPage + 1))
+          .onClick(() => this.selectWeek())
+          Button({ type: ButtonType.Circle }) {
+            SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(18).fontColor([$r('app.color.text_color')])
+          }
+          .size({ width: 40, height: 40 })
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .systemMaterial(controlMaterial())
+          .enabled(this.currentPage + 1 < this.lazyTables.totalCount())
+          .accessibilityText($r('app.string.campus_next_week'))
+          .onClick(() => this.controller.changeIndex(this.currentPage + 1, true))
+        }.height(WEEK_CONTROLS_HEIGHT).width('100%').justifyContent(FlexAlign.Center)
+        if (!this.listMode) {
+          this.weekHeader(this.lazyTables.getData(this.currentPage))
+        }
         if (this.outsideTerm) {
           Text(this.currentWeek < 1 ? $r('app.string.semester_not_yet_begun') : $r('app.string.semester_ended'))
             .fontSize(13)
@@ -306,33 +358,8 @@ struct LessonPage {
   @Builder
   private weekHeader(table: LessonWeek) {
     Row() {
-      Button({ type: ButtonType.Capsule }) {
-        Row({ space: 2 }) {
-          Text($r('app.string.lesson_week_short', table.week))
-            .layoutWeight(1)
-            .minFontSize(10).maxFontSize(14)
-            .maxLines(1)
-            .textAlign(TextAlign.Center)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.main_color'))
-          if (this.isLoading) {
-            LoadingProgress().size({ width: 12, height: 12 }).color($r('app.color.main_color'))
-          } else {
-            SymbolGlyph($r('sys.symbol.chevron_down'))
-              .fontSize(12)
-              .fontWeight(FontWeight.Bold)
-              .fontColor([$r('app.color.main_color')])
-          }
-        }
-      }
-      .padding({ left: 5, right: 5 })
-      .size({ width: TIME_COLUMN_WIDTH, height: 34 })
-      .responseRegion({ x: 0, y: -5, width: TIME_COLUMN_WIDTH, height: 44 })
-      .accessibilityText(this.weekLabel(table.week))
-      .buttonStyle(ButtonStyleMode.NORMAL)
-      .systemMaterial(controlMaterial())
-      .onClick(() => this.selectWeek())
-
+      Text((new Date(table.startDate).getMonth() + 1).toString() + ' /')
+        .fontSize(12).fontColor($r('sys.color.font_secondary')).width(TIME_COLUMN_WIDTH).textAlign(TextAlign.Center)
       ForEach(this.weekdays, (name: string, weekday: number) => {
         Column({ space: 3 }) {
           Text(name)
@@ -341,8 +368,8 @@ struct LessonPage {
             .fontWeight(FontWeight.Medium)
             .fontColor(weekday === this.currentWeekday && this.currentWeek === table.week ?
               Color.White : $r('app.color.text_color'))
-          Text(MillisecondsToDate(lessonDate(table.startDate, weekday)))
-            .minFontSize(9).maxFontSize(11)
+          Text(new Date(lessonDate(table.startDate, weekday)).getDate().toString())
+            .minFontSize(12).maxFontSize(16).fontWeight(FontWeight.Medium)
             .maxLines(1)
             .opacity(0.8)
             .fontColor(weekday === this.currentWeekday && this.currentWeek === table.week ?
@@ -399,8 +426,8 @@ struct LessonPage {
           ForEach(this.timeTable, (slot: LessonTimeItem, index: number) => {
             Column({ space: 2 }) {
               Text((index + 1).toString()).fontSize(16).fontWeight(FontWeight.Medium)
-              Text(slot.start).fontSize(11).opacity(0.8)
-              Text(slot.end).fontSize(11).opacity(0.8)
+              Text(slot.start).fontSize(10).opacity(0.8)
+              Text(slot.end).fontSize(10).opacity(0.8)
             }.height(LESSON_ROW_HEIGHT).justifyContent(FlexAlign.Center)
           }, (slot: LessonTimeItem) => slot.index + '|' + slot.start + '|' + slot.end)
         }.width(TIME_COLUMN_WIDTH)
@@ -438,12 +465,42 @@ struct LessonPage {
     .layoutWeight(1)
     .edgeEffect(EdgeEffect.Spring)
     .contentStartOffset(PAGE_START + this.headerHeight)
-    .contentEndOffset(pageEndOffset())
+    .contentEndOffset(pageEndOffset(this.embedded ? TAB_CLEARANCE : 16))
     .align(Alignment.Top)
+  }
+
+  private weekLessons(week: number): LessonItem[] {
+    return this.lessonList.filter((item: LessonItem) => item.week.includes(week))
+      .sort((a: LessonItem, b: LessonItem) => a.weekday - b.weekday || a.startClass - b.startClass)
+  }
+
+  @Builder
+  private weekList(table: LessonWeek) {
+    List({ space: 10 }) {
+      ForEach(this.weekLessons(table.week), (lesson: LessonItem) => {
+        ListItem() {
+          Column({ space: 6 }) {
+            Text(this.weekdays[lesson.weekday] + '  ' + MillisecondsToDate(lessonDate(table.startDate, lesson.weekday)) +
+              '  ·  ' + this.timeTable[lesson.startClass].start + ' – ' + this.timeTable[lesson.endClass].end)
+              .fontSize(14).fontColor($r('app.color.main_color'))
+            Text(lesson.name).fontSize(18).fontWeight(FontWeight.Medium)
+              .decoration({ type: lesson.ignore ? TextDecorationType.LineThrough : undefined })
+            Text(lesson.classroom + '  ' + lesson.teacher).fontSize(15).fontColor($r('sys.color.font_secondary'))
+          }
+          .width('100%').padding(16).alignItems(HorizontalAlign.Start)
+          .backgroundColor($r('app.color.card_back_color')).borderRadius(18)
+          .opacity(lesson.ignore ? 0.6 : 1)
+        }.onClick(() => this.showLesson(lesson, table))
+      }, (lesson: LessonItem) => lessonKey(lesson) + '|' + String(lesson.ignore))
+    }
+    .layoutWeight(1).width('100%').padding({ left: 10, right: 10 })
+    .contentStartOffset(PAGE_START + this.headerHeight)
+    .contentEndOffset(pageEndOffset(this.embedded ? TAB_CLEARANCE : 16))
   }
 
   build() {
     PageDestination({
+      embedded: this.embedded,
       title: $r('app.string.school_timetable'),
       header: this.hasSchedule && this.lessonList.length > 0 ?
         { builder: (): void => this.weekHeading(), height: this.headerHeight } : undefined,
@@ -453,6 +510,12 @@ struct LessonPage {
         }
       },
       menus: !this.hasSchedule && !this.data.mobileLoggedIn ? [] : [
+        {
+          value: this.listMode ? $r('app.string.campus_week_view') : $r('app.string.campus_list_view'),
+          symbolIcon: new SymbolGlyphModifier(this.listMode ? $r('sys.symbol.square_grid_2x2') : $r('sys.symbol.list_bullet')),
+          action: () => { this.listMode = !this.listMode },
+          isEnabled: this.lessonList.length > 0
+        },
         {
           value: $r('app.string.add_to_calendar'),
           symbolIcon: new SymbolGlyphModifier($r('sys.symbol.calendar_badge_plus')),
@@ -482,7 +545,11 @@ struct LessonPage {
             LazyForEach(this.lazyTables, (table: LessonWeek) => {
               Column() {
                 if (this.lessonList.some((lesson: LessonItem) => lesson.week.includes(table.week))) {
-                  this.weekGrid(table)
+                  if (this.listMode) {
+                    this.weekList(table)
+                  } else {
+                    this.weekGrid(table)
+                  }
                 } else {
                   Column({ space: 12 }) {
                     SymbolGlyph($r('sys.symbol.calendar')).fontSize(36).fontColor([$r('app.color.main_color')])
@@ -538,5 +605,3 @@ struct LessonPage {
     }
   }
 }
-
-

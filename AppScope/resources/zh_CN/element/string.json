@@ -983,6 +983,102 @@
     {
       "name": "second_class_unavailable",
       "value": "暂不可报名"
+    },
+    {
+      "name": "campus_home",
+      "value": "首页"
+    },
+    {
+      "name": "campus_day_schedule",
+      "value": "今日课表"
+    },
+    {
+      "name": "campus_day_hint",
+      "value": "登录后查看课程、教室和考试安排。"
+    },
+    {
+      "name": "campus_study_services",
+      "value": "教务服务"
+    },
+    {
+      "name": "campus_classes_exams",
+      "value": "课程与考试"
+    },
+    {
+      "name": "campus_study_grades",
+      "value": "学业与成绩"
+    },
+    {
+      "name": "campus_empty_plan",
+      "value": "暂无培养方案"
+    },
+    {
+      "name": "campus_hours_record",
+      "value": "学时与二课成绩"
+    },
+    {
+      "name": "campus_tab_schedule",
+      "value": "课表"
+    },
+    {
+      "name": "campus_tab_study",
+      "value": "教务"
+    },
+    {
+      "name": "campus_tab_activities",
+      "value": "二课"
+    },
+    {
+      "name": "campus_tab_account",
+      "value": "我的"
+    },
+    {
+      "name": "campus_academic",
+      "value": "教务系统"
+    },
+    {
+      "name": "campus_grades",
+      "value": "成绩查询"
+    },
+    {
+      "name": "campus_plan",
+      "value": "培养方案"
+    },
+    {
+      "name": "campus_rooms",
+      "value": "空教室"
+    },
+    {
+      "name": "campus_exams",
+      "value": "考试安排"
+    },
+    {
+      "name": "campus_later",
+      "value": "稍后课程"
+    },
+    {
+      "name": "campus_app",
+      "value": "应用"
+    },
+    {
+      "name": "campus_previous_week",
+      "value": "上一周"
+    },
+    {
+      "name": "campus_next_week",
+      "value": "下一周"
+    },
+    {
+      "name": "campus_list_view",
+      "value": "列表视图"
+    },
+    {
+      "name": "campus_week_view",
+      "value": "周视图"
+    },
+    {
+      "name": "campus_version",
+      "value": "安理助手 2.2.0"
     }
   ]
 }

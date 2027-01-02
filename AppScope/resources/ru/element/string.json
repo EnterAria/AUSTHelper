@@ -983,6 +983,102 @@
     {
       "name": "second_class_unavailable",
       "value": "Регистрация недоступна"
+    },
+    {
+      "name": "campus_home",
+      "value": "Главная"
+    },
+    {
+      "name": "campus_day_schedule",
+      "value": "Занятия сегодня"
+    },
+    {
+      "name": "campus_day_hint",
+      "value": "Войдите, чтобы увидеть занятия, аудитории и экзамены."
+    },
+    {
+      "name": "campus_study_services",
+      "value": "Учебные сервисы"
+    },
+    {
+      "name": "campus_classes_exams",
+      "value": "Занятия и экзамены"
+    },
+    {
+      "name": "campus_study_grades",
+      "value": "Учёба и оценки"
+    },
+    {
+      "name": "campus_empty_plan",
+      "value": "Учебный план недоступен"
+    },
+    {
+      "name": "campus_hours_record",
+      "value": "Часы и результаты"
+    },
+    {
+      "name": "campus_tab_schedule",
+      "value": "Пары"
+    },
+    {
+      "name": "campus_tab_study",
+      "value": "Учёба"
+    },
+    {
+      "name": "campus_tab_activities",
+      "value": "Клубы"
+    },
+    {
+      "name": "campus_tab_account",
+      "value": "Профиль"
+    },
+    {
+      "name": "campus_academic",
+      "value": "Учебный портал"
+    },
+    {
+      "name": "campus_grades",
+      "value": "Оценки"
+    },
+    {
+      "name": "campus_plan",
+      "value": "Учебный план"
+    },
+    {
+      "name": "campus_rooms",
+      "value": "Аудитории"
+    },
+    {
+      "name": "campus_exams",
+      "value": "Экзамены"
+    },
+    {
+      "name": "campus_later",
+      "value": "Позже сегодня"
+    },
+    {
+      "name": "campus_app",
+      "value": "Приложение"
+    },
+    {
+      "name": "campus_previous_week",
+      "value": "Предыдущая неделя"
+    },
+    {
+      "name": "campus_next_week",
+      "value": "Следующая неделя"
+    },
+    {
+      "name": "campus_list_view",
+      "value": "Список"
+    },
+    {
+      "name": "campus_week_view",
+      "value": "Сетка недели"
+    },
+    {
+      "name": "campus_version",
+      "value": "AUST Helper 2.2.0"
     }
   ]
 }

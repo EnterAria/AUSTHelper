@@ -46,6 +46,7 @@ export function academicProgressPageBuilder() {
 struct AcademicProgressPage {
   @Local detail: AcademicInfo = createEmptyAcademicInfo()
   @Local isLoading: boolean = true
+  @Local private curriculumOnly: boolean = false
   @Local isFail: boolean = false
 
   private cloneAcademicInfo(source: AcademicInfo): AcademicInfo {
@@ -268,7 +269,12 @@ struct AcademicProgressPage {
   }
 
   build() {
-    PageDestination({ title: $r('app.string.academic_progress') }) {
+    PageDestination({
+      title: this.curriculumOnly ? $r('app.string.campus_plan') : $r('app.string.academic_progress'),
+      onReady: (context: NavDestinationContext) => {
+        this.curriculumOnly = context.pathInfo.param === 'curriculum'
+      }
+    }) {
       Stack() {
         if (this.isLoading) {
           LoadingProgress().size({ width: 100, height: 100 })
@@ -288,70 +294,72 @@ struct AcademicProgressPage {
           }.transition(riseIn())
         } else {
           List({ space: 10 }) {
-            ListItem() {
-              Column({ space: 14 }) {
-                Row() {
-                  Column({ space: 4 }) {
-                    Text($r('app.string.gpa')).fontSize(14).opacity(0.7)
-                    Text(formatAcademicMetric(this.detail.gpa))
-                      .fontSize(32)
-                      .fontWeight(FontWeight.Bold)
-                  }.alignItems(HorizontalAlign.Start)
-
-                  if (this.detail.gpaRank > 0 && this.detail.gpaTotalRank > 0) {
+            if (!this.curriculumOnly) {
+              ListItem() {
+                Column({ space: 14 }) {
+                  Row() {
                     Column({ space: 4 }) {
-                      Text($r('app.string.ranking')).fontSize(14).opacity(0.7)
-                      Text(`${this.detail.gpaRank}/${this.detail.gpaTotalRank}`)
-                        .fontSize(22)
-                        .fontWeight(FontWeight.Medium)
-                    }.alignItems(HorizontalAlign.End)
+                      Text($r('app.string.gpa')).fontSize(14).opacity(0.7)
+                      Text(formatAcademicMetric(this.detail.gpa))
+                        .fontSize(32)
+                        .fontWeight(FontWeight.Bold)
+                    }.alignItems(HorizontalAlign.Start)
+
+                    if (this.detail.gpaRank > 0 && this.detail.gpaTotalRank > 0) {
+                      Column({ space: 4 }) {
+                        Text($r('app.string.ranking')).fontSize(14).opacity(0.7)
+                        Text(`${this.detail.gpaRank}/${this.detail.gpaTotalRank}`)
+                          .fontSize(22)
+                          .fontWeight(FontWeight.Medium)
+                      }.alignItems(HorizontalAlign.End)
+                    }
+                  }.width('100%').justifyContent(FlexAlign.SpaceBetween)
+
+                  Row({ space: 8 }) {
+                    this.capsule(
+                      `${globalContext.resourceManager.getStringSync($r('app.string.credit').id)} ${formatAcademicMetric(this.detail.credit)}/${formatAcademicMetric(this.detail.totalCredit)}`,
+                      true
+                    )
+                    this.capsule(
+                      `${globalContext.resourceManager.getStringSync($r('app.string.subject').id)} ${formatAcademicMetric(this.detail.subject)}/${formatAcademicMetric(this.detail.totalSubject)}`,
+                      false
+                    )
+                  }.width('100%')
+
+                  if (this.hasRemainingInfo() || this.hasModuleProgress()) {
+                    Column({ space: 8 }) {
+                      if (this.hasRemainingInfo()) {
+                        Text(this.getRemainingSummary())
+                          .fontSize(14)
+                          .opacity(0.75)
+                      }
+                      if (this.hasModuleProgress()) {
+                        Text(this.getModuleSummary())
+                          .fontSize(14)
+                          .opacity(0.75)
+                      }
+                    }.alignItems(HorizontalAlign.Start)
                   }
-                }.width('100%').justifyContent(FlexAlign.SpaceBetween)
 
-                Row({ space: 8 }) {
-                  this.capsule(
-                    `${globalContext.resourceManager.getStringSync($r('app.string.credit').id)} ${formatAcademicMetric(this.detail.credit)}/${formatAcademicMetric(this.detail.totalCredit)}`,
-                    true
-                  )
-                  this.capsule(
-                    `${globalContext.resourceManager.getStringSync($r('app.string.subject').id)} ${formatAcademicMetric(this.detail.subject)}/${formatAcademicMetric(this.detail.totalSubject)}`,
-                    false
-                  )
-                }.width('100%')
-
-                if (this.hasRemainingInfo() || this.hasModuleProgress()) {
-                  Column({ space: 8 }) {
-                    if (this.hasRemainingInfo()) {
-                      Text(this.getRemainingSummary())
-                        .fontSize(14)
-                        .opacity(0.75)
-                    }
-                    if (this.hasModuleProgress()) {
-                      Text(this.getModuleSummary())
-                        .fontSize(14)
-                        .opacity(0.75)
-                    }
-                  }.alignItems(HorizontalAlign.Start)
+                  if (this.hasAuditInfo()) {
+                    Column({ space: 8 }) {
+                      if (this.detail.auditResult.trim().length > 0) {
+                        this.infoLine($r('app.string.audit_result'), this.detail.auditResult)
+                      }
+                      if (this.detail.auditTime.trim().length > 0) {
+                        this.infoLine($r('app.string.audit_time'), this.detail.auditTime)
+                      }
+                      if (this.detail.auditRemark.trim().length > 0) {
+                        this.infoLine($r('app.string.audit_remark'), this.detail.auditRemark)
+                      }
+                    }.alignItems(HorizontalAlign.Start)
+                  }
                 }
-
-                if (this.hasAuditInfo()) {
-                  Column({ space: 8 }) {
-                    if (this.detail.auditResult.trim().length > 0) {
-                      this.infoLine($r('app.string.audit_result'), this.detail.auditResult)
-                    }
-                    if (this.detail.auditTime.trim().length > 0) {
-                      this.infoLine($r('app.string.audit_time'), this.detail.auditTime)
-                    }
-                    if (this.detail.auditRemark.trim().length > 0) {
-                      this.infoLine($r('app.string.audit_remark'), this.detail.auditRemark)
-                    }
-                  }.alignItems(HorizontalAlign.Start)
-                }
+                .width('100%')
+                .attributeModifier(listCardMod)
+                .padding(15)
+                .alignItems(HorizontalAlign.Start)
               }
-              .width('100%')
-              .attributeModifier(listCardMod)
-              .padding(15)
-              .alignItems(HorizontalAlign.Start)
             }
 
             if (this.detail.moduleItems.length > 0) {
@@ -410,7 +418,7 @@ struct AcademicProgressPage {
             } else {
               ListItem() {
                 Column() {
-                  Text($r('app.string.no_module_detail'))
+                  Text(this.curriculumOnly ? $r('app.string.campus_empty_plan') : $r('app.string.no_module_detail'))
                     .fontSize(18)
                     .opacity(0.75)
                 }
