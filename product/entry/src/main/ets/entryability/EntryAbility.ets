@@ -1,5 +1,5 @@
 import {
-  AbilityConstant, common, UIAbility,
+  AbilityConstant, common, Configuration, UIAbility,
   Want
 } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
@@ -24,8 +24,18 @@ export default class EntryAbility extends UIAbility {
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    windowStage.loadContent('pages/Index', (err) => {
-      windowsUtil.initWindow(windowStage)
-    });
+    windowsUtil.prepareWindow(windowStage, this.context.config.colorMode).then(() => {
+      windowStage.loadContent('pages/Index', (err) => {
+        if (!err?.code) {
+          windowsUtil.initWindow(windowStage)
+        }
+      })
+    })
+  }
+
+  onConfigurationUpdate(config: Configuration): void {
+    if (config.colorMode !== undefined) {
+      windowsUtil.updateStatusBar(config.colorMode)
+    }
   }
 }

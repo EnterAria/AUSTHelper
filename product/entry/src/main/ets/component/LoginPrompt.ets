@@ -1,5 +1,6 @@
 @ComponentV2
 export struct LoginPrompt {
+  @Param title: Resource = $r('app.string.home_login_title')
   @Param @Require icon: Resource
   @Param @Require message: Resource
   @Event onLogin: () => void
@@ -13,10 +14,13 @@ export struct LoginPrompt {
       .backgroundColor($r('app.color.brand_tint'))
       .borderRadius(24)
       .accessibilityLevel('no')
+      Text(this.title)
+        .fontSize(23).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_color'))
+        .textAlign(TextAlign.Center)
       Text(this.message)
         .fontSize(16).fontColor($r('app.color.text_color'))
         .textAlign(TextAlign.Center).constraintSize({ maxWidth: 288 })
-      Button($r('app.string.go_login'))
+      Button($r('app.string.login'))
         .fontSize(16).fontColor(Color.White).backgroundColor($r('app.color.agenda_surface'))
         .constraintSize({ minWidth: 144, minHeight: 46 })
         .onClick(() => this.onLogin())

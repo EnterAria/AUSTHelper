@@ -420,6 +420,8 @@ struct Index {
           .height('100%').width('100%')
         }
       }
+      .backgroundColor($r('app.color.start_window_background'))
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
     }
   }
 }

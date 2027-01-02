@@ -1083,6 +1083,14 @@
     {
       "name": "campus_month",
       "value": "%1$d月"
+    },
+    {
+      "name": "campus_activities_hint",
+      "value": "使用智慧共青团账号查看活动、报名签到和查询学时。"
+    },
+    {
+      "name": "campus_academic_hint",
+      "value": "使用安徽理工大学教务账号，同步课程、考试和学业数据。"
     }
   ]
 }

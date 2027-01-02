@@ -1,5 +1,5 @@
 import lazy { display, window } from '@kit.ArkUI'
-import lazy { Context } from '@kit.AbilityKit'
+import lazy { ConfigurationConstant, Context } from '@kit.AbilityKit'
 import lazy { deviceInfo, settings } from '@kit.BasicServicesKit'
 import lazy { austLogger } from 'austlogger'
 
@@ -19,6 +19,27 @@ export class WindowsUtil {
   @Trace keyboardHeight: number = 0
   @Trace windowForeground: boolean = true
   private uiContext: UIContext | undefined
+
+  async prepareWindow(windowStage: window.WindowStage, mode?: ConfigurationConstant.ColorMode): Promise<void> {
+    try {
+      this.windowClass = windowStage.getMainWindowSync()
+      await this.windowClass.setWindowLayoutFullScreen(true)
+    } catch {
+      austLogger.addLog('WindowsUtil', 'Full-screen layout unavailable')
+    }
+    await this.updateStatusBar(mode)
+  }
+
+  async updateStatusBar(mode?: ConfigurationConstant.ColorMode): Promise<void> {
+    try {
+      await this.windowClass?.setWindowSystemBarProperties({
+        statusBarColor: '#00000000',
+        isStatusBarLightIcon: mode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK
+      })
+    } catch {
+      austLogger.addLog('WindowsUtil', 'Status bar style unavailable')
+    }
+  }
 
   initWindow(windowStage: window.WindowStage) {
     try {

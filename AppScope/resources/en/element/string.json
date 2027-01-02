@@ -1083,6 +1083,14 @@
     {
       "name": "campus_month",
       "value": "%1$d"
+    },
+    {
+      "name": "campus_activities_hint",
+      "value": "Use your Youth League account to browse events, register, check in and view hours."
+    },
+    {
+      "name": "campus_academic_hint",
+      "value": "Use your AUST academic account to sync classes, exams and grades."
     }
   ]
 }

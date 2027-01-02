@@ -595,8 +595,8 @@ export struct LessonPage {
           LoadingProgress().size({ width: 56, height: 56 })
         } else if (!this.data.mobileLoggedIn) {
           LoginPrompt({
-            icon: $r('sys.symbol.calendar'),
-            message: $r('app.string.lesson_sign_in'),
+            icon: $r('sys.symbol.graduationcap_fill'),
+            message: $r('app.string.campus_academic_hint'),
             onLogin: () => indexPathStack.pushPathByName('loginPage', undefined)
           })
         } else {
