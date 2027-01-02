@@ -154,7 +154,7 @@ private fun SectionHeading(@StringRes title: Int, action: @Composable () -> Unit
 }
 
 @Composable
-private fun CampusGroup(content: @Composable ColumnScope.() -> Unit) {
+fun CampusGroup(content: @Composable ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(22.dp),
         color = if (isSystemInDarkTheme()) colors.surfaceContainer else colors.surfaceContainerLowest) {

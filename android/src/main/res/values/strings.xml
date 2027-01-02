@@ -155,4 +155,7 @@
     <string name="hours_record">学时与二课成绩</string>
     <string name="next_day_class">下一次上课</string>
     <string name="refresh_schedule">刷新日程</string>
+    <string name="application">应用</string>
+    <string name="language">语言</string>
+    <string name="settings">应用设置</string>
 </resources>

@@ -129,8 +129,6 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
     LaunchedEffect(destination) {
         when (destination) {
             "courses" -> open(Screen.Courses)
-            "study" -> open(Screen.Academic)
-            "account" -> open(Screen.Account)
             "exams" -> {
                 tab = Screen.Academic
                 open(Screen.Exams)

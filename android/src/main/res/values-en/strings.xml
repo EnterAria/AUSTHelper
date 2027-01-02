@@ -155,4 +155,7 @@
     <string name="hours_record">Hours and results</string>
     <string name="next_day_class">Next class</string>
     <string name="refresh_schedule">Refresh schedule</string>
+    <string name="application">App</string>
+    <string name="language">Language</string>
+    <string name="settings">App settings</string>
 </resources>

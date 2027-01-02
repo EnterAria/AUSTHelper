@@ -155,4 +155,7 @@
     <string name="hours_record">Часы и результаты</string>
     <string name="next_day_class">Следующее занятие</string>
     <string name="refresh_schedule">Обновить расписание</string>
+    <string name="application">Приложение</string>
+    <string name="language">Язык</string>
+    <string name="settings">Настройки приложения</string>
 </resources>
