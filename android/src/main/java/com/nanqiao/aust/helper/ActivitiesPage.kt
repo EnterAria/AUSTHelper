@@ -34,13 +34,16 @@ private fun Context.interval(start: Long, end: Long): String {
 
 @Composable
 fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> Unit) {
+    if (!model.activities.signedIn) {
+        AccountGate(model, Service.Activities)
+        return
+    }
     val context = LocalContext.current
     var mine by rememberSaveable { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     var status by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableIntStateOf(1) }
     val filter = ActivityFilter(mine, if (mine) "" else search, status, sort)
-    val signedIn = model.activities.signedIn
     val revision = model.activityRevision
     var page by remember(filter, revision) { mutableIntStateOf(1) }
     var items by remember(filter, revision) { mutableStateOf<List<CampusActivity>>(emptyList()) }
@@ -49,13 +52,12 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     var loading by remember(filter, revision, page) { mutableStateOf(true) }
     var retry by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(filter, revision, page, retry, signedIn) {
-        if (mine && !signedIn) return@LaunchedEffect
+    LaunchedEffect(filter, revision, page, retry) {
         loading = true
         error = null
         try {
             if (page == 1 && search.isNotEmpty()) delay(400)
-            val result = model.activityRequest(guest = !mine) { it.activities(filter, page) }
+            val result = model.activityRequest { it.activities(filter, page) }
             items = (if (page == 1) result.items else items + result.items).distinctBy { it.id }
             more = result.more
         } catch (e: Exception) {
@@ -69,16 +71,10 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             CampusGroup {
-                if (signedIn) {
-                    CampusRow(Screen.Record.icon, Screen.Record, stringResource(R.string.hours_record), onClick = record)
-                } else {
-                    CampusRow(Screen.Activities.icon, Screen.Activities, stringResource(R.string.login_activities)) {
-                        model.loginService = Service.Activities
-                    }
-                }
+                CampusRow(Screen.Record.icon, Screen.Record, stringResource(R.string.hours_record), onClick = record)
             }
         }
-        if (signedIn) item {
+        item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 listOf(R.string.square, R.string.my_activities).forEachIndexed { index, title ->
                     SegmentedButton(shape = SegmentedButtonDefaults.itemShape(index, 2),
@@ -89,7 +85,6 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
                 }
             }
         }
-        if (!signedIn) item { SectionTitle(R.string.square) }
         if (!mine) item { SearchField(R.string.search_activity, search) { search = it } }
         item {
             val statusLabels = mapOf(
@@ -106,7 +101,6 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
                 }
             }
         }
-        if (mine && !signedIn) return@LazyColumn
         items(items, key = { it.id }) { activity ->
             Surface(onClick = { detail(activity.id) }, shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow) {

@@ -57,7 +57,7 @@ class DeviceTest {
                 capture(app.getString(R.string.login_activities), "account")
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.square)).performClick()
-                capture(app.getString(R.string.search_activity), "activities")
+                capture(app.getString(R.string.activities_hint), "activities")
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.login_academic)).performClick()
                 compose.waitUntil(8_000) {

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -76,6 +77,28 @@ fun LinkRow(icon: ImageVector, @StringRes title: Int, subtitle: String = "", onC
                 Subtle(subtitle)
             }
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null)
+        }
+    }
+}
+
+@Composable
+fun AccountGate(model: CampusModel, service: Service) {
+    val academic = service == Service.Academic
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
+        Surface(shape = MaterialTheme.shapes.large, color = colors.primaryContainer) {
+            Icon(if (academic) Screen.Academic.icon else Screen.Activities.icon, null,
+                Modifier.padding(18.dp).size(36.dp), tint = colors.onPrimaryContainer)
+        }
+        Text(stringResource(if (academic) R.string.login_academic else R.string.login_activities),
+            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(stringResource(if (academic) R.string.academic_hint else R.string.activities_hint),
+            Modifier.widthIn(max = 320.dp), style = MaterialTheme.typography.bodyLarge,
+            color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
+        Button(onClick = { model.loginService = service }, Modifier.widthIn(min = 130.dp).heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.login))
         }
     }
 }

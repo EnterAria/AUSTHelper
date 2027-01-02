@@ -31,9 +31,9 @@ import kotlinx.coroutines.launch
 fun TimetablePage(model: CampusModel, list: Boolean) {
     val table = model.agenda?.schedule
     if (table == null) {
-        Page {
-            if (!model.academic.signedIn) LoginPrompt(model)
-            else if (!model.syncing) Status(model.scheduleError ?: stringResource(R.string.pending_courses), model::refresh)
+        if (!model.academic.signedIn) AccountGate(model, Service.Academic)
+        else if (!model.syncing) Page {
+            Status(model.scheduleError ?: stringResource(R.string.pending_courses), model::refresh)
         }
         return
     }
