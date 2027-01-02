@@ -74,15 +74,25 @@ class DeviceTest {
                 capture(app.getString(R.string.activities_hint), "activities")
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.login_academic)).performClick()
-                capture(app.getString(R.string.academic_password), "login")
+                val password = app.getString(R.string.academic_password)
+                compose.waitUntil(8_000) {
+                    compose.onAllNodesWithText(password, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithText(password).assertIsDisplayed()
                 val field = compose.onNodeWithText(app.getString(R.string.api_key))
-                if ("aust-jw.txt" in app.assets.list("").orEmpty()) {
+                val configured = "aust-jw.txt" in app.assets.list("").orEmpty()
+                if (InstrumentationRegistry.getArguments().getString("configured") == "true") {
+                    assertTrue("Missing login fixture", configured)
+                }
+                if (configured) {
                     field.assertDoesNotExist()
                     compose.onNodeWithText(app.getString(R.string.import_key)).assertDoesNotExist()
                     val submit = compose.onNodeWithText(app.getString(R.string.login))
                     submit.assertIsNotEnabled()
+                    InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(500, 5000)
+                    capture(password, "login")
                     compose.onNodeWithText(app.getString(R.string.student_id)).performTextInput("fixture")
-                    compose.onNodeWithText(app.getString(R.string.academic_password)).performTextInput("sample")
+                    compose.onNodeWithText(password).performTextInput("sample")
                     submit.assertIsEnabled()
                 } else {
                     field.assertExists()
