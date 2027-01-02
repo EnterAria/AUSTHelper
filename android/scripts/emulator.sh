@@ -44,7 +44,7 @@ if ! grep -q 'OK (' build/instrumentation.log; then
     adb logcat -d -s AndroidRuntime:E | tail -60
     exit 1
 fi
-for screen in today study account timetable exams; do
+for screen in today study account activities timetable exams; do
     adb exec-out run-as "$package" cat "files/$screen.png" > "build/previews/$screen.png"
     test -s "build/previews/$screen.png"
 done

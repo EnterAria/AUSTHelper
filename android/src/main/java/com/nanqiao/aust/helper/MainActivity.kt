@@ -94,8 +94,8 @@ enum class Screen(@get:StringRes val title: Int, val icon: ImageVector) {
     Account(R.string.me, Icons.Outlined.AccountCircle),
     Exams(R.string.exams, Icons.AutoMirrored.Outlined.EventNote),
     Grades(R.string.grades, Icons.Outlined.BarChart),
-    Progress(R.string.progress, Icons.Outlined.DonutLarge),
-    Plan(R.string.plan, Icons.Outlined.AccountTree),
+    Progress(R.string.progress, Icons.Outlined.School),
+    Plan(R.string.plan, Icons.Outlined.MenuBook),
     Rooms(R.string.rooms, Icons.Outlined.Apartment),
     Profile(R.string.profile, Icons.Outlined.Badge),
     Record(R.string.record, Icons.Outlined.WorkspacePremium),
@@ -193,6 +193,7 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
                                 }
                                 CalendarExport(model.agenda?.schedule?.visible.orEmpty(), false)
                             }
+                            if (screen == Screen.Activities) ScanButton(model, null, ScanStyle.Icon)
                             if (screen == Screen.Exams) CalendarExport(model.agenda?.exams.orEmpty(), true)
                             if (screen in listOf(Screen.Today, Screen.Courses, Screen.Exams) && model.academic.signedIn) {
                                 IconButton(enabled = !model.syncing, onClick = model::refresh) {

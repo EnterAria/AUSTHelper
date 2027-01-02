@@ -56,6 +56,9 @@ class DeviceTest {
                 compose.onNodeWithText(app.getString(R.string.me)).performClick()
                 capture(app.getString(R.string.login_activities), "account")
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
+                compose.onNodeWithText(app.getString(R.string.square)).performClick()
+                capture(app.getString(R.string.search_activity), "activities")
+                compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.login_academic)).performClick()
                 compose.waitUntil(8_000) {
                     compose.onAllNodesWithText(app.getString(R.string.api_key), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()

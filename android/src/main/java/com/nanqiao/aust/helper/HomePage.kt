@@ -57,7 +57,7 @@ fun TodayPage(model: CampusModel, open: (Screen) -> Unit) {
             CampusGroup { ServiceGrid(open) }
         }
         Column {
-            SectionHeading(R.string.activities) { ScanButton(model, null, compact = true) }
+            SectionHeading(R.string.activities) { ScanButton(model, null, ScanStyle.Text) }
             CampusGroup {
                 CampusRow(Icons.Outlined.Explore, Screen.Activities, stringResource(R.string.square)) {
                     open(Screen.Activities)

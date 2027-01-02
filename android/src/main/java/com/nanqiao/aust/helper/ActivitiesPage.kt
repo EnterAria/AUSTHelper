@@ -68,20 +68,17 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            if (!signedIn) LoginPrompt(model, Service.Activities)
-            else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton(onClick = record) {
-                        Icon(Icons.Outlined.WorkspacePremium, null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.record))
+            CampusGroup {
+                if (signedIn) {
+                    CampusRow(Screen.Record.icon, Screen.Record, stringResource(R.string.hours_record), onClick = record)
+                } else {
+                    CampusRow(Screen.Activities.icon, Screen.Activities, stringResource(R.string.login_activities)) {
+                        model.loginService = Service.Activities
                     }
-                    ScanButton(model, null)
                 }
             }
         }
-        item {
+        if (signedIn) item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 listOf(R.string.square, R.string.my_activities).forEachIndexed { index, title ->
                     SegmentedButton(shape = SegmentedButtonDefaults.itemShape(index, 2),
@@ -92,6 +89,7 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
                 }
             }
         }
+        if (!signedIn) item { SectionTitle(R.string.square) }
         if (!mine) item { SearchField(R.string.search_activity, search) { search = it } }
         item {
             val statusLabels = mapOf(
@@ -137,8 +135,10 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     }
 }
 
+enum class ScanStyle { Filled, Text, Icon }
+
 @Composable
-fun ScanButton(model: CampusModel, expected: String?, compact: Boolean = false) {
+fun ScanButton(model: CampusModel, expected: String?, style: ScanStyle = ScanStyle.Filled) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var scanned by remember { mutableStateOf<AttendanceCode?>(null) }
@@ -159,12 +159,17 @@ fun ScanButton(model: CampusModel, expected: String?, compact: Boolean = false) 
         }
     }
     val label: @Composable RowScope.() -> Unit = {
-        Icon(Icons.Outlined.QrCodeScanner, null, Modifier.size(if (compact) 18.dp else 24.dp))
+        Icon(Icons.Outlined.QrCodeScanner, null, Modifier.size(if (style == ScanStyle.Text) 18.dp else 24.dp))
         Spacer(Modifier.width(6.dp))
         Text(stringResource(R.string.scan))
     }
-    if (compact) TextButton(onClick = scan, enabled = !busy, content = label)
-    else Button(onClick = scan, enabled = !busy, content = label)
+    when (style) {
+        ScanStyle.Icon -> IconButton(onClick = scan, enabled = !busy) {
+            Icon(Icons.Outlined.QrCodeScanner, stringResource(R.string.scan))
+        }
+        ScanStyle.Text -> TextButton(onClick = scan, enabled = !busy, content = label)
+        ScanStyle.Filled -> Button(onClick = scan, enabled = !busy, content = label)
+    }
     scanned?.let { code ->
         AlertDialog(onDismissRequest = { scanned = null }, title = { Text(stringResource(R.string.scan)) },
             text = { Text(stringResource(R.string.submit_attendance, code.activity)) },
