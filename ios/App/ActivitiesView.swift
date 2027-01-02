@@ -15,6 +15,20 @@ struct ActivitiesView: View {
 
     var body: some View {
         Group {
+            #if DEBUG && targetEnvironment(simulator)
+            if ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"] == "austhelper://activity-detail" {
+                ActivityDetailView(id: "preview")
+            } else {
+                activityList
+            }
+            #else
+            activityList
+            #endif
+        }
+    }
+
+    private var activityList: some View {
+        Group {
             if !model.activities.signedIn {
                 SignInPrompt(service: .activities)
             } else {
@@ -168,6 +182,13 @@ private struct ActivityDetailView: View {
     @State private var result: String?
     @State private var workSheet = false
 
+    private var showMemberActions: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        if id == "preview" { return true }
+        #endif
+        return model.activities.signedIn
+    }
+
     var body: some View {
         Group {
             if let item {
@@ -187,6 +208,9 @@ private struct ActivityDetailView: View {
                     activityTools(item)
                     if !item.introduction.isEmpty { Section("活动介绍") { Text(item.introduction).textSelection(.enabled) } }
                 }
+                #if DEBUG && targetEnvironment(simulator)
+                .defaultScrollAnchor(id == "preview" ? .bottom : nil)
+                #endif
                 .refreshable { if !working { await load() } }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     TimelineView(.everyMinute) { clock in
@@ -198,6 +222,7 @@ private struct ActivityDetailView: View {
             else { ProgressView() }
         }
         .navigationTitle("活动详情")
+        .toolbar(.hidden, for: .tabBar)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: model.activities.signedIn ? model.activities.owner : nil) {
             workSheet = false
@@ -212,7 +237,7 @@ private struct ActivityDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $scan) { AttendanceView(expectedID: id) }
+        .sheet(isPresented: $scan, onDismiss: { Task { await load() } }) { AttendanceView(expectedID: id) }
         .confirmationDialog(item?.name ?? "报名参加", isPresented: $confirm, titleVisibility: .visible) {
             Button("确认报名") { Task { await enroll(cancelled: false) } }
         }
@@ -236,7 +261,7 @@ private struct ActivityDetailView: View {
                 else if activity.workRequirement == 0 { Text("选交") }
                 else { Text("无需提交") }
             }
-            if model.activities.signedIn && (activity.canSubmit || activity.canViewWork) {
+            if showMemberActions && (activity.canSubmit || activity.canViewWork) {
                 Button { workSheet = true } label: {
                     Label(activity.submitted ? "查看作业" : "提交作业", systemImage: "doc.text")
                 }
@@ -251,7 +276,7 @@ private struct ActivityDetailView: View {
                     }
                 }
             }
-            if model.activities.signedIn {
+            if showMemberActions {
                 NavigationLink { ActivityUpdates(id: id, history: false) } label: {
                     Label("活动公告", systemImage: "megaphone")
                 }
@@ -273,7 +298,7 @@ private struct ActivityDetailView: View {
 
     @ViewBuilder
     private func actionBar(_ item: Activity, at date: Date) -> some View {
-        if !model.activities.signedIn || item.canCancel(at: date) || item.canScan || item.canEnroll(at: date) || working {
+        if !showMemberActions || item.canCancel(at: date) || item.canScan || item.canEnroll(at: date) || working {
             ViewThatFits(in: .horizontal) {
                 HStack { actions(item, at: date) }.fixedSize(horizontal: true, vertical: false)
                 VStack { actions(item, at: date) }
@@ -292,7 +317,7 @@ private struct ActivityDetailView: View {
 
     @ViewBuilder
     private func actions(_ item: Activity, at date: Date) -> some View {
-        if !model.activities.signedIn {
+        if !showMemberActions {
             Button("登录第二课堂") { model.login = .activities }.prominentAction(solid)
         } else {
             if item.canCancel(at: date) {
@@ -309,6 +334,19 @@ private struct ActivityDetailView: View {
 
     private func load() async {
         failure = nil
+        #if DEBUG && targetEnvironment(simulator)
+        if id == "preview" {
+            item = Activity(Record([
+                "id": id, "name": "校园文化艺术节", "status": 5, "applyStatus": 2, "signType": 1,
+                "signSwitch": 1, "signWay": "1,2", "isSubmitWork": 1, "attendanceType": 1,
+                "startTime": Date().addingTimeInterval(7200).timeIntervalSince1970 * 1000,
+                "joinMemberCount": 186, "peopleLimit": 280, "hours": 5,
+                "introduce": String(repeating: "请同学们提前十五分钟到达活动现场，按照志愿者的指引有序入场。\n", count: 16)
+                    + "感谢参与，期待下次活动再见！"
+            ]))
+            return
+        }
+        #endif
         do {
             if model.activities.signedIn {
                 item = try await model.activities.perform { try await ActivityAPI(token: $0.token).detail(id) }
