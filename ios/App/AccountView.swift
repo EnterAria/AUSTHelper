@@ -109,7 +109,11 @@ struct AccountView: View {
                 Button(account.expired ? "重新登录" : "切换账号") { model.login = account.service }
                 Button("退出登录", role: .destructive) { signOut = account.service }
             } else {
-                Button("登录\(account.service.name)") { model.login = account.service }
+                Button { model.login = account.service } label: {
+                    Label(account.service == .academic ? "登录教务系统" : "登录第二课堂",
+                          systemImage: account.service == .academic ? "graduationcap.fill" : "person.2.fill")
+                        .padding(.vertical, 6)
+                }
             }
             if account.service == .academic && account.hasKey {
                 Button("移除教务接口密钥", role: .destructive) { removingKey = true }
@@ -118,7 +122,7 @@ struct AccountView: View {
     }
 }
 
-private struct ProfileView: View {
+struct ProfileView: View {
     @Environment(CampusModel.self) private var model
     @State private var groups: [ProfileGroup]?
     @State private var failure: String?

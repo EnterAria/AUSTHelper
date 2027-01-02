@@ -1,14 +1,16 @@
 import SwiftUI
 
-enum StudyRoute: CaseIterable, Hashable {
-    case exams, grades, plan, rooms
+enum StudyRoute: Hashable {
+    case exams, grades, plan, curriculum, rooms, profile
 
     var title: LocalizedStringKey {
         switch self {
         case .exams: "考试安排"
         case .grades: "成绩查询"
         case .plan: "学业进度"
+        case .curriculum: "培养方案"
         case .rooms: "空教室"
+        case .profile: "个人信息"
         }
     }
 
@@ -17,7 +19,18 @@ enum StudyRoute: CaseIterable, Hashable {
         case .exams: "calendar.badge.clock"
         case .grades: "chart.bar.fill"
         case .plan: "graduationcap.fill"
+        case .curriculum: "book.closed.fill"
         case .rooms: "building.2.fill"
+        case .profile: "person.text.rectangle.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .grades, .profile: .blue
+        case .rooms, .curriculum: .teal
+        case .plan: .indigo
+        case .exams: .orange
         }
     }
 
@@ -26,7 +39,9 @@ enum StudyRoute: CaseIterable, Hashable {
         case .exams: ExamsView()
         case .grades: GradesView()
         case .plan: PlanView()
+        case .curriculum: PlanView(curriculumOnly: true)
         case .rooms: RoomsView()
+        case .profile: ProfileView()
         }
     }
 }
@@ -35,26 +50,60 @@ struct StudyView: View {
     @Environment(CampusModel.self) private var model
 
     var body: some View {
-        List {
-            if let session = model.academic.session {
-                Section {
-                    Text(session.name.nonempty ?? session.account).font(.title2.bold())
-                    if let semester = model.cache?.schedule?.semester { Text(semester.title).foregroundStyle(.secondary) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if let session = model.academic.session, model.academic.signedIn {
+                    NavigationLink(value: StudyRoute.profile) {
+                        HStack(spacing: 14) {
+                            AvatarView(size: 48)
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(session.name.nonempty ?? session.account).font(.headline)
+                                Text(model.cache?.schedule?.semester.title ?? session.account)
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                        }.panel()
+                    }.buttonStyle(.plain)
+                } else {
+                    Button { model.login = .academic } label: {
+                        CampusRow(title: "登录教务系统", symbol: "person.crop.circle.fill", color: .blue)
+                    }
+                    .buttonStyle(.plain)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
                 }
+                group("课程与考试", routes: [.exams, .rooms], schedule: true)
+                group("学业与成绩", routes: [.grades, .plan, .curriculum])
             }
-            Section {
-                ForEach(StudyRoute.allCases, id: \.self) { route in
+            .frame(maxWidth: 760)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle("教务")
+        .toolbarTitleDisplayMode(.inlineLarge)
+    }
+
+    private func group(_ title: LocalizedStringKey, routes: [StudyRoute], schedule: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.title3.bold())
+            VStack(spacing: 0) {
+                if schedule {
+                    Button { model.tab = .schedule } label: {
+                        CampusRow(title: "课程表", symbol: "calendar", color: .blue)
+                    }
+                }
+                ForEach(routes, id: \.self) { route in
+                    if schedule || route != routes.first { Divider().padding(.leading, 66) }
                     NavigationLink(value: route) {
-                        Label(route.title, systemImage: route.icon).padding(.vertical, 7)
+                        CampusRow(title: route.title, symbol: route.icon, color: route.color)
                     }
                 }
             }
-            if !model.academic.signedIn {
-                Button("登录教务系统") { model.login = .academic }
-            }
+            .buttonStyle(.plain)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
         }
-        .navigationTitle("教务")
-        .toolbarTitleDisplayMode(.inlineLarge)
     }
 }
 
@@ -174,6 +223,7 @@ struct Metrics: View {
 }
 
 struct PlanView: View {
+    var curriculumOnly = false
     @Environment(CampusModel.self) private var model
 
     var body: some View {
@@ -184,17 +234,21 @@ struct PlanView: View {
                     let required = plan.modules.reduce(0) { $0 + $1.required }
                     let earned = plan.modules.reduce(0) { $0 + $1.earned }
                     let passed = plan.modules.filter(\.complete).count
-                    Section(plan.name) {
-                        Metrics(items: [
-                            ("已获学分", earned.compact), ("还需学分", max(required - earned, 0).compact),
-                            ("总绩点", transcript.officialGPA.nonempty ?? "—")
-                        ])
-                        ProgressView("已完成 \(passed) / \(plan.modules.count) 个模块",
-                                     value: Double(passed), total: Double(plan.modules.count))
+                    if !curriculumOnly {
+                        Section(plan.name) {
+                            Metrics(items: [
+                                ("已获学分", earned.compact), ("还需学分", max(required - earned, 0).compact),
+                                ("总绩点", transcript.officialGPA.nonempty ?? "—")
+                            ])
+                            ProgressView("已完成 \(passed) / \(plan.modules.count) 个模块",
+                                         value: Double(passed), total: Double(plan.modules.count))
+                        }
                     }
                     Section("培养方案") {
                         ForEach(plan.modules) { ModuleLink(module: $0) }
                     }
+                } else if curriculumOnly {
+                    if failure == nil { Text("暂无培养方案").foregroundStyle(.secondary) }
                 } else if failure != nil || model.plan != nil {
                     let best = Array(transcript.best.values)
                     let passed = best.filter { $0.passed == true }
@@ -207,7 +261,7 @@ struct PlanView: View {
                 }
             }
         }
-        .navigationTitle("学业进度")
+        .navigationTitle(curriculumOnly ? "培养方案" : "学业进度")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

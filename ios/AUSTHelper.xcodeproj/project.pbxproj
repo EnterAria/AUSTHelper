@@ -308,7 +308,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				SDKROOT = "iphoneos";
 				SWIFT_VERSION = "5.0";
-				MARKETING_VERSION = "2.1.1";
+				MARKETING_VERSION = "2.2.0";
 				CURRENT_PROJECT_VERSION = "1";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -333,7 +333,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				SDKROOT = "iphoneos";
 				SWIFT_VERSION = "5.0";
-				MARKETING_VERSION = "2.1.1";
+				MARKETING_VERSION = "2.2.0";
 				CURRENT_PROJECT_VERSION = "1";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

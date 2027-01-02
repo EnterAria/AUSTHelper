@@ -28,7 +28,7 @@ private struct RootView: View {
         TabView(selection: $model.tab) {
             NavigationStack { TodayView() }
                 .id(model.academic.owner)
-                .tabItem { Label("今天", systemImage: "sun.max.fill") }.tag(CampusTab.today)
+                .tabItem { Label("首页", systemImage: "house.fill") }.tag(CampusTab.today)
             NavigationStack { ScheduleView() }
                 .id(model.academic.owner)
                 .tabItem { Label("课表", systemImage: "calendar") }.tag(CampusTab.schedule)
@@ -38,6 +38,7 @@ private struct RootView: View {
             }
             .tabItem { Label("教务", systemImage: "graduationcap.fill") }.tag(CampusTab.study)
             NavigationStack { ActivitiesView() }
+                .id(model.squareRequest)
                 .id(model.activities.owner)
                 .tabItem { Label("二课", systemImage: "person.2.fill") }.tag(CampusTab.activities)
             NavigationStack { AccountView() }
@@ -46,13 +47,18 @@ private struct RootView: View {
         }
         .campusTabStyle(reduceMotion: reduceMotion)
         .onChange(of: model.academic.owner) { studyPath = [] }
+        .onChange(of: model.studyRequest) { studyPath = [] }
         .onOpenURL(perform: open)
         #if DEBUG && targetEnvironment(simulator)
         .task {
             guard let route = ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"],
                   let url = URL(string: route) else { return }
             model.loadTestAgenda()
-            open(url)
+            switch url.host {
+            case "study": model.tab = .study
+            case "account": model.tab = .account
+            default: open(url)
+            }
         }
         #endif
         .sheet(item: $model.login) { service in

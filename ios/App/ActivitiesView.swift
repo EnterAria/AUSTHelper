@@ -24,7 +24,9 @@ struct ActivitiesView: View {
                                 Label("学时与二课成绩", systemImage: "chart.bar.fill")
                             }
                         } else {
-                            Button("登录第二课堂") { model.login = .activities }
+                            Button { model.login = .activities } label: {
+                                Label("登录第二课堂", systemImage: "person.2.fill")
+                            }
                         }
                     }
                     Section {
@@ -265,7 +267,7 @@ private struct ActivityDetailView: View {
     }
 }
 
-private struct ActivityRecordView: View {
+struct ActivityRecordView: View {
     @Environment(CampusModel.self) private var model
     @State private var record: ActivityRecord?
     @State private var failure: String?
