@@ -56,6 +56,7 @@ private struct RootView: View {
             model.loadTestAgenda()
             switch url.host {
             case "study": model.tab = .study
+            case "activities": model.tab = .activities
             case "account": model.tab = .account
             default: open(url)
             }

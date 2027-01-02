@@ -63,12 +63,12 @@ if [[ -n "$device_id" ]]; then
     container=$(xcrun simctl get_app_container "$device_id" "$bundle" data)
     mkdir -p "$container/Library/Application Support"
     cp build/ui-test.json "$container/Library/Application Support/"
-    for route in classes exams study account; do
+    xcrun simctl ui "$device_id" appearance light
+    for route in classes exams study account activities; do
         SIMCTL_CHILD_AUST_UI_TEST_URL="austhelper://$route" xcrun simctl launch --terminate-running-process \
             "$device_id" "$bundle" -AppleLanguages '(zh-Hans)' -AppleLocale zh_CN
         sleep 5
         xcrun simctl io "$device_id" screenshot "build/$route.png"
-        xcrun simctl ui "$device_id" appearance light
     done
     if cmp -s build/classes.png build/exams.png; then
         echo "::error::Schedule and exam previews have identical screenshots"
