@@ -7,10 +7,9 @@ enum Service: String, Identifiable {
     var id: String { rawValue }
     var name: String { self == .academic ? NSLocalizedString("教务系统", comment: "") : NSLocalizedString("第二课堂", comment: "") }
 
-    func login(account: String, password: String, key: String) async throws -> Session {
+    func login(account: String, password: String, key: String = "") async throws -> Session {
         switch self {
         case .academic:
-            guard !key.isEmpty else { throw ServiceError.missingKey }
             let fields = ["user_code": account, "passwd": Data(password.utf8).base64EncodedString()]
             let reply = try await MobileAPI.send("/login", fields, token: "", secret: key)
             let data = try Record.object(reply)

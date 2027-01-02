@@ -53,7 +53,7 @@ class Account(val service: Service, private val vault: Vault, private val bundle
     val owner get() = session?.owner
     val signedIn get() = session != null && !expired
     val hasKey get() = data.loginKey.isNotEmpty()
-    val allowsKeyEntry get() = service == Service.Academic && bundledKey.isEmpty()
+    val allowsKeyEntry get() = false
 
     suspend fun restore() {
         data = withContext(Dispatchers.IO) { vault.account(service) }

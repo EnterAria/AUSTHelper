@@ -108,24 +108,16 @@ class DeviceTest {
                 }
                 compose.onNodeWithText(password).assertIsDisplayed()
                 val field = compose.onNodeWithText(app.getString(R.string.api_key))
-                val configured = "aust-jw.txt" in app.assets.list("").orEmpty()
-                if (InstrumentationRegistry.getArguments().getString("configured") == "true") {
-                    assertTrue("Missing login fixture", configured)
-                }
-                if (configured) {
-                    field.assertDoesNotExist()
-                    compose.onNodeWithText(app.getString(R.string.import_key)).assertDoesNotExist()
-                    val submit = compose.onNodeWithText(app.getString(R.string.login))
-                    submit.assertIsNotEnabled()
-                    val sheet = compose.onNode(isDialog())
-                    sheet.assertIsDisplayed()
-                    saveImage(sheet.captureToImage().asAndroidBitmap(), "login")
-                    compose.onNodeWithText(app.getString(R.string.student_id)).performTextInput("fixture")
-                    compose.onNodeWithText(password).performTextInput("sample")
-                    submit.assertIsEnabled()
-                } else {
-                    field.assertExists()
-                }
+                field.assertDoesNotExist()
+                compose.onNodeWithText(app.getString(R.string.import_key)).assertDoesNotExist()
+                val submit = compose.onNodeWithText(app.getString(R.string.login))
+                submit.assertIsNotEnabled()
+                val sheet = compose.onNode(isDialog())
+                sheet.assertIsDisplayed()
+                saveImage(sheet.captureToImage().asAndroidBitmap(), "login")
+                compose.onNodeWithText(app.getString(R.string.student_id)).performTextInput("fixture")
+                compose.onNodeWithText(password).performTextInput("sample")
+                submit.assertIsEnabled()
             }
         }
     }
