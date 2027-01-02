@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.text.font.FontWeight
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -48,6 +49,18 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
         AccountGate(model, Service.Activities)
         return
     }
+    ActivityList(model.activityRevision, record, detail) { filter, page ->
+        model.activityRequest { it.activities(filter, page) }
+    }
+}
+
+@Composable
+internal fun ActivityList(
+    revision: Int,
+    record: () -> Unit,
+    detail: (String) -> Unit,
+    loadPage: suspend (ActivityFilter, Int) -> ActivityPage
+) {
     val context = LocalContext.current
     var selection by rememberSaveable { mutableStateOf(ActivityScope.Square) }
     val mine = selection == ActivityScope.Mine
@@ -56,7 +69,7 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     var status by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableIntStateOf(1) }
     val filter = ActivityFilter(selection, if (selection == ActivityScope.Square) search else "", status, sort)
-    val revision = model.activityRevision
+    val listState = rememberLazyListState()
     var page by remember(filter, revision) { mutableIntStateOf(1) }
     var items by remember(filter, revision) { mutableStateOf<List<CampusActivity>>(emptyList()) }
     var more by remember(filter, revision) { mutableStateOf(false) }
@@ -68,8 +81,8 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
         loading = true
         error = null
         try {
-            if (page == 1 && search.isNotEmpty()) delay(400)
-            val result = model.activityRequest { it.activities(filter, page) }
+            if (page == 1 && filter.query.isNotEmpty()) delay(400)
+            val result = loadPage(filter, page)
             items = (if (page == 1) result.items else items + result.items).distinctBy { it.id }
             more = result.more
         } catch (e: Exception) {
@@ -79,63 +92,72 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            CampusGroup {
-                CampusRow(Screen.Record.icon, Screen.Record, stringResource(R.string.hours_record), onClick = record)
-            }
-        }
-        item {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf(R.string.square, R.string.my_activities, R.string.pending_work).forEachIndexed { index, title ->
-                    SegmentedButton(shape = SegmentedButtonDefaults.itemShape(index, 3),
-                        selected = selection.ordinal == index, onClick = {
-                            selection = ActivityScope.entries[index]
-                            status = ""
-                        }) { Text(stringResource(title)) }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        if (selection == ActivityScope.Square) {
+            Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
+                SearchField(R.string.search_activity, search) {
+                    search = it
+                    listState.requestScrollToItem(0)
                 }
             }
         }
-        if (selection == ActivityScope.Square) item { SearchField(R.string.search_activity, search) { search = it } }
-        item {
-            val statusLabels = mapOf(
-                "" to if (mine) R.string.all else R.string.active, "5" to R.string.enrolling,
-                "4" to R.string.wait_enroll, "6" to R.string.wait_begin, "7" to R.string.in_progress,
-                "8,9,10,11,12" to R.string.ended
-            )
-            val sorts = listOf(R.string.popular, R.string.newest, R.string.starting, R.string.most_hours)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
-                if (!homework) Picker("", status, statusLabels.keys.toList(), { context.getString(statusLabels.getValue(it)) }) { status = it }
-                if (selection == ActivityScope.Square) Picker("", sort, listOf(1, 2, 3, 4), { context.getString(sorts[it - 1]) }) { sort = it }
-                IconButton(onClick = { page = 1; retry++ }, enabled = !loading) {
-                    Icon(Icons.Outlined.Refresh, stringResource(R.string.refresh))
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                CampusGroup {
+                    CampusRow(Screen.Record.icon, Screen.Record, stringResource(R.string.hours_record), onClick = record)
                 }
             }
-        }
-        items(items, key = { it.id }) { activity ->
-            Surface(onClick = { detail(activity.id) }, shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(activity.label), color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                        Text(stringResource(R.string.hours_value, activity.hours.compact()), style = MaterialTheme.typography.labelLarge)
+            item {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(R.string.square, R.string.my_activities, R.string.pending_work).forEachIndexed { index, title ->
+                        SegmentedButton(shape = SegmentedButtonDefaults.itemShape(index, 3),
+                            selected = selection.ordinal == index, onClick = {
+                                selection = ActivityScope.entries[index]
+                                status = ""
+                            }) { Text(stringResource(title)) }
                     }
-                    Text(activity.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    if (activity.submitted) Subtle(stringResource(R.string.work_posted))
-                    Subtle(context.interval(activity.start, activity.end))
-                    Subtle(listOf(activity.category, activity.address).filter { it.isNotBlank() }.joinToString(" · "))
                 }
             }
-        }
-        item {
-            when {
-                loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                error != null -> Status(error.orEmpty()) { retry++ }
-                items.isEmpty() -> Status(stringResource(if (homework) R.string.no_work else R.string.no_results))
-                more -> OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.more))
+            item {
+                val statusLabels = mapOf(
+                    "" to if (mine) R.string.all else R.string.active, "5" to R.string.enrolling,
+                    "4" to R.string.wait_enroll, "6" to R.string.wait_begin, "7" to R.string.in_progress,
+                    "8,9,10,11,12" to R.string.ended
+                )
+                val sorts = listOf(R.string.popular, R.string.newest, R.string.starting, R.string.most_hours)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
+                    if (!homework) Picker("", status, statusLabels.keys.toList(), { context.getString(statusLabels.getValue(it)) }) { status = it }
+                    if (selection == ActivityScope.Square) Picker("", sort, listOf(1, 2, 3, 4), { context.getString(sorts[it - 1]) }) { sort = it }
+                    IconButton(onClick = { page = 1; retry++ }, enabled = !loading) {
+                        Icon(Icons.Outlined.Refresh, stringResource(R.string.refresh))
+                    }
+                }
+            }
+            items(items, key = { it.id }) { activity ->
+                Surface(onClick = { detail(activity.id) }, shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(activity.label), color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.hours_value, activity.hours.compact()), style = MaterialTheme.typography.labelLarge)
+                        }
+                        Text(activity.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        if (activity.submitted) Subtle(stringResource(R.string.work_posted))
+                        Subtle(context.interval(activity.start, activity.end))
+                        Subtle(listOf(activity.category, activity.address).filter { it.isNotBlank() }.joinToString(" · "))
+                    }
+                }
+            }
+            item {
+                when {
+                    loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                    error != null -> Status(error.orEmpty()) { retry++ }
+                    items.isEmpty() -> Status(stringResource(if (homework) R.string.no_work else R.string.no_results))
+                    more -> OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.more))
+                    }
                 }
             }
         }

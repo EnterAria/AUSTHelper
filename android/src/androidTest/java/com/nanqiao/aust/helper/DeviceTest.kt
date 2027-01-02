@@ -14,10 +14,12 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -213,6 +215,38 @@ class DeviceTest {
             }
         } finally {
             vault.save(Service.Activities, AccountData())
+        }
+    }
+
+    @Test fun squareSearchAndDetail() {
+        val activities = (1..30).map { id ->
+            checkNotNull(CampusActivity.parse(JSONObject().put("id", id.toString()).put("name", "活动 $id")))
+        }
+        var opened = ""
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    CampusTheme {
+                        Surface(Modifier.safeDrawingPadding()) {
+                            ActivityList(0, record = {}, detail = { opened = it }) { filter, _ ->
+                                ActivityPage(activities.filter { it.name.contains(filter.query) }, more = false)
+                            }
+                        }
+                    }
+                }
+            }
+            val field = compose.onNode(hasSetTextAction())
+            val top = field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
+            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(18)
+            assertEquals(top, field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top, 1f)
+            field.performTextInput("24")
+            compose.waitUntil(8_000) {
+                compose.onAllNodesWithText("活动 24").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("活动 24").performScrollTo().assertIsDisplayed().performClick()
+            compose.runOnIdle { assertEquals("24", opened) }
+            compose.onNodeWithContentDescription(app.getString(R.string.clear)).performClick()
+            compose.onNodeWithText("活动 1").performScrollTo().assertIsDisplayed()
         }
     }
 
