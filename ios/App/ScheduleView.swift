@@ -18,7 +18,7 @@ struct ScheduleView: View {
                         TimetableGrid(schedule: schedule, week: $week, selected: $selected)
                     }
                 }
-                    .safeAreaInset(edge: .bottom) {
+                    .safeAreaInset(edge: .top, spacing: 0) {
                         WeekControls(week: $week, semester: schedule.semester)
                     }
                     .onChange(of: schedule.semester, initial: true) {
@@ -68,8 +68,7 @@ struct ScheduleView: View {
                 RetryView(error: error, retry: model.refresh)
             } else { ProgressView("正在同步课表…") }
         }
-        .navigationTitle("课程表")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .campusPage("课程表")
         .task { await model.refreshIfNeeded() }
     }
 
@@ -132,7 +131,7 @@ private struct WeekControls: View {
                     .padding(6)
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
             }
-        }.padding(.vertical, 8)
+        }.padding(.vertical, 5)
     }
 
     private var controls: some View {

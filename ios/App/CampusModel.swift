@@ -9,6 +9,9 @@ final class CampusModel {
     let activities = Account(.activities)
     var login: Service?
     var tab: CampusTab = .today
+    private(set) var squareRequest = 0
+    private(set) var studyRequest = 0
+
     var message: String?
     var activityRevision = 0
     var enableAutoLogin = false
@@ -45,6 +48,16 @@ final class CampusModel {
     }
 
     func account(for service: Service) -> Account { service == .academic ? academic : activities }
+
+    func showSquare() {
+        squareRequest += 1
+        tab = .activities
+    }
+
+    func showStudy() {
+        studyRequest += 1
+        tab = .study
+    }
 
     func log(_ operation: String) {
         diagnostics.insert("\(CampusTime.label(Date(), format: "MM-dd HH:mm:ss"))   \(operation)", at: 0)

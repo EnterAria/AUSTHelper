@@ -52,7 +52,6 @@ struct TimetableGrid: View {
             }.refreshable { await model.refresh() }
         }
         .padding(.horizontal, 5)
-        .background(Color(uiColor: .systemGroupedBackground))
         .simultaneousGesture(DragGesture(minimumDistance: 32).onEnded { drag in
             let delta = drag.translation
             guard abs(delta.width) > 60, abs(delta.width) > abs(delta.height) * 2 else { return }
