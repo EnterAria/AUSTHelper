@@ -16,7 +16,8 @@ struct ActivitiesView: View {
     var body: some View {
         Group {
             #if DEBUG && targetEnvironment(simulator)
-            if ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"] == "austhelper://activity-detail" {
+            let preview = ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"]
+            if preview == "austhelper://activity-detail" || preview == "austhelper://activity-work" {
                 ActivityDetailView(id: "preview")
             } else {
                 activityList
@@ -168,6 +169,51 @@ private struct ActivityLabel: View {
     }
 }
 
+private extension View {
+    #if DEBUG && targetEnvironment(simulator)
+    func previewActivityEnd(_ id: String) -> some View {
+        ScrollViewReader { reader in
+            self.task {
+                guard id == "preview" else { return }
+                try? await Task.sleep(for: .milliseconds(600))
+                reader.scrollTo("activity-intro", anchor: .bottom)
+            }
+        }
+    }
+    #endif
+
+    @ViewBuilder
+    func activityBar<Actions: View>(@ViewBuilder actions: () -> Actions) -> some View {
+        if #available(iOS 26, *) {
+            safeAreaBar(edge: .bottom, spacing: 12, content: actions)
+        } else {
+            safeAreaInset(edge: .bottom, spacing: 12, content: actions)
+        }
+    }
+
+    @ViewBuilder
+    func secondaryAction(_ solid: Bool, color: Color = .accentColor) -> some View {
+        if #available(iOS 26, *), !solid {
+            buttonStyle(.glass).foregroundStyle(color)
+        } else {
+            buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .tint(Color(uiColor: .secondarySystemGroupedBackground))
+                .foregroundStyle(color)
+                .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+        }
+    }
+}
+
+@MainActor
+private func activityButtons<Actions: View>(@ViewBuilder actions: () -> Actions) -> some View {
+    ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12, content: actions).fixedSize(horizontal: true, vertical: false)
+        VStack(spacing: 8, content: actions)
+    }
+    .controlSize(.large)
+}
+
 private struct ActivityDetailView: View {
     @Environment(CampusModel.self) private var model
     @Environment(\.accessibilityReduceTransparency) private var solid
@@ -206,13 +252,13 @@ private struct ActivityDetailView: View {
                         Link("请在第二课堂官网填写报名材料", destination: link)
                     }
                     activityTools(item)
-                    if !item.introduction.isEmpty { Section("活动介绍") { Text(item.introduction).textSelection(.enabled) } }
+                    if !item.introduction.isEmpty { Section("活动介绍") { Text(item.introduction).textSelection(.enabled).id("activity-intro") } }
                 }
                 #if DEBUG && targetEnvironment(simulator)
-                .defaultScrollAnchor(id == "preview" ? .bottom : nil)
+                .previewActivityEnd(id)
                 #endif
                 .refreshable { if !working { await load() } }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
+                .activityBar {
                     TimelineView(.everyMinute) { clock in
                         actionBar(item, at: clock.date)
                     }
@@ -299,19 +345,8 @@ private struct ActivityDetailView: View {
     @ViewBuilder
     private func actionBar(_ item: Activity, at date: Date) -> some View {
         if !showMemberActions || item.canCancel(at: date) || item.canScan || item.canEnroll(at: date) || working {
-            ViewThatFits(in: .horizontal) {
-                HStack { actions(item, at: date) }.fixedSize(horizontal: true, vertical: false)
-                VStack { actions(item, at: date) }
-            }
-            .frame(maxWidth: .infinity)
-            .controlSize(.large)
-            .disabled(working)
-            .padding(.horizontal, 16).padding(.vertical, 10)
-            .background {
-                if solid { Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom) }
-                else { Rectangle().fill(.thickMaterial).ignoresSafeArea(edges: .bottom) }
-            }
-            .overlay(alignment: .top) { Divider() }
+            activityButtons { actions(item, at: date) }
+                .disabled(working)
         }
     }
 
@@ -321,7 +356,7 @@ private struct ActivityDetailView: View {
             Button("登录第二课堂") { model.login = .activities }.prominentAction(solid)
         } else {
             if item.canCancel(at: date) {
-                Button("取消报名", role: .destructive) { reason = ""; cancel = true }.buttonStyle(.bordered)
+                Button("取消报名", role: .destructive) { reason = ""; cancel = true }.secondaryAction(solid, color: .red)
             }
             if item.canScan {
                 Button("扫码签到或签退") { scan = true }.prominentAction(solid)
@@ -344,6 +379,7 @@ private struct ActivityDetailView: View {
                 "introduce": String(repeating: "请同学们提前十五分钟到达活动现场，按照志愿者的指引有序入场。\n", count: 16)
                     + "感谢参与，期待下次活动再见！"
             ]))
+            workSheet = ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"] == "austhelper://activity-work"
             return
         }
         #endif
@@ -457,6 +493,7 @@ private struct ActivityUpdates: View {
 
 private struct ActivityWorkView: View {
     @Environment(CampusModel.self) private var model
+    @Environment(\.accessibilityReduceTransparency) private var solid
     @Environment(\.dismiss) private var dismiss
     let item: Activity
     let onSubmitted: () -> Void
@@ -482,9 +519,6 @@ private struct ActivityWorkView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("返回") { dismiss() }.disabled(busy)
-                }
-                if loaded && !editing {
-                    ToolbarItem(placement: .confirmationAction) { Button("修改作业") { editing = true } }
                 }
             }
             .interactiveDismissDisabled(busy)
@@ -519,7 +553,7 @@ private struct ActivityWorkView: View {
                     Text(work.text).textSelection(.enabled)
                 }
             }
-            if editing || !work.files.isEmpty {
+            if !work.files.isEmpty || !uploads.isEmpty {
                 Section("附件") {
                     ForEach(work.files.indices, id: \.self) { index in
                         HStack {
@@ -533,20 +567,32 @@ private struct ActivityWorkView: View {
                             removeButton { uploads.remove(at: index) }
                         }.buttonStyle(.borderless)
                     }
-                    if editing && work.files.count + uploads.count < 9 {
-                        Button("添加附件") { importing = true }
-                    }
                 }
             }
             if editing {
                 Section {
                     Text("正文最多 300 字，最多 9 个附件，每个不超过 5 MB。").font(.footnote).foregroundStyle(.secondary)
                     if let failure { Text(failure).foregroundStyle(.red) }
-                    if busy { ProgressView() }
-                    else { Button("提交作业") { confirm = true }.disabled(!work.valid) }
                 }
             }
-        }.disabled(busy || done)
+        }
+        .activityBar {
+            activityButtons {
+                if busy {
+                    ProgressView()
+                } else if editing {
+                    Button { importing = true } label: { Label("添加附件", systemImage: "paperclip") }
+                        .secondaryAction(solid)
+                        .disabled(work.files.count + uploads.count >= 9)
+                    Button("提交作业") { confirm = true }
+                        .prominentAction(solid)
+                        .disabled(!work.valid)
+                } else {
+                    Button("修改作业") { editing = true }.prominentAction(solid)
+                }
+            }
+        }
+        .disabled(busy || done)
     }
 
     private func removeButton(_ action: @escaping () -> Void) -> some View {
@@ -562,6 +608,11 @@ private struct ActivityWorkView: View {
             if item.submitted {
                 work = try await model.activities.perform { try await ActivityAPI(token: $0.token).work(item.id) }
             } else { editing = true }
+            #if DEBUG && targetEnvironment(simulator)
+            if item.id == "preview" {
+                work.text = "这次活动让我学会了从不同角度理解舞台作品。"
+            }
+            #endif
             loaded = true
         } catch { if !Task.isCancelled { failure = error.localizedDescription } }
     }
