@@ -74,8 +74,18 @@ class DeviceTest {
                 capture(app.getString(R.string.activities_hint), "activities")
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.login_academic)).performClick()
-                compose.waitUntil(8_000) {
-                    compose.onAllNodesWithText(app.getString(R.string.api_key), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                capture(app.getString(R.string.academic_password), "login")
+                val field = compose.onNodeWithText(app.getString(R.string.api_key))
+                if ("aust-jw.txt" in app.assets.list("").orEmpty()) {
+                    field.assertDoesNotExist()
+                    compose.onNodeWithText(app.getString(R.string.import_key)).assertDoesNotExist()
+                    val submit = compose.onNodeWithText(app.getString(R.string.login))
+                    submit.assertIsNotEnabled()
+                    compose.onNodeWithText(app.getString(R.string.student_id)).performTextInput("fixture")
+                    compose.onNodeWithText(app.getString(R.string.academic_password)).performTextInput("sample")
+                    submit.assertIsEnabled()
+                } else {
+                    field.assertExists()
                 }
             }
         }

@@ -51,7 +51,7 @@ run_tests() {
 work_test="$package.DeviceTest#assignmentActionsStayVisibleWhileEditing"
 run_tests -e notClass "$work_test"
 run_tests -e class "$work_test"
-for screen in today study account activities timetable exams activity-detail activity-work; do
+for screen in today study account activities login timetable exams activity-detail activity-work; do
     adb exec-out run-as "$package" cat "files/$screen.png" > "build/previews/$screen.png"
     test -s "build/previews/$screen.png"
 done
