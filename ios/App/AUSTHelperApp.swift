@@ -130,6 +130,7 @@ struct SignInPrompt: View {
 }
 
 struct RetryView: View {
+    @Environment(\.accessibilityReduceTransparency) private var solid
     let error: String
     let retry: () async -> Void
 
@@ -139,7 +140,7 @@ struct RetryView: View {
         } description: {
             Text(error)
         } actions: {
-            Button("重试") { Task { await retry() } }.buttonStyle(.bordered)
+            Button("重试") { Task { await retry() } }.prominentAction(solid)
         }
     }
 }

@@ -5,6 +5,7 @@ import VisionKit
 struct AttendanceView: View {
     @Environment(CampusModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceTransparency) private var solid
     let expectedID: String?
     @State private var scanning = false
     @State private var submitting = false
@@ -35,7 +36,7 @@ struct AttendanceView: View {
                         Text(status)
                     } actions: {
                         if !success {
-                            Button("重新扫描") { Task { await start() } }.buttonStyle(.borderedProminent)
+                            Button("重新扫描") { Task { await start() } }.prominentAction(solid)
                         }
                     }
                 } else { ProgressView() }
