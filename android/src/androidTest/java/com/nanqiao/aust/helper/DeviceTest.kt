@@ -70,6 +70,22 @@ class DeviceTest {
             .putExtra("destination", destination)
         ActivityScenario.launch<MainActivity>(intent).use {
             capture(label, file)
+            if (destination == "courses") {
+                fun week(index: Int) = compose.onNodeWithText(app.getString(R.string.week, index))
+                val previous = compose.onNodeWithContentDescription(app.getString(R.string.previous_week))
+                val next = compose.onNodeWithContentDescription(app.getString(R.string.next_week))
+                previous.performClick()
+                week(2).assertIsDisplayed()
+                next.performClick()
+                week(3).performClick()
+                week(1).performClick()
+                previous.assertIsNotEnabled()
+                compose.onNodeWithText(app.getString(R.string.home)).performClick()
+                compose.onNodeWithText(app.getString(R.string.timetable)).performClick()
+                week(1).assertIsDisplayed()
+                compose.onNodeWithContentDescription(app.getString(R.string.today)).performClick()
+                week(3).assertIsDisplayed()
+            }
             if (destination == "today") {
                 compose.onNodeWithText(app.getString(R.string.all)).performClick()
                 capture(app.getString(R.string.classes_exams), "study")
@@ -78,6 +94,9 @@ class DeviceTest {
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.square)).performClick()
                 capture(app.getString(R.string.activities_hint), "activities")
+                compose.onNodeWithText(app.getString(R.string.home)).performClick()
+                compose.onNodeWithText(app.getString(R.string.activities_short)).performClick()
+                compose.onNodeWithText(app.getString(R.string.activities_hint)).assertIsDisplayed()
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.login_academic)).performClick()
                 val password = app.getString(R.string.academic_password)
