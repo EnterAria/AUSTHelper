@@ -3,7 +3,7 @@ import { showToast } from '../util/ToolsUtil'
 import { ScActivityRoute, scEnrolled, scEnrollmentLabel, scTimeRange } from '../util/SecondClassShare'
 import { indexPathStack } from '../util/ShareData'
 import { ScActivitySummary } from '../component/ScActivitySummary'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { ScLoading } from '../component/SecondClassLoading'
 import { controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
 
@@ -298,7 +298,7 @@ struct SecondClassActivityDetailPage {
             }
             .width('100%').height('100%')
             .padding({ left: 16, right: 16 })
-            .contentStartOffset(PAGE_START)
+            .contentStartOffset(pageStartOffset())
             .contentEndOffset(pageEndOffset(80))
             .scrollBar(BarState.Off)
 

@@ -1,6 +1,6 @@
 import { AcademicCourseDetail, AcademicInfo, AcademicModuleItem, network, userData } from 'core'
 import { indexPathStack, academicProgressShareData } from '../util/ShareData'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
 import { globalContext } from '../entryability/EntryAbility'
 
@@ -431,7 +431,7 @@ struct AcademicProgressPage {
           }
           .height('100%')
           .margin({ left: 16, right: 16 })
-          .contentStartOffset(PAGE_START)
+          .contentStartOffset(pageStartOffset())
           .contentEndOffset(pageEndOffset())
           .scrollBar(BarState.Off)
           .chainAnimation(true)

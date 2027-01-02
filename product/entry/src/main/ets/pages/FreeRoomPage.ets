@@ -1,7 +1,7 @@
 import { computeRoomWindows } from 'libauststudy.so'
 import { FreeRoomBuilding, FreeRoomFilterData, FreeRoomItem, LessonTimeItem, network } from 'core'
 import { controlMaterial, floatingMaterial, riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { globalContext } from '../entryability/EntryAbility'
 
 interface AvailableRoom {
@@ -457,7 +457,7 @@ struct FreeRoomPage {
           }
           .width('100%')
           .height('100%')
-          .contentStartOffset(PAGE_START)
+          .contentStartOffset(pageStartOffset())
           .contentEndOffset(pageEndOffset())
           .scrollBar(BarState.Off)
           .transition(riseIn())

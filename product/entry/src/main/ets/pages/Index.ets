@@ -406,7 +406,7 @@ struct Index {
           .navBarWidth(450)
           .navBarWidthRange({ minWidth: 360, maxWidth: 680 })
           .hideTitleBar(true)
-          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : windowsUtil.topInset })
+          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : 0 })
           .height('100%').width('100%')
         } else {
           Navigation(indexPathStack) {
@@ -421,7 +421,6 @@ struct Index {
         }
       }
       .backgroundColor($r('app.color.start_window_background'))
-      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP])
     }
   }
 }

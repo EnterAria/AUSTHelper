@@ -4,7 +4,7 @@ import { SymbolGlyphModifier } from "@kit.ArkUI"
 import { calendarManager } from "@kit.CalendarKit"
 import { Permissions, abilityAccessCtrl } from "@kit.AbilityKit"
 import { indexPathStack } from '../util/ShareData'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { preferencesUtil } from "preference"
 import { globalContext } from "../entryability/EntryAbility"
 import { riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
@@ -412,14 +412,14 @@ struct ExamPage {
           .width('100%')
           .scrollBar(BarState.Auto)
           .contentEndOffset(pageEndOffset())
-          .contentStartOffset(this.isLoading || this.isFail ? 0 : PAGE_START)
+          .contentStartOffset(this.isLoading || this.isFail ? 0 : pageStartOffset())
           .transition(riseIn())
         }
       }
       .width('100%')
       .attributeModifier(pageBodyMod)
       .justifyContent(FlexAlign.Center)
-      .padding({ left: 16, right: 16, top: this.schedule.length > 0 && (this.isLoading || this.isFail) ? PAGE_START : 0 })
+      .padding({ left: 16, right: 16, top: this.schedule.length > 0 && (this.isLoading || this.isFail) ? pageStartOffset() : 0 })
     }
   }
 }

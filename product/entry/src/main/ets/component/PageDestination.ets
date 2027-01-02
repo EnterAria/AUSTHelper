@@ -1,4 +1,4 @@
-import { CampusHeading, CAMPUS_TITLE_HEIGHT } from './CampusLayout'
+import { CampusHeading, CAMPUS_TITLE_HEIGHT, campusTopInset } from './CampusLayout'
 import {
   HdsNavDestination, HdsNavigationMenuItemOptions, hdsMaterial,
   ScrollEffectType, TitleBarStyleOptions
@@ -6,8 +6,11 @@ import {
 
 // 渐变止于首项的起始位置，留白随内容滚动，起滑时卡片立即进入渐变区。
 const TITLE_GAP = 12
-export const TITLE_HEIGHT = CAMPUS_TITLE_HEIGHT
-export const PAGE_START = TITLE_HEIGHT + TITLE_GAP
+
+// 让首项避开状态栏，滚动视口仍然覆盖标题和状态栏背后。
+export function pageStartOffset(): number {
+  return campusTopInset() + CAMPUS_TITLE_HEIGHT + TITLE_GAP
+}
 
 export function immersiveTitleStyle(hasHeader: boolean = false): TitleBarStyleOptions {
   return {
@@ -19,8 +22,8 @@ export function immersiveTitleStyle(hasHeader: boolean = false): TitleBarStyleOp
       backgroundStyle: {
         backgroundColor: $r('app.color.start_window_background'),
         maskExtraHeight: TITLE_GAP,
-        // 带筛选区的标题栏更高，加深标签间隙下的内容模糊。
-        blurRadius: hasHeader ? 48 : 24
+        // 抹去标题后的大号数字，保留滚动卡片的底色。
+        blurRadius: hasHeader ? 80 : 72
       },
       contentStyle: {
         backIconStyle: { iconColor: $r('app.color.text_color') },
@@ -39,7 +42,7 @@ export interface PageHeader {
 
 @ComponentV2
 struct StandardHeader {
-  @Param topOffset: number = TITLE_HEIGHT
+  @Param topOffset: number = CAMPUS_TITLE_HEIGHT
   @BuilderParam content: () => void
 
   build() {
@@ -94,6 +97,7 @@ export struct PageDestination {
         this.body()
       }
       .titleBar({
+        avoidLayoutSafeArea: true,
         content: {
           title: { mainTitle: this.title },
           menu: { value: this.menuItems() },
@@ -115,7 +119,7 @@ export struct PageDestination {
           }
         }.width('100%').height('100%')
       }
-      .title(this.title, { barStyle: BarStyle.STACK })
+      .title(this.title, { barStyle: BarStyle.STACK, backgroundColor: $r('app.color.start_window_background') })
       .menus(this.menus)
       .onShown(() => this.onShown())
       .onHidden(() => this.onHidden())

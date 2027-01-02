@@ -5,7 +5,7 @@ import { ScActivityRoute } from '../util/SecondClassShare'
 import { PageDestination } from '../component/PageDestination'
 import { LoginPrompt } from '../component/LoginPrompt'
 import { controlMaterial, pageBodyMod, pageEndOffset } from '../component/LightStyles'
-import { CampusRow, CampusTint, TAB_CLEARANCE } from '../component/CampusLayout'
+import { CampusRow, CampusTint, CAMPUS_TITLE_HEIGHT, campusTopInset, TAB_CLEARANCE } from '../component/CampusLayout'
 import { ActivityFilterBar, ActivityFilters } from '../component/SecondClassFilters'
 import { ScActivityTab } from '../component/SecondClassActivities'
 import { ScLoading } from '../component/SecondClassLoading'
@@ -151,7 +151,10 @@ export struct SecondClassHomePage {
             message: $r('app.string.campus_activities_hint'),
             onLogin: () => indexPathStack.pushPathByName('secondClassLoginPage', true)
           })
-          .padding({ top: 56, bottom: pageEndOffset(this.embedded ? TAB_CLEARANCE : 16) })
+          .padding({
+            top: campusTopInset() + CAMPUS_TITLE_HEIGHT,
+            bottom: pageEndOffset(this.embedded ? TAB_CLEARANCE : 16)
+          })
         } else {
           this.activities(this.squareFilters, !this.mine)
           this.activities(this.myFilters, this.mine)

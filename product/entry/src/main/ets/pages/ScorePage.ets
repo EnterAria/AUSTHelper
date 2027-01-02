@@ -2,7 +2,7 @@ import { ScoreItem, ScoreGroup, network, userData } from 'core'
 import { LengthUnit, SymbolGlyphModifier } from "@kit.ArkUI"
 import { globalContext } from "../entryability/EntryAbility"
 import { controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { SettingsClickItem } from './SettingsPage'
 import { image } from '@kit.ImageKit'
 import { fileIo, fileUri } from '@kit.CoreFileKit'
@@ -239,7 +239,7 @@ struct ScorePage {
               }, (group: ScoreGroup, index: number) => `${this.scoreRevision}:${index}:${group.term}:${this.query}`)
             }.layoutWeight(1).width('100%').scrollBar(BarState.Auto)
             .contentEndOffset(pageEndOffset())
-            .contentStartOffset(this.isLoading || this.isFail ? 0 : PAGE_START + SCORE_HEADER_HEIGHT)
+            .contentStartOffset(this.isLoading || this.isFail ? 0 : pageStartOffset() + SCORE_HEADER_HEIGHT)
           } else {
             Text(this.query.trim() ? $r('app.string.score_no_results') : $r('app.string.score_empty'))
               .fontSize(17).opacity(0.75).layoutWeight(1).textAlign(TextAlign.Center)
@@ -249,7 +249,7 @@ struct ScorePage {
       .width('100%')
       .attributeModifier(pageBodyMod)
       .padding({
-        top: this.scoreList.length > 0 && (this.isLoading || this.isFail) ? PAGE_START + SCORE_HEADER_HEIGHT : 0,
+        top: this.scoreList.length > 0 && (this.isLoading || this.isFail) ? pageStartOffset() + SCORE_HEADER_HEIGHT : 0,
         left: 16, right: 16
       })
       .justifyContent(FlexAlign.Center)

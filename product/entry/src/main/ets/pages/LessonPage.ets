@@ -13,7 +13,7 @@ import {
 } from '../util/LessonSchedule'
 import { globalContext } from '../entryability/EntryAbility'
 import { controlMaterial, floatingMaterial, pageBodyMod, pageEndOffset, riseIn } from '../component/LightStyles'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { TAB_CLEARANCE } from '../component/CampusLayout'
 import { LoginPrompt } from '../component/LoginPrompt'
 import { indexPathStack } from '../util/ShareData'
@@ -479,7 +479,7 @@ export struct LessonPage {
     .scrollBar(BarState.Off)
     .layoutWeight(1)
     .edgeEffect(EdgeEffect.Spring)
-    .contentStartOffset(PAGE_START + this.headerHeight)
+    .contentStartOffset(pageStartOffset() + this.headerHeight)
     .contentEndOffset(pageEndOffset(this.embedded ? TAB_CLEARANCE : 16))
     .align(Alignment.Top)
   }
@@ -509,7 +509,7 @@ export struct LessonPage {
       }, (lesson: LessonItem) => lessonKey(lesson) + '|' + String(lesson.ignore))
     }
     .layoutWeight(1).width('100%').padding({ left: 10, right: 10 })
-    .contentStartOffset(PAGE_START + this.headerHeight)
+    .contentStartOffset(pageStartOffset() + this.headerHeight)
     .contentEndOffset(pageEndOffset(this.embedded ? TAB_CLEARANCE : 16))
   }
 

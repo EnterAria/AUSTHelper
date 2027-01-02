@@ -3,7 +3,7 @@ import { copyText, setLanguage, showToast } from '../util/ToolsUtil'
 import { webview } from '@kit.ArkWeb'
 import { promptAction } from '@kit.ArkUI'
 import { academicProgressShareData, indexNavigation, indexPathStack, SettingsData, settingsData } from '../util/ShareData'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { preferencesUtil } from 'preference'
 import { listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
 import { AvatarButton } from '../component/AvatarButton'
@@ -173,7 +173,7 @@ struct SettingsPage {
       }
       .attributeModifier(pageBodyMod)
       .margin({ left: 16, right: 16 })
-      .contentStartOffset(PAGE_START)
+      .contentStartOffset(pageStartOffset())
       .contentEndOffset(pageEndOffset())
       .scrollBar(BarState.Off)
     }

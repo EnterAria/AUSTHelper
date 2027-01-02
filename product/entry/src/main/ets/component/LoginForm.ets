@@ -1,5 +1,5 @@
 import { listCardMod, pageBodyMod, pageEndOffset } from './LightStyles'
-import { PAGE_START } from './PageDestination'
+import { pageStartOffset } from './PageDestination'
 
 @ObservedV2
 export class LoginFormData {
@@ -144,7 +144,7 @@ export struct LoginForm {
       }
       .constraintSize({ maxWidth: 520 })
       .width('100%')
-      .padding({ top: PAGE_START, left: 20, right: 20 })
+      .padding({ top: pageStartOffset(), left: 20, right: 20 })
     }
     .align(Alignment.Top)
     .width('100%')

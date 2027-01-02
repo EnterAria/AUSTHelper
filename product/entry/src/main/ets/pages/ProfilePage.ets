@@ -1,6 +1,6 @@
 ﻿import { getEmptyUserProfileDetail, network, UserProfileDetail, userData } from 'core'
 import { riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { AvatarButton } from '../component/AvatarButton'
 
 interface ProfileRowItem {
@@ -184,7 +184,7 @@ struct ProfilePage {
           }
           .height('100%')
           .margin({ left: 16, right: 16 })
-          .contentStartOffset(PAGE_START)
+          .contentStartOffset(pageStartOffset())
           .contentEndOffset(pageEndOffset())
           .scrollBar(BarState.Off)
         }

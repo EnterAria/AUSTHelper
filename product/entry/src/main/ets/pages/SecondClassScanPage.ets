@@ -5,7 +5,7 @@ import { ScActionResult, ScScanInfo, parseScScanValue, scClient } from 'core';
 import { globalContext } from '../entryability/EntryAbility';
 import { showToast } from '../util/ToolsUtil';
 import { riseIn, pageBodyMod, pageEndOffset } from '../component/LightStyles'
-import { PAGE_START, PageDestination } from '../component/PageDestination'
+import { PageDestination, pageStartOffset } from '../component/PageDestination'
 
 const SCAN_CANCEL_ERROR: number = 1000500002
 
@@ -125,7 +125,7 @@ struct SecondClassScanPage {
       }
       .width('100%')
       .attributeModifier(pageBodyMod)
-      .contentStartOffset(PAGE_START)
+      .contentStartOffset(pageStartOffset())
       .contentEndOffset(pageEndOffset())
       .scrollBar(BarState.Off)
     }

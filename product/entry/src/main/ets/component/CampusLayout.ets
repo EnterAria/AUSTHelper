@@ -1,5 +1,6 @@
 import { SymbolGlyphModifier } from '@kit.ArkUI'
 import { AvatarState, avatarState } from '../util/Avatar'
+import { windowsUtil } from '../util/WindowsUtil'
 import { controlMaterial, pageEndOffset } from './LightStyles'
 
 function accessibleLabel(ui: UIContext, label: ResourceStr): string {
@@ -13,6 +14,11 @@ export const TAB_HEIGHT = 58
 export const TAB_MARGIN = 8
 export const TAB_CLEARANCE = TAB_HEIGHT + TAB_MARGIN + 14
 export const CAMPUS_TITLE_HEIGHT = 56
+
+// PC 装饰栏和标准 Navigation 已在外层预留空间，HDS 仅让前景避让。
+export function campusTopInset(): number {
+  return !windowsUtil.isPC && canIUse('SystemCapability.UIDesign.HDSComponent.Core') ? windowsUtil.topInset : 0
+}
 
 export enum CampusTab {
   Home,
@@ -86,6 +92,7 @@ export struct CampusHeading {
     .constraintSize({ maxWidth: 796 })
     .width('100%')
     .height(CAMPUS_TITLE_HEIGHT)
+    .margin({ top: campusTopInset() })
   }
 }
 

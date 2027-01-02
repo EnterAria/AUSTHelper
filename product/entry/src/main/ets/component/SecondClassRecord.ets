@@ -3,7 +3,7 @@ import { AvatarState, avatarState } from '../util/Avatar'
 import { formatScHours } from '../util/SecondClassShare'
 import { indexPathStack } from '../util/ShareData'
 import { agendaMod, controlMaterial, listCardMod, pageEndOffset } from './LightStyles'
-import { PAGE_START } from './PageDestination'
+import { pageStartOffset } from './PageDestination'
 import { SchoolSeal } from './SchoolSeal'
 import { ScLoading } from './SecondClassLoading'
 
@@ -267,7 +267,7 @@ export struct ScRecord {
       }
       .width('100%').height('100%')
       .padding({ left: 16, right: 16 })
-      .contentStartOffset(PAGE_START)
+      .contentStartOffset(pageStartOffset())
       .contentEndOffset(pageEndOffset(this.bottomSpacing))
       .scrollBar(BarState.Off)
     }

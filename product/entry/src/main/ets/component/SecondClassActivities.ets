@@ -1,6 +1,6 @@
 import { ScActivityItem, ScListResult, scClient } from 'core'
 import { controlMaterial, pageEndOffset } from './LightStyles'
-import { PAGE_START } from './PageDestination'
+import { pageStartOffset } from './PageDestination'
 import { ActivityFilters } from './SecondClassFilters'
 import { ScActivitySummary } from './ScActivitySummary'
 import { ScLoading } from './SecondClassLoading'
@@ -210,7 +210,7 @@ export struct ScActivityTab {
       .padding({ left: 16, right: 16 })
       .scrollBar(BarState.Auto)
       .edgeEffect(EdgeEffect.Spring)
-      .contentStartOffset(PAGE_START + this.headingHeight)
+      .contentStartOffset(pageStartOffset() + this.headingHeight)
       .contentEndOffset(pageEndOffset(this.bottomSpacing))
       .onReachEnd(() => this.loadMore())
     }
