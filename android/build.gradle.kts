@@ -14,8 +14,8 @@ android {
         applicationId = "com.nanqiao.aust.helper"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2020400
-        versionName = "2.2.4"
+        versionCode = 2020500
+        versionName = "2.2.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
