@@ -79,8 +79,7 @@ class MobileApi(private val user: Session) {
             return Base64.getMimeDecoder().decode(reply.text("business_data")).toString(Charsets.UTF_8)
         }
 
-        fun login(account: String, password: String, key: String): Session {
-            if (key.isBlank()) throw CampusError(R.string.missing_key)
+        fun login(account: String, password: String, key: String = ""): Session {
             val params = mapOf("user_code" to account, "passwd" to Base64.getEncoder().encodeToString(password.toByteArray()))
             val data = JSONObject(call("/login", params, key, ""))
             val profile = data.getJSONObject("user_info")
