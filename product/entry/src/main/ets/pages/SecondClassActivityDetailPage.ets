@@ -418,7 +418,7 @@ struct SecondClassActivityDetailPage {
       ScActionButton({
         label: $r('app.string.second_class_login_title'),
         action: () => this.login()
-      }).layoutWeight(1)
+      })
     } else {
       if (this.canCancel()) {
         ScActionButton({
@@ -428,7 +428,7 @@ struct SecondClassActivityDetailPage {
             this.cancelReason = ''
             this.cancelDialogVisible = true
           }
-        }).layoutWeight(1)
+        })
       }
       if (this.canScan()) {
         ScActionButton({
@@ -437,7 +437,7 @@ struct SecondClassActivityDetailPage {
             this.needsRefresh = true
             indexPathStack.pushPathByName('secondClassScan', this.detail.id)
           }
-        }).layoutWeight(1)
+        })
       } else if (!this.enrollmentBlock()) {
         ScActionButton({
           label: $r('app.string.second_class_enroll'),
@@ -449,7 +449,7 @@ struct SecondClassActivityDetailPage {
               secondaryButton: { value: $r('app.string.sure'), action: () => this.updateEnrollment(false) }
             })
           }
-        }).layoutWeight(1)
+        })
       }
     }
   }
