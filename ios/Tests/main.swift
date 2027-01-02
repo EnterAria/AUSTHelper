@@ -50,6 +50,26 @@ precondition(AttendanceCode("qutuo://sign?activityId=12&userId=1&sp=a=b")?.sp ==
 precondition(AttendanceCode("https://example.org/sign?activityId=12") == nil)
 let full = Activity(Record(["id": 1, "name": "活动", "activityStatus": 5, "peopleLimit": 1, "enrollCount": 1]))
 precondition(full?.canEnroll(at: Date()) == false)
+let visitor = Activity(Record(["id": 1, "name": "活动", "applyStatus": 3, "status": 5,
+                               "joinMemberCount": 280, "enrollCount": 0, "peopleLimit": 280]))!
+precondition(visitor.full && visitor.enrolledCount == 280 && !visitor.enrolled && !visitor.canScan)
+let approved = Activity(Record(["id": 1, "name": "活动", "applyStatus": 2, "status": 7,
+                               "signSwitch": 1, "signWay": "1,2", "isSubmitWork": 0, "isPostHomework": 0]))!
+precondition(approved.canScan && approved.canSubmit && !approved.canCancel(at: Date()))
+let posted = Activity(Record(["id": 2, "name": "活动", "applyStatus": 2, "status": 12,
+                             "isPostHomework": 1, "isSubmitWork": 1]))!
+precondition(posted.canViewWork && !posted.canSubmit && !posted.canScan)
+let pending = Activity(Record(["id": 3, "name": "活动", "applyStatus": 1, "status": 5,
+                              "startTime": 7200000, "signSwitch": 1, "signWay": "1"]))!
+precondition(!pending.enrolled && !pending.canScan && !pending.canEnroll(at: Date()))
+precondition(pending.canCancel(at: Date(timeIntervalSince1970: 3600)))
+precondition(!pending.canCancel(at: Date(timeIntervalSince1970: 3601)))
+precondition(!ActivityWork(text: "  ").valid && ActivityWork(text: String(repeating: "文", count: 300)).valid)
+precondition(!ActivityWork(text: String(repeating: "文", count: 301)).valid)
+let attachment = ActivityFile(Record(["id": 12, "url": "https://example.org/work.pdf", "name": "作业.pdf",
+                                       "size": 4, "type": 5]))!
+precondition(attachment.link != nil && attachment.fields["id"] as? Int == 12)
+precondition(ActivityFile(Record(["url": "file:///test"]))?.link == nil)
 #if canImport(CryptoKit)
 let body = MobileAPI.body(["z": "beta", "a": "alpha"], secret: "sample", timestamp: 1700000000000, random: 305)
 precondition(body == "&a=alpha&random=305&sign=AB2C23BD8E62B7AD63CDABA262DA5416&timestamp=1700000000000&z=beta")

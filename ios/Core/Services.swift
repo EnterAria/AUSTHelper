@@ -219,8 +219,7 @@ struct ProfileGroup {
 struct ActivityAPI {
     let token: String
 
-    @discardableResult
-    func request(_ path: String, _ parameters: [String: Any], post: Bool = false) async throws -> Record {
+    private func response(_ path: String, _ parameters: [String: Any], post: Bool) async throws -> Record {
         let data = try JSONSerialization.data(withJSONObject: parameters, options: .withoutEscapingSlashes)
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         guard let encoded = String(decoding: data, as: UTF8.self).addingPercentEncoding(withAllowedCharacters: allowed)
@@ -230,6 +229,12 @@ struct ActivityAPI {
         let root = try await HTTP.send(url, body: post ? params : nil, header: "Authorization", token: token)
         if root.text("code") == "10001" && path != "token" { throw ServiceError.expired }
         guard root.text("code") == "0" else { throw ServiceError.rejected(root.text("msg")) }
+        return root
+    }
+
+    @discardableResult
+    func request(_ path: String, _ parameters: [String: Any], post: Bool = false) async throws -> Record {
+        let root = try await response(path, parameters, post: post)
         if let result = root.child("data") { return result }
         guard post else { throw ServiceError.malformed }
         return Record([:])
@@ -238,10 +243,16 @@ struct ActivityAPI {
     func activities(_ filter: ActivityFilter, page: Int) async throws -> ActivityPage {
         let pageSize = 10
         var fields: [String: Any] = ["status": filter.codes, "pageSize": pageSize, "pageNum": page]
-        if filter.mine {
+        let path: String
+        if filter.scope == .homework {
+            fields.removeValue(forKey: "status")
+            path = "activity/submit/homework/list"
+        } else if filter.mine {
+            path = "activity/my-list"
             fields["applyStatus"] = ""
             fields["queryType"] = ""
         } else {
+            path = "page/activity/list"
             fields["sortType"] = filter.sort
             fields["search"] = filter.search.trimmed
             fields["classifyId"] = 0
@@ -250,7 +261,7 @@ struct ActivityAPI {
             fields["fieldType"] = "activity_iseErollment"
             fields["keyWord"] = "switch"
         }
-        let data = try await request(filter.mine ? "activity/my-list" : "page/activity/list", fields)
+        let data = try await request(path, fields)
         let items = try data.requireList("list").compactMap(Activity.init)
         let total = data.int("total")
         return ActivityPage(items: items, more: total > 0 ? page * pageSize < total && !items.isEmpty : items.count == pageSize)
@@ -260,6 +271,99 @@ struct ActivityAPI {
         let row = try await request("activity/detail/participant", ["id": id])
         guard let item = Activity(row), item.id == id else { throw ServiceError.malformed }
         return item
+    }
+
+    func work(_ id: String) async throws -> ActivityWork {
+        let data = try await request("activity/query/work_3_0_1", ["activityId": id])
+        guard data.text("activityId") == id, let text = data.rawText("introduce") else { throw ServiceError.malformed }
+        let rows = data.list("attachment")
+        let files = rows.compactMap(ActivityFile.init)
+        // A partial response must never replace a saved attachment list when editing.
+        guard files.count == rows.count, !files.isEmpty || data.text("attachUrls").isEmpty else {
+            throw ServiceError.malformed
+        }
+        return ActivityWork(text: text, files: files)
+    }
+
+    func submit(_ id: String, work: ActivityWork, uploads: [WorkUpload]) async throws {
+        guard work.valid, work.files.count + uploads.count <= 9 else { throw ServiceError.malformed }
+        var attachments = work.files.map(\.fields)
+        if !uploads.isEmpty {
+            let credentials = try await request("common/aliyun/sts/assume-role", [:])
+            for file in uploads {
+                try Task.checkCancellation()
+                let url = try await upload(file, credentials: credentials)
+                attachments.append(["id": 0, "url": url, "type": file.type, "name": file.name, "size": file.data.count])
+            }
+        }
+        try Task.checkCancellation()
+        try await request("activity/submit/work_3_0_1",
+                          ["activityId": id, "introduce": work.text, "attachment": attachments], post: true)
+    }
+
+    private func upload(_ file: WorkUpload, credentials: Record) async throws -> String {
+        let failure = ServiceError.rejected(NSLocalizedString("附件上传失败，请重试。", comment: ""))
+        guard let access = credentials.text("accessKeyId").nonempty,
+              let secret = credentials.text("accessKeySecret").nonempty,
+              let ticket = credentials.text("accessSecurityToken").nonempty,
+              let url = URL(string: "https://gytx-2ketang.oss-cn-hangzhou.aliyuncs.com/" + file.path)
+        else { throw failure }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyyMMdd'T'HHmmss'Z'"
+        let time = formatter.string(from: Date())
+        let day = String(time.prefix(8))
+        let scope = day + "/cn-hangzhou/oss/aliyun_v4_request"
+        let headers = ["content-type": file.contentType, "x-oss-content-sha256": "UNSIGNED-PAYLOAD",
+                       "x-oss-date": time, "x-oss-security-token": ticket]
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        var canonical = "PUT\n/gytx-2ketang/\(file.path)\n\n"
+        for (key, value) in headers.sorted(by: { $0.key < $1.key }) {
+            request.setValue(value, forHTTPHeaderField: key)
+            canonical += "\(key):\(value)\n"
+        }
+        canonical += "\n\nUNSIGNED-PAYLOAD"
+        let digest = SHA256.hash(data: Data(canonical.utf8)).map { String(format: "%02x", $0) }.joined()
+        let message = "OSS4-HMAC-SHA256\n\(time)\n\(scope)\n\(digest)"
+        var key = Data(("aliyun_v4" + secret).utf8)
+        for value in [day, "cn-hangzhou", "oss", "aliyun_v4_request", message] {
+            key = Data(HMAC<SHA256>.authenticationCode(for: Data(value.utf8), using: SymmetricKey(data: key)))
+        }
+        let signature = key.map { String(format: "%02x", $0) }.joined()
+        request.setValue("OSS4-HMAC-SHA256 Credential=\(access)/\(scope),Signature=\(signature)",
+                         forHTTPHeaderField: "Authorization")
+        let (_, response) = try await HTTP.client.upload(for: request, from: file.data, delegate: UploadDelegate())
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw failure }
+        return url.absoluteString
+    }
+
+    private final class UploadDelegate: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(nil)
+        }
+    }
+
+    func notices(_ id: String, page: Int) async throws -> ([ActivityNotice], Bool) {
+        let data = try await request("activity/noticeList", ["activityId": id, "pageNum": page, "pageSize": 20])
+        let items = try data.requireList("list").map { row in
+            let time = row.number("ctime")
+            return ActivityNotice(text: row.text("content"), date: time > 0 ? Date(timeIntervalSince1970: time / 1000) : nil)
+        }
+        return (items, !items.isEmpty && page * 20 < data.int("total"))
+    }
+
+    func attendance(_ id: String) async throws -> [AttendanceEntry] {
+        let info = try await request("student/user/my/info", ["id": ""])
+        guard let user = info.text("id").nonempty else { throw ServiceError.malformed }
+        let root = try await response("activity/sign/one/list", ["activityId": id, "userId": user], post: true)
+        return try root.requireList("data").compactMap { row in
+            guard row.number("signTime") > 0 else { return nil }
+            return AttendanceEntry(checkIn: row.int("type") == 1, added: row.int("isSupplement") == 1,
+                                   date: Date(timeIntervalSince1970: row.number("signTime") / 1000))
+        }
     }
 
     func record() async throws -> ActivityRecord {
