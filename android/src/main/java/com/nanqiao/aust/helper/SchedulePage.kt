@@ -17,7 +17,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -29,28 +28,26 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 @Composable
-fun TimetablePage(model: CampusModel) {
+fun TimetablePage(model: CampusModel, list: Boolean) {
     val table = model.agenda?.schedule
     if (table == null) {
-        Page {
-            if (!model.academic.signedIn) LoginPrompt(model)
-            else if (!model.syncing) Status(model.scheduleError ?: stringResource(R.string.pending_courses), model::refresh)
+        if (!model.academic.signedIn) AccountGate(model, Service.Academic)
+        else if (!model.syncing) Page {
+            Status(model.scheduleError ?: stringResource(R.string.pending_courses), model::refresh)
         }
         return
     }
-    key(table.term.id) { WeekBrowser(table, model) }
+    key(table.term.id) { WeekBrowser(table, model, list) }
 }
 
 @Composable
-private fun WeekBrowser(table: Schedule, model: CampusModel) {
+private fun WeekBrowser(table: Schedule, model: CampusModel, list: Boolean) {
     val term = table.term
     val today = campusDay(LocalNow.current)
     val current = term.week(today).coerceIn(1, term.weeks)
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState(initialPage = current - 1) { term.weeks }
     val context = LocalContext.current
-    val largeType = LocalDensity.current.fontScale > 1.25f
-    var list by rememberSaveable { mutableStateOf(largeType) }
     var showIgnored by rememberSaveable { mutableStateOf(false) }
     var selected by remember { mutableStateOf<List<StudyEvent>>(emptyList()) }
     val visible = remember(table, showIgnored) { if (showIgnored) table.lessons else table.visible }
@@ -58,6 +55,11 @@ private fun WeekBrowser(table: Schedule, model: CampusModel) {
         if (model.academic.expired) LoginPrompt(model)
         model.scheduleError?.let { Status(it, model::refresh) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (pager.currentPage + 1 != current) IconButton(onClick = { scope.launch { pager.scrollToPage(current - 1) } }) {
+                    Icon(Icons.Outlined.Today, stringResource(R.string.today))
+                }
+            }
             IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
                 enabled = pager.currentPage > 0) {
                 Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.previous_week))
@@ -69,17 +71,11 @@ private fun WeekBrowser(table: Schedule, model: CampusModel) {
                 enabled = pager.currentPage < term.weeks - 1) {
                 Icon(Icons.Outlined.ChevronRight, stringResource(R.string.next_week))
             }
-            Spacer(Modifier.weight(1f))
-            if (pager.currentPage + 1 != current) IconButton(onClick = { scope.launch { pager.scrollToPage(current - 1) } }) {
-                Icon(Icons.Outlined.Today, stringResource(R.string.today))
-            }
-            if (table.ignored.isNotEmpty()) IconToggleButton(showIgnored, { showIgnored = it }) {
-                Icon(if (showIgnored) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
-                    stringResource(R.string.ignored))
-            }
-            IconButton(onClick = { list = !list }) {
-                Icon(if (list) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
-                    stringResource(if (list) R.string.week_view else R.string.list_view))
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                if (table.ignored.isNotEmpty()) IconToggleButton(showIgnored, { showIgnored = it }) {
+                    Icon(if (showIgnored) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                        stringResource(R.string.ignored))
+                }
             }
         }
         HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.Top) { page ->

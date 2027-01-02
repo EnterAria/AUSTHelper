@@ -2,11 +2,8 @@ package com.nanqiao.aust.helper
 
 import android.content.Intent
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -33,18 +30,32 @@ class DeviceTest {
         assertNull(rooms[1].available(1, 2, ""))
     }
 
+    private fun capture(label: String, file: String) {
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+        val image = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        app.openFileOutput("$file.png", 0).use { output ->
+            assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, output))
+        }
+    }
+
     private fun preview(destination: String, label: String, file: String) {
         val intent = Intent(app, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("destination", destination)
         ActivityScenario.launch<MainActivity>(intent).use {
-            compose.waitUntil(15_000) { compose.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-            compose.waitForIdle()
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
-            app.openFileOutput("$file.png", 0).use { output ->
-                assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, output))
-            }
+            capture(label, file)
             if (destination == "today") {
+                compose.onNodeWithText(app.getString(R.string.all)).performClick()
+                capture(app.getString(R.string.classes_exams), "study")
+                compose.onNodeWithText(app.getString(R.string.me)).performClick()
+                capture(app.getString(R.string.login_activities), "account")
+                compose.onNodeWithText(app.getString(R.string.home)).performClick()
+                compose.onNodeWithText(app.getString(R.string.square)).performClick()
+                capture(app.getString(R.string.activities_hint), "activities")
+                compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.login_academic)).performClick()
                 compose.waitUntil(8_000) {
                     compose.onAllNodesWithText(app.getString(R.string.api_key), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()

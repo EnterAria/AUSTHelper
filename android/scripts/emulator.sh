@@ -44,7 +44,7 @@ if ! grep -q 'OK (' build/instrumentation.log; then
     adb logcat -d -s AndroidRuntime:E | tail -60
     exit 1
 fi
-for screen in today timetable exams; do
+for screen in today study account activities timetable exams; do
     adb exec-out run-as "$package" cat "files/$screen.png" > "build/previews/$screen.png"
     test -s "build/previews/$screen.png"
 done
@@ -61,32 +61,35 @@ keytool -genkeypair -keystore "$smoke_dir/smoke.p12" -storetype PKCS12 \
 unset SMOKE_PASSWORD
 adb install "$smoke_dir/smoke.apk"
 adb shell cmd locale set-app-locales "$package" --user 0 --locales zh-Hans-CN
-adb shell cmd uimode night yes
-adb shell am force-stop "$package"
-adb shell am start -W -n "$package/.MainActivity"
-
-# Package changes can stall Pixel Launcher on a busy emulator. Capture only a
-# stable, focused app window and leave any app crash or ANR visible to the test.
+# Capture the whole display, including the status bar, in both appearances.
 current_focus() {
     adb shell dumpsys window | sed -n '/mCurrentFocus=/p'
 }
-for _ in {1..12}; do
-    sleep 2
-    adb shell pidof "$package" >/dev/null || break
-    focus=$(current_focus)
-    case "$focus" in
-        *"Not Responding: com.google.android.apps.nexuslauncher"*)
-            adb shell am force-stop com.google.android.apps.nexuslauncher
-            ;;
-        *" $package/"*"MainActivity"*)
-            adb exec-out screencap -p >build/dark.png
-            if [[ "$(current_focus)" == "$focus" && -s build/dark.png ]]; then
-                mv build/dark.png build/previews/
-                exit 0
-            fi
-            ;;
-    esac
-done
-current_focus
-adb logcat -d -s AndroidRuntime:E | tail -60
-exit 1
+capture_release() {
+    local mode=$1 screenshot=$2 focus
+    adb shell cmd uimode night "$mode"
+    adb shell am force-stop "$package"
+    adb shell am start -W -n "$package/.MainActivity"
+    for _ in {1..12}; do
+        sleep 2
+        adb shell pidof "$package" >/dev/null || break
+        focus=$(current_focus)
+        case "$focus" in
+            *"Not Responding: com.google.android.apps.nexuslauncher"*)
+                adb shell am force-stop com.google.android.apps.nexuslauncher
+                ;;
+            *" $package/"*"MainActivity"*)
+                adb exec-out screencap -p >"build/$screenshot.png"
+                if [[ "$(current_focus)" == "$focus" && -s "build/$screenshot.png" ]]; then
+                    mv "build/$screenshot.png" build/previews/
+                    return 0
+                fi
+                ;;
+        esac
+    done
+    current_focus
+    adb logcat -d -s AndroidRuntime:E | tail -60
+    return 1
+}
+capture_release no light
+capture_release yes dark

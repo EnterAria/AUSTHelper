@@ -14,7 +14,9 @@ import androidx.compose.ui.unit.dp
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.graphics.Color.TRANSPARENT
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -38,7 +40,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) destination = intent.getStringExtra("destination")
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT))
         setContent {
             CampusTheme {
                 if (model.ready) {
@@ -87,15 +89,15 @@ fun CampusTheme(content: @Composable () -> Unit) {
 }
 
 enum class Screen(@get:StringRes val title: Int, val icon: ImageVector) {
-    Today(R.string.today, Icons.Outlined.WbSunny),
+    Today(R.string.home, Icons.Outlined.Home),
     Courses(R.string.timetable, Icons.Outlined.CalendarMonth),
     Academic(R.string.study, Icons.Outlined.School),
     Activities(R.string.activities_short, Icons.Outlined.Groups),
     Account(R.string.me, Icons.Outlined.AccountCircle),
     Exams(R.string.exams, Icons.AutoMirrored.Outlined.EventNote),
     Grades(R.string.grades, Icons.Outlined.BarChart),
-    Progress(R.string.progress, Icons.Outlined.DonutLarge),
-    Plan(R.string.plan, Icons.Outlined.AccountTree),
+    Progress(R.string.progress, Icons.Outlined.School),
+    Plan(R.string.plan, Icons.Outlined.MenuBook),
     Rooms(R.string.rooms, Icons.Outlined.Apartment),
     Profile(R.string.profile, Icons.Outlined.Badge),
     Record(R.string.record, Icons.Outlined.WorkspacePremium),
@@ -113,6 +115,8 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
     var child by rememberSaveable { mutableStateOf<Screen?>(null) }
     var activityId by rememberSaveable { mutableStateOf("") }
     val screen = child ?: tab
+    val largeType = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
+    var listMode by rememberSaveable(largeType) { mutableStateOf(largeType) }
     val state = rememberSaveableStateHolder()
     val snackbar = remember { SnackbarHostState() }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -167,14 +171,32 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
                     TopAppBar(
-                        title = { Text(stringResource(if (screen == Screen.Activities) R.string.activities else screen.title)) },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                        title = {
+                            val title = when (screen) {
+                                Screen.Today -> R.string.app_name
+                                Screen.Courses -> R.string.schedule_title
+                                Screen.Activities -> R.string.activities
+                                else -> screen.title
+                            }
+                            Text(stringResource(title), maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        },
                         navigationIcon = {
                             if (child != null) IconButton(onClick = { child = null }) {
                                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
                             }
                         },
                         actions = {
-                            if (screen == Screen.Courses) CalendarExport(model.agenda?.schedule?.visible.orEmpty(), false)
+                            if (screen == Screen.Courses && model.agenda?.schedule != null) {
+                                IconButton(onClick = { listMode = !listMode }) {
+                                    Icon(if (listMode) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
+                                        stringResource(if (listMode) R.string.week_view else R.string.list_view))
+                                }
+                                CalendarExport(model.agenda?.schedule?.visible.orEmpty(), false)
+                            }
+                            if (screen == Screen.Activities) ScanButton(model, null, ScanStyle.Icon)
                             if (screen == Screen.Exams) CalendarExport(model.agenda?.exams.orEmpty(), true)
                             if (screen in listOf(Screen.Today, Screen.Courses, Screen.Exams) && model.academic.signedIn) {
                                 IconButton(enabled = !model.syncing, onClick = model::refresh) {
@@ -182,7 +204,7 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
                                 }
                             }
                             if (screen == Screen.Today) IconButton(onClick = { open(Screen.Account) }) {
-                                Icon(Icons.Outlined.AccountCircle, stringResource(R.string.accounts))
+                                AccountPortrait(model.academic.owner)
                             }
                         }
                     )
@@ -204,8 +226,13 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
                         }
                         state.SaveableStateProvider("${screen.name}:$owner") {
                             when (screen) {
-                                Screen.Today -> TodayPage(model, ::open)
-                                Screen.Courses -> TimetablePage(model)
+                                Screen.Today -> TodayPage(model) { target ->
+                                    if (target == Screen.Activities) {
+                                        state.removeState("${Screen.Activities.name}:${model.activities.owner}")
+                                    }
+                                    open(target)
+                                }
+                                Screen.Courses -> TimetablePage(model, listMode)
                                 Screen.Academic -> AcademicPage(model, ::open)
                                 Screen.Activities -> ActivitiesPage(model, { open(Screen.Record) }) { id ->
                                     activityId = id

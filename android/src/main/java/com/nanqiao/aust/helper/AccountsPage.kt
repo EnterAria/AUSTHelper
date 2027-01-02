@@ -139,6 +139,17 @@ fun LoginSheet(model: CampusModel, service: Service) {
 }
 
 @Composable
+fun AccountPortrait(owner: String?) {
+    val context = LocalContext.current
+    val file = File(context.noBackupFilesDir, "portrait-$owner.jpg")
+    val image = remember(owner) { if (owner != null && file.exists()) BitmapFactory.decodeFile(file.path) else null }
+    val modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.White)
+    val label = stringResource(R.string.accounts)
+    if (image != null) Image(image.asImageBitmap(), label, modifier, contentScale = ContentScale.Crop)
+    else Image(painterResource(R.drawable.seal), label, modifier)
+}
+
+@Composable
 private fun Avatar(model: CampusModel, owner: String) {
     val context = LocalContext.current
     val file = File(context.noBackupFilesDir, "portrait-$owner.jpg")
@@ -180,7 +191,14 @@ fun AccountPage(model: CampusModel, profile: () -> Unit) {
             val session = account.session
             SectionTitle(service.label)
             if (session == null) {
-                LoginPrompt(model, service)
+                CampusGroup {
+                    val academic = service == Service.Academic
+                    CampusRow(if (academic) Screen.Academic.icon else Screen.Activities.icon,
+                        if (academic) Screen.Academic else Screen.Activities,
+                        stringResource(if (academic) R.string.login_academic else R.string.login_activities)) {
+                        model.loginService = service
+                    }
+                }
                 continue
             }
             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -207,7 +225,21 @@ fun AccountPage(model: CampusModel, profile: () -> Unit) {
             }
             if (service == Service.Academic) LinkRow(Screen.Profile.icon, R.string.profile, onClick = profile)
         }
-        Subtle(stringResource(R.string.version))
+        SectionTitle(R.string.application)
+        CampusGroup {
+            val context = LocalContext.current
+            val language = android.os.Build.VERSION.SDK_INT >= 33
+            val action = if (language) android.provider.Settings.ACTION_APP_LOCALE_SETTINGS
+                else android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            val intent = android.content.Intent(action, Uri.parse("package:" + context.packageName))
+            if (intent.resolveActivity(context.packageManager) != null) {
+                CampusRow(Icons.Outlined.Language, Screen.Account,
+                    stringResource(if (language) R.string.language else R.string.settings)) {
+                    context.startActivity(intent)
+                }
+            }
+            Subtle(stringResource(R.string.version), Modifier.padding(16.dp))
+        }
     }
     confirming?.let { service ->
         AlertDialog(onDismissRequest = { confirming = null },

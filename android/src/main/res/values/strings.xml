@@ -137,7 +137,7 @@
     <string name="until">到</string>
     <string name="upcoming">即将考试</string>
     <string name="update_key">更新教务接口密钥</string>
-    <string name="version">安理助手 2.1.0</string>
+    <string name="version">安理助手 2.2.0</string>
     <string name="view_courses">查看课表</string>
     <string name="wait_begin">待开始</string>
     <string name="wait_enroll">待报名</string>
@@ -145,4 +145,17 @@
     <string name="week_view">周视图</string>
     <string name="weighted_gpa">加权绩点</string>
     <string name="wrong_code">请扫描对应活动的签到或签退二维码。</string>
+    <string name="home">首页</string>
+    <string name="day_schedule">今日课表</string>
+    <string name="day_hint">登录后查看课程、教室和考试安排。</string>
+    <string name="study_services">教务服务</string>
+    <string name="classes_exams">课程与考试</string>
+    <string name="study_grades">学业与成绩</string>
+    <string name="schedule_title">课程表</string>
+    <string name="hours_record">学时与二课成绩</string>
+    <string name="next_day_class">下一次上课</string>
+    <string name="refresh_schedule">刷新日程</string>
+    <string name="application">应用</string>
+    <string name="language">语言</string>
+    <string name="settings">应用设置</string>
 </resources>

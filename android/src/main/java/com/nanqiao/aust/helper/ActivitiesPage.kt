@@ -34,13 +34,16 @@ private fun Context.interval(start: Long, end: Long): String {
 
 @Composable
 fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> Unit) {
+    if (!model.activities.signedIn) {
+        AccountGate(model, Service.Activities)
+        return
+    }
     val context = LocalContext.current
     var mine by rememberSaveable { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     var status by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableIntStateOf(1) }
     val filter = ActivityFilter(mine, if (mine) "" else search, status, sort)
-    val signedIn = model.activities.signedIn
     val revision = model.activityRevision
     var page by remember(filter, revision) { mutableIntStateOf(1) }
     var items by remember(filter, revision) { mutableStateOf<List<CampusActivity>>(emptyList()) }
@@ -49,13 +52,12 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     var loading by remember(filter, revision, page) { mutableStateOf(true) }
     var retry by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(filter, revision, page, retry, signedIn) {
-        if (mine && !signedIn) return@LaunchedEffect
+    LaunchedEffect(filter, revision, page, retry) {
         loading = true
         error = null
         try {
             if (page == 1 && search.isNotEmpty()) delay(400)
-            val result = model.activityRequest(guest = !mine) { it.activities(filter, page) }
+            val result = model.activityRequest { it.activities(filter, page) }
             items = (if (page == 1) result.items else items + result.items).distinctBy { it.id }
             more = result.more
         } catch (e: Exception) {
@@ -68,17 +70,8 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            if (!signedIn) LoginPrompt(model, Service.Activities)
-            else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton(onClick = record) {
-                        Icon(Icons.Outlined.WorkspacePremium, null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.record))
-                    }
-                    ScanButton(model, null)
-                }
+            CampusGroup {
+                CampusRow(Screen.Record.icon, Screen.Record, stringResource(R.string.hours_record), onClick = record)
             }
         }
         item {
@@ -108,7 +101,6 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
                 }
             }
         }
-        if (mine && !signedIn) return@LazyColumn
         items(items, key = { it.id }) { activity ->
             Surface(onClick = { detail(activity.id) }, shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -137,8 +129,10 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     }
 }
 
+enum class ScanStyle { Filled, Text, Icon }
+
 @Composable
-private fun ScanButton(model: CampusModel, expected: String?) {
+fun ScanButton(model: CampusModel, expected: String?, style: ScanStyle = ScanStyle.Filled) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var scanned by remember { mutableStateOf<AttendanceCode?>(null) }
@@ -150,13 +144,25 @@ private fun ScanButton(model: CampusModel, expected: String?) {
             Toast.makeText(context, R.string.wrong_code, Toast.LENGTH_LONG).show()
         } else scanned = code
     }
-    Button(onClick = {
-        scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-            .setOrientationLocked(false).setBeepEnabled(false).setPrompt(context.getString(R.string.scan)))
-    }, enabled = !busy) {
-        Icon(Icons.Outlined.QrCodeScanner, null)
+    val scan = {
+        if (!model.activities.signedIn) {
+            model.loginService = Service.Activities
+        } else {
+            scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                .setOrientationLocked(false).setBeepEnabled(false).setPrompt(context.getString(R.string.scan)))
+        }
+    }
+    val label: @Composable RowScope.() -> Unit = {
+        Icon(Icons.Outlined.QrCodeScanner, null, Modifier.size(if (style == ScanStyle.Text) 18.dp else 24.dp))
         Spacer(Modifier.width(6.dp))
         Text(stringResource(R.string.scan))
+    }
+    when (style) {
+        ScanStyle.Icon -> IconButton(onClick = scan, enabled = !busy) {
+            Icon(Icons.Outlined.QrCodeScanner, stringResource(R.string.scan))
+        }
+        ScanStyle.Text -> TextButton(onClick = scan, enabled = !busy, content = label)
+        ScanStyle.Filled -> Button(onClick = scan, enabled = !busy, content = label)
     }
     scanned?.let { code ->
         AlertDialog(onDismissRequest = { scanned = null }, title = { Text(stringResource(R.string.scan)) },
