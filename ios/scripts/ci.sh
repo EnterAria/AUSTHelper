@@ -66,7 +66,7 @@ if [[ -n "$device_id" ]]; then
     mkdir -p "$container/Library/Application Support"
     cp build/ui-test.json "$container/Library/Application Support/"
     xcrun simctl ui "$device_id" appearance light
-    for route in classes exams study account activities activity-detail activity-work; do
+    for route in classes grades exams study account activities activity-detail activity-work; do
         SIMCTL_CHILD_AUST_UI_TEST_URL="austhelper://$route" xcrun simctl launch --terminate-running-process \
             "$device_id" "$bundle" -AppleLanguages '(zh-Hans)' -AppleLocale zh_CN
         sleep 5

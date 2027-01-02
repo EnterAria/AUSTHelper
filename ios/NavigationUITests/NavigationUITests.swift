@@ -4,10 +4,10 @@ import XCTest
 final class NavigationUITests: XCTestCase {
     private let app = XCUIApplication()
 
-    private func launch() {
+    private func launch(_ route: String = "activity-list") {
         continueAfterFailure = false
         app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-        app.launchEnvironment["AUST_UI_TEST_URL"] = "austhelper://activity-list"
+        app.launchEnvironment["AUST_UI_TEST_URL"] = "austhelper://\(route)"
         app.launch()
     }
 
@@ -45,6 +45,26 @@ final class NavigationUITests: XCTestCase {
         if !notices.isHittable { app.swipeUp() }
         notices.tap()
         XCTAssertTrue(app.navigationBars["活动公告"].waitForExistence(timeout: 5))
+    }
+
+    func testGradeSearchStaysBelowTitle() {
+        launch("grade-list")
+        app.buttons["成绩查询"].tap()
+        let title = app.navigationBars["成绩查询"]
+        let search = app.textFields.firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        let top = search.frame.minY
+        XCTAssertGreaterThanOrEqual(top, title.frame.maxY - 1)
+        app.swipeUp()
+        XCTAssertEqual(search.frame.minY, top, accuracy: 1)
+        search.tap()
+        search.typeText("24")
+        XCTAssertTrue(app.staticTexts["课程 24"].waitForExistence(timeout: 5))
+        XCTAssertEqual(search.frame.minY, top, accuracy: 1)
+        app.buttons["清除搜索"].tap()
+        XCTAssertTrue(app.staticTexts["课程 1"].waitForExistence(timeout: 5))
+        XCTAssertEqual(search.frame.minY, top, accuracy: 1)
     }
 
     func testSwitchWeeksAndKeepSelection() {

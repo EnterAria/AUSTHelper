@@ -29,8 +29,24 @@ final class CampusModel {
 
     private let cacheFile = URL.applicationSupportDirectory.appendingPathComponent("agenda.json")
 
+    var canShowGrades: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        if previewGrades { return true }
+        #endif
+        return academic.signedIn
+    }
+
     #if DEBUG && targetEnvironment(simulator)
+    private var previewGrades: Bool {
+        let route = ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"]
+        return route == "austhelper://grade-list" || route == "austhelper://grades"
+    }
+
     func loadTestAgenda() {
+        if previewGrades {
+            let lessons = (1...24).map { ["course_name": "课程 \($0)", "score_text": "90", "course_credit": "3"] }
+            transcript = try? Transcript(Record(["semester_lessons": [["code": "测试学期", "lessons": lessons]]]))
+        }
         guard academic.session == nil,
               let data = try? Data(contentsOf: URL.applicationSupportDirectory.appendingPathComponent("ui-test.json"))
         else { return }

@@ -62,6 +62,9 @@ private struct RootView: View {
             switch url.host {
             case "login": model.login = .academic
             case "study": model.tab = .study
+            case "grades":
+                model.tab = .study
+                studyPath = [.grades]
             case "activities": model.tab = .activities
             case "activity-detail", "activity-work":
                 model.tab = .activities
@@ -92,10 +95,16 @@ private struct RootView: View {
 }
 
 extension View {
+    func campusTitleBar() -> some View {
+        toolbarBackground(.regularMaterial, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+
     func campusPage(_ title: LocalizedStringKey) -> some View {
         background { Color(uiColor: .systemGroupedBackground).ignoresSafeArea(.container) }
             .navigationTitle(title)
             .toolbarTitleDisplayMode(.inlineLarge)
+            .campusTitleBar()
     }
 
     @ViewBuilder
@@ -118,6 +127,39 @@ extension View {
         padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+struct PinnedSearchField: View {
+    let prompt: LocalizedStringKey
+    @Binding var text: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField(prompt, text: $text)
+                .focused($focused)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                .onSubmit { focused = false }
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("清除搜索")
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, text.isEmpty ? 14 : 0)
+        .frame(minHeight: 44)
+        .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(.regularMaterial)
     }
 }
 
