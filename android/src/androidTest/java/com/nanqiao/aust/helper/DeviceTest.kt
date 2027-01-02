@@ -6,10 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -53,6 +55,10 @@ class DeviceTest {
         }
         compose.waitForIdle()
         val image = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        saveImage(image, file)
+    }
+
+    private fun saveImage(image: Bitmap, file: String) {
         app.openFileOutput("$file.png", 0).use { output ->
             assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, output))
         }
@@ -89,8 +95,9 @@ class DeviceTest {
                     compose.onNodeWithText(app.getString(R.string.import_key)).assertDoesNotExist()
                     val submit = compose.onNodeWithText(app.getString(R.string.login))
                     submit.assertIsNotEnabled()
-                    InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(500, 5000)
-                    capture(password, "login")
+                    val sheet = compose.onNode(isDialog())
+                    sheet.assertIsDisplayed()
+                    saveImage(sheet.captureToImage().asAndroidBitmap(), "login")
                     compose.onNodeWithText(app.getString(R.string.student_id)).performTextInput("fixture")
                     compose.onNodeWithText(password).performTextInput("sample")
                     submit.assertIsEnabled()
