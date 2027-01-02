@@ -70,6 +70,10 @@ if [[ -n "$device_id" ]]; then
         sleep 5
         xcrun simctl io "$device_id" screenshot "build/$route.png"
     done
+    xcrun simctl ui "$device_id" content_size accessibility-medium
+    sleep 2
+    xcrun simctl io "$device_id" screenshot build/activity-work-large.png
+    xcrun simctl ui "$device_id" content_size large
     if cmp -s build/classes.png build/exams.png; then
         echo "::error::Schedule and exam previews have identical screenshots"
         exit 1

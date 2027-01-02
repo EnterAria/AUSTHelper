@@ -205,13 +205,55 @@ private extension View {
     }
 }
 
+private struct ActivityButtonLayout: Layout {
+    private let gap: CGFloat = 12
+    private let rowGap: CGFloat = 8
+
+    // Measure the styled controls so the icon and the system's glass insets count toward the fit.
+    private func metrics(width: CGFloat, buttons: Subviews) -> (size: CGSize, stacked: Bool) {
+        let half = max(0, (width - gap) / 2)
+        let widest = buttons.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let stacked = buttons.count > 1 && widest > half
+        let pairedWidth = stacked ? width : half
+        let buttonWidth = buttons.count == 1 ? min(width, max(half, widest)) : pairedWidth
+        let proposal = ProposedViewSize(width: buttonWidth, height: nil)
+        let height = buttons.map { $0.sizeThatFits(proposal).height }.max() ?? 0
+        return (CGSize(width: buttonWidth, height: max(48, height)), stacked)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = min(420, proposal.width ?? 420)
+        let (size, stacked) = metrics(width: width, buttons: subviews)
+        let rows = stacked ? CGFloat(subviews.count) : 1
+        return CGSize(width: width, height: size.height * rows + rowGap * (rows - 1))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (size, stacked) = metrics(width: bounds.width, buttons: subviews)
+        for (index, button) in subviews.enumerated() {
+            let offset = CGFloat(index) - CGFloat(subviews.count - 1) / 2
+            let x = bounds.midX + (stacked ? 0 : offset * (size.width + gap))
+            let y = bounds.midY + (stacked ? offset * (size.height + rowGap) : 0)
+            button.place(at: CGPoint(x: x, y: y), anchor: .center, proposal: ProposedViewSize(size))
+        }
+    }
+}
+
+private extension View {
+    func activityLabel() -> some View {
+        multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 @MainActor
 private func activityButtons<Actions: View>(@ViewBuilder actions: () -> Actions) -> some View {
-    ViewThatFits(in: .horizontal) {
-        HStack(spacing: 12, content: actions).fixedSize(horizontal: true, vertical: false)
-        VStack(spacing: 8, content: actions)
+    ActivityButtonLayout {
+        actions()
     }
     .controlSize(.large)
+    .padding(.horizontal, 16)
 }
 
 private struct ActivityDetailView: View {
@@ -344,26 +386,35 @@ private struct ActivityDetailView: View {
 
     @ViewBuilder
     private func actionBar(_ item: Activity, at date: Date) -> some View {
-        if !showMemberActions || item.canCancel(at: date) || item.canScan || item.canEnroll(at: date) || working {
+        if working {
+            ProgressView().frame(minHeight: 48)
+        } else if !showMemberActions || item.canCancel(at: date) || item.canScan || item.canEnroll(at: date) {
             activityButtons { actions(item, at: date) }
-                .disabled(working)
         }
     }
 
     @ViewBuilder
     private func actions(_ item: Activity, at date: Date) -> some View {
         if !showMemberActions {
-            Button("登录第二课堂") { model.login = .activities }.prominentAction(solid)
+            Button { model.login = .activities } label: { Text("登录第二课堂").activityLabel() }
+                .prominentAction(solid)
         } else {
             if item.canCancel(at: date) {
-                Button("取消报名", role: .destructive) { reason = ""; cancel = true }.secondaryAction(solid, color: .red)
+                Button(role: .destructive) {
+                    reason = ""
+                    cancel = true
+                } label: {
+                    Text("取消报名").activityLabel()
+                }
+                .secondaryAction(solid, color: .red)
             }
             if item.canScan {
-                Button("扫码签到或签退") { scan = true }.prominentAction(solid)
+                Button { scan = true } label: { Text("扫码签到或签退").activityLabel() }
+                    .prominentAction(solid)
             } else if item.canEnroll(at: date) {
-                Button("报名参加") { confirm = true }.prominentAction(solid)
+                Button { confirm = true } label: { Text("报名参加").activityLabel() }
+                    .prominentAction(solid)
             }
-            if working { ProgressView() }
         }
     }
 
@@ -577,18 +628,23 @@ private struct ActivityWorkView: View {
             }
         }
         .activityBar {
-            activityButtons {
-                if busy {
-                    ProgressView()
-                } else if editing {
-                    Button { importing = true } label: { Label("添加附件", systemImage: "paperclip") }
+            if busy {
+                ProgressView().frame(minHeight: 48)
+            } else {
+                activityButtons {
+                    if editing {
+                        Button { importing = true } label: {
+                            Label("添加附件", systemImage: "paperclip").activityLabel()
+                        }
                         .secondaryAction(solid)
                         .disabled(work.files.count + uploads.count >= 9)
-                    Button("提交作业") { confirm = true }
-                        .prominentAction(solid)
-                        .disabled(!work.valid)
-                } else {
-                    Button("修改作业") { editing = true }.prominentAction(solid)
+                        Button { confirm = true } label: { Text("提交作业").activityLabel() }
+                            .prominentAction(solid)
+                            .disabled(!work.valid)
+                    } else {
+                        Button { editing = true } label: { Text("修改作业").activityLabel() }
+                            .prominentAction(solid)
+                    }
                 }
             }
         }
