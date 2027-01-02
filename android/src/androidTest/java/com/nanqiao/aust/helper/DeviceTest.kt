@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -75,16 +76,16 @@ class DeviceTest {
                 val previous = compose.onNodeWithContentDescription(app.getString(R.string.previous_week))
                 val next = compose.onNodeWithContentDescription(app.getString(R.string.next_week))
                 previous.performClick()
-                week(2).assertIsDisplayed()
+                week(9).assertIsDisplayed()
                 next.performClick()
-                week(3).performClick()
+                week(10).performClick()
                 week(1).performClick()
                 previous.assertIsNotEnabled()
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.timetable)).performClick()
                 week(1).assertIsDisplayed()
                 compose.onNodeWithContentDescription(app.getString(R.string.today)).performClick()
-                week(3).assertIsDisplayed()
+                week(10).assertIsDisplayed()
             }
             if (destination == "today") {
                 compose.onNodeWithText(app.getString(R.string.all)).performClick()
@@ -215,11 +216,39 @@ class DeviceTest {
         }
     }
 
+    @Test fun studySearchStaysPinned() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    CampusTheme {
+                        Surface(Modifier.safeDrawingPadding()) {
+                            StudySearchPage(R.string.search_subject, signedIn = true) { query ->
+                                for (index in 1..50) {
+                                    if (index.toString().contains(query)) Text("课程 $index")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            val field = compose.onNode(hasSetTextAction())
+            val top = field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
+            compose.onNodeWithText("课程 12").performScrollTo().performTouchInput { swipeUp() }
+            compose.onNodeWithText("课程 50").performScrollTo().assertIsDisplayed()
+            assertEquals(top, field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top, 1f)
+            field.performTextInput("24")
+            compose.onNodeWithText("课程 24").assertIsDisplayed()
+            assertEquals(top, field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top, 1f)
+            compose.onNodeWithContentDescription(app.getString(R.string.clear)).performClick()
+            compose.onNodeWithText("课程 1").assertIsDisplayed()
+        }
+    }
+
     @Test fun nativeScreensAndAccountIsolation() {
         val vault = Vault(app)
         val now = System.currentTimeMillis()
         val monday = LocalDate.now(campusZone).with(java.time.DayOfWeek.MONDAY)
-        val term = Semester("sample", "测试学期", monday.minusWeeks(2).toString(), monday.plusWeeks(5).toString())
+        val term = Semester("sample", "测试学期", monday.minusWeeks(9).toString(), monday.plusWeeks(1).toString())
         val slots = (0..9).map { Period(it + 1, "%02d:00".format(8 + it), "%02d:45".format(8 + it)) }
         val subjects = listOf("高等数学", "大学英语", "数据结构", "线性代数", "计算机网络", "大学物理")
         val lessons = List(12) { index ->

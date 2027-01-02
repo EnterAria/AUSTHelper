@@ -12,6 +12,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.text.font.FontWeight
 import java.time.Instant
@@ -19,17 +22,32 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @Composable
+internal fun StudySearchPage(@StringRes hint: Int, signedIn: Boolean, content: @Composable (String) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val scroll = rememberScrollState()
+    LaunchedEffect(query) { scroll.scrollTo(0) }
+    Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 18.dp)) {
+        if (signedIn) {
+            Spacer(Modifier.height(10.dp))
+            SearchField(hint, query) { query = it }
+        }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            content(query)
+        }
+    }
+}
+
+@Composable
 fun GradesPage(model: CampusModel) {
-    Page {
+    StudySearchPage(R.string.search_subject, model.academic.signedIn) { query ->
         Load(model, Unit, fetch = { model.academicRequest { it.grades() } }) { transcript ->
             var selected by rememberSaveable { mutableStateOf<String?>(null) }
-            var query by rememberSaveable { mutableStateOf("") }
             val terms = transcript.grades.map { it.term }.distinct()
             val context = LocalContext.current
             Picker("", selected, listOf(null) + terms, { term ->
                 term?.ifBlank { context.getString(R.string.unknown_term) } ?: context.getString(R.string.all_terms)
             }) { selected = it }
-            SearchField(R.string.search_subject, query) { query = it }
             val grades = remember(transcript, query, selected) {
                 transcript.grades.filter { (selected == null || it.term == selected) && it.name.contains(query.trim(), true) }
             }
@@ -159,7 +177,7 @@ fun ProfilePage(model: CampusModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoomsPage(model: CampusModel) {
-    Page {
+    StudySearchPage(R.string.search_room, model.academic.signedIn) { query ->
         Load(model, Unit, fetch = { model.academicRequest { it.filters() } }) { filters ->
             val context = LocalContext.current
             var buildingId by rememberSaveable { mutableStateOf(filters.buildings.first().id) }
@@ -168,7 +186,6 @@ fun RoomsPage(model: CampusModel) {
             var pickDate by remember { mutableStateOf(false) }
             var start by rememberSaveable { mutableIntStateOf(1) }
             var end by rememberSaveable { mutableIntStateOf(2.coerceAtMost(filters.limit)) }
-            var query by rememberSaveable { mutableStateOf("") }
             Picker("", building, filters.buildings, { it.title }) { buildingId = it.id }
             OutlinedButton(onClick = { pickDate = true }) {
                 Icon(Icons.Outlined.CalendarMonth, null)
@@ -204,7 +221,6 @@ fun RoomsPage(model: CampusModel) {
             val startTime = filters.periods.firstOrNull { it.number == start }?.start
             val endTime = filters.periods.firstOrNull { it.number == end }?.end
             if (startTime != null && endTime != null) Subtle("$startTime – $endTime")
-            SearchField(R.string.search_room, query) { query = it }
             Load(model, building.id to date, fetch = {
                 model.academicRequest { it.rooms(date, building.id, filters.limit) }
             }) { rooms ->
