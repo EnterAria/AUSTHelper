@@ -138,7 +138,7 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
 }
 
 @Composable
-private fun ScanButton(model: CampusModel, expected: String?) {
+fun ScanButton(model: CampusModel, expected: String?, compact: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var scanned by remember { mutableStateOf<AttendanceCode?>(null) }
@@ -150,14 +150,21 @@ private fun ScanButton(model: CampusModel, expected: String?) {
             Toast.makeText(context, R.string.wrong_code, Toast.LENGTH_LONG).show()
         } else scanned = code
     }
-    Button(onClick = {
-        scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-            .setOrientationLocked(false).setBeepEnabled(false).setPrompt(context.getString(R.string.scan)))
-    }, enabled = !busy) {
-        Icon(Icons.Outlined.QrCodeScanner, null)
+    val scan = {
+        if (!model.activities.signedIn) {
+            model.loginService = Service.Activities
+        } else {
+            scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                .setOrientationLocked(false).setBeepEnabled(false).setPrompt(context.getString(R.string.scan)))
+        }
+    }
+    val label: @Composable RowScope.() -> Unit = {
+        Icon(Icons.Outlined.QrCodeScanner, null, Modifier.size(if (compact) 18.dp else 24.dp))
         Spacer(Modifier.width(6.dp))
         Text(stringResource(R.string.scan))
     }
+    if (compact) TextButton(onClick = scan, enabled = !busy, content = label)
+    else Button(onClick = scan, enabled = !busy, content = label)
     scanned?.let { code ->
         AlertDialog(onDismissRequest = { scanned = null }, title = { Text(stringResource(R.string.scan)) },
             text = { Text(stringResource(R.string.submit_attendance, code.activity)) },

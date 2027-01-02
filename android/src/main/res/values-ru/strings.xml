@@ -137,7 +137,7 @@
     <string name="until">До</string>
     <string name="upcoming">Предстоящие экзамены</string>
     <string name="update_key">Обновить ключ API</string>
-    <string name="version">AUST Helper 2.1.0</string>
+    <string name="version">AUST Helper 2.2.0</string>
     <string name="view_courses">К расписанию</string>
     <string name="wait_begin">Скоро</string>
     <string name="wait_enroll">Скоро открытие</string>
@@ -145,4 +145,14 @@
     <string name="week_view">Неделя</string>
     <string name="weighted_gpa">Средний балл</string>
     <string name="wrong_code">Отсканируйте код участия для этого мероприятия.</string>
+    <string name="home">Главная</string>
+    <string name="day_schedule">Занятия сегодня</string>
+    <string name="day_hint">Войдите, чтобы увидеть занятия, аудитории и экзамены.</string>
+    <string name="study_services">Учебные сервисы</string>
+    <string name="classes_exams">Занятия и экзамены</string>
+    <string name="study_grades">Учёба и оценки</string>
+    <string name="schedule_title">Расписание занятий</string>
+    <string name="hours_record">Часы и результаты</string>
+    <string name="next_day_class">Следующее занятие</string>
+    <string name="refresh_schedule">Обновить расписание</string>
 </resources>

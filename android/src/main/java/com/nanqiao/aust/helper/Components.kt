@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import androidx.compose.foundation.rememberScrollState
@@ -26,12 +27,14 @@ import java.time.format.DateTimeFormatter
 
 fun Number.compact(): String = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(this)
 fun campusDay(now: Long): LocalDate = Instant.ofEpochMilli(now).atZone(campusZone).toLocalDate()
-fun LocalDate.label(): String = format(DateTimeFormatter.ofPattern("MMM d · EEE"))
+fun LocalDate.label(): String = format(DateTimeFormatter.ofPattern(
+    if (java.util.Locale.getDefault().language == "zh") "M月d日 · EEE" else "MMM d · EEE"
+))
 
 @Composable
-fun Page(content: @Composable ColumnScope.() -> Unit) {
+fun Page(spacing: Dp = 14.dp, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        verticalArrangement = Arrangement.spacedBy(spacing)) {
         content()
         Spacer(Modifier.height(12.dp))
     }

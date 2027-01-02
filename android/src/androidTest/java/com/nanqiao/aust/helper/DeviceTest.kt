@@ -73,6 +73,8 @@ class DeviceTest {
         val session = Session("fixture", "测试", "offline")
         assertNull(vault.account(Service.Academic).session)
         preview("today", app.getString(R.string.login_academic), "today")
+        preview("study", app.getString(R.string.classes_exams), "study")
+        preview("account", app.getString(R.string.login_activities), "account")
         try {
             vault.save(Service.Academic, AccountData(session))
             vault.saveAgenda(Agenda(session.owner, Schedule(term, slots, lessons), exams, term.id, now, now))

@@ -87,7 +87,7 @@ fun CampusTheme(content: @Composable () -> Unit) {
 }
 
 enum class Screen(@get:StringRes val title: Int, val icon: ImageVector) {
-    Today(R.string.today, Icons.Outlined.WbSunny),
+    Today(R.string.home, Icons.Outlined.Home),
     Courses(R.string.timetable, Icons.Outlined.CalendarMonth),
     Academic(R.string.study, Icons.Outlined.School),
     Activities(R.string.activities_short, Icons.Outlined.Groups),
@@ -113,6 +113,8 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
     var child by rememberSaveable { mutableStateOf<Screen?>(null) }
     var activityId by rememberSaveable { mutableStateOf("") }
     val screen = child ?: tab
+    val largeType = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
+    var listMode by rememberSaveable(largeType) { mutableStateOf(largeType) }
     val state = rememberSaveableStateHolder()
     val snackbar = remember { SnackbarHostState() }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -127,6 +129,8 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
     LaunchedEffect(destination) {
         when (destination) {
             "courses" -> open(Screen.Courses)
+            "study" -> open(Screen.Academic)
+            "account" -> open(Screen.Account)
             "exams" -> {
                 tab = Screen.Academic
                 open(Screen.Exams)
@@ -167,14 +171,30 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
                     TopAppBar(
-                        title = { Text(stringResource(if (screen == Screen.Activities) R.string.activities else screen.title)) },
+                        title = {
+                            val title = when (screen) {
+                                Screen.Today -> R.string.app_name
+                                Screen.Courses -> R.string.schedule_title
+                                Screen.Activities -> R.string.activities
+                                else -> screen.title
+                            }
+                            Text(stringResource(title), maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        },
                         navigationIcon = {
                             if (child != null) IconButton(onClick = { child = null }) {
                                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
                             }
                         },
                         actions = {
-                            if (screen == Screen.Courses) CalendarExport(model.agenda?.schedule?.visible.orEmpty(), false)
+                            if (screen == Screen.Courses && model.agenda?.schedule != null) {
+                                IconButton(onClick = { listMode = !listMode }) {
+                                    Icon(if (listMode) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
+                                        stringResource(if (listMode) R.string.week_view else R.string.list_view))
+                                }
+                                CalendarExport(model.agenda?.schedule?.visible.orEmpty(), false)
+                            }
                             if (screen == Screen.Exams) CalendarExport(model.agenda?.exams.orEmpty(), true)
                             if (screen in listOf(Screen.Today, Screen.Courses, Screen.Exams) && model.academic.signedIn) {
                                 IconButton(enabled = !model.syncing, onClick = model::refresh) {
@@ -182,7 +202,7 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
                                 }
                             }
                             if (screen == Screen.Today) IconButton(onClick = { open(Screen.Account) }) {
-                                Icon(Icons.Outlined.AccountCircle, stringResource(R.string.accounts))
+                                AccountPortrait(model.academic.owner)
                             }
                         }
                     )
@@ -204,8 +224,13 @@ private fun Root(model: CampusModel, destination: String?, consumed: () -> Unit)
                         }
                         state.SaveableStateProvider("${screen.name}:$owner") {
                             when (screen) {
-                                Screen.Today -> TodayPage(model, ::open)
-                                Screen.Courses -> TimetablePage(model)
+                                Screen.Today -> TodayPage(model) { target ->
+                                    if (target == Screen.Activities) {
+                                        state.removeState("${Screen.Activities.name}:${model.activities.owner}")
+                                    }
+                                    open(target)
+                                }
+                                Screen.Courses -> TimetablePage(model, listMode)
                                 Screen.Academic -> AcademicPage(model, ::open)
                                 Screen.Activities -> ActivitiesPage(model, { open(Screen.Record) }) { id ->
                                     activityId = id

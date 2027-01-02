@@ -139,6 +139,17 @@ fun LoginSheet(model: CampusModel, service: Service) {
 }
 
 @Composable
+fun AccountPortrait(owner: String?) {
+    val context = LocalContext.current
+    val file = File(context.noBackupFilesDir, "portrait-$owner.jpg")
+    val image = remember(owner) { if (owner != null && file.exists()) BitmapFactory.decodeFile(file.path) else null }
+    val modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.White)
+    val label = stringResource(R.string.accounts)
+    if (image != null) Image(image.asImageBitmap(), label, modifier, contentScale = ContentScale.Crop)
+    else Image(painterResource(R.drawable.seal), label, modifier)
+}
+
+@Composable
 private fun Avatar(model: CampusModel, owner: String) {
     val context = LocalContext.current
     val file = File(context.noBackupFilesDir, "portrait-$owner.jpg")

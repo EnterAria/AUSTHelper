@@ -137,7 +137,7 @@
     <string name="until">To</string>
     <string name="upcoming">Upcoming exams</string>
     <string name="update_key">Update API key</string>
-    <string name="version">AUST Helper 2.1.0</string>
+    <string name="version">AUST Helper 2.2.0</string>
     <string name="view_courses">View schedule</string>
     <string name="wait_begin">Upcoming</string>
     <string name="wait_enroll">Opens soon</string>
@@ -145,4 +145,14 @@
     <string name="week_view">Week view</string>
     <string name="weighted_gpa">Weighted GPA</string>
     <string name="wrong_code">Scan the attendance code for this activity.</string>
+    <string name="home">Home</string>
+    <string name="day_schedule">Today’s classes</string>
+    <string name="day_hint">Sign in to see classes, rooms and exams.</string>
+    <string name="study_services">Academic services</string>
+    <string name="classes_exams">Classes and exams</string>
+    <string name="study_grades">Study and grades</string>
+    <string name="schedule_title">Class schedule</string>
+    <string name="hours_record">Hours and results</string>
+    <string name="next_day_class">Next class</string>
+    <string name="refresh_schedule">Refresh schedule</string>
 </resources>
