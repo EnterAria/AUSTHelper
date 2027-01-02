@@ -200,6 +200,16 @@ fun ScanButton(model: CampusModel, expected: String?, style: ScanStyle = ScanSty
 
 @Composable
 fun ActivityDetailPage(model: CampusModel, id: String) {
+    Load(model, id to model.activityRevision, Service.Activities, guest = true, fetch = {
+        model.activityRequest(guest = true) { it.detail(id) }
+    }) { activity ->
+        ActivityDetailContent(model, activity)
+    }
+}
+
+@Composable
+internal fun ActivityDetailContent(model: CampusModel, activity: CampusActivity) {
+    val id = activity.id
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var cancel by remember { mutableStateOf<Boolean?>(null) }
@@ -207,95 +217,91 @@ fun ActivityDetailPage(model: CampusModel, id: String) {
     var busy by remember { mutableStateOf(false) }
     var workDialog by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        Load(model, id to model.activityRevision, Service.Activities, guest = true, fetch = {
-            model.activityRequest(guest = true) { it.detail(id) }
-        }) { activity ->
-            val now = LocalNow.current
-            Box(Modifier.weight(1f)) {
-                Page {
-                    Text(activity.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text(stringResource(activity.label) + "   ·   " + stringResource(R.string.hours_value, activity.hours.compact()),
-                        color = MaterialTheme.colorScheme.primary)
-                    Subtle(listOf(activity.category, activity.organizer, activity.address, activity.contact)
-                        .filter { it.isNotEmpty() }.joinToString("\n"))
-                    SectionTitle(R.string.activity_time)
-                    Text(context.interval(activity.start, activity.end))
-                    SectionTitle(R.string.enroll_time)
-                    Text(context.interval(activity.enrollStart, activity.enrollEnd))
-                    val limit = if (activity.limit > 0) " / ${activity.limit}" else ""
-                    Subtle(stringResource(R.string.enrolled) + "   ${activity.count}$limit")
-                    Subtle(activity.rejection)
-                    if (!model.activities.signedIn) {
-                        LoginPrompt(model, Service.Activities)
-                    } else {
-                        if (activity.materialsRequired && activity.application == 0 && activity.status == 5) {
-                            TextButton(onClick = { context.openFile("https://win.9xueqi.com/#/ActivityShow/${activity.id}") }) {
-                                Text(stringResource(R.string.enroll_material))
-                            }
+        val now = LocalNow.current
+        Box(Modifier.weight(1f)) {
+            Page {
+                Text(activity.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(activity.label) + "   ·   " + stringResource(R.string.hours_value, activity.hours.compact()),
+                    color = MaterialTheme.colorScheme.primary)
+                Subtle(listOf(activity.category, activity.organizer, activity.address, activity.contact)
+                    .filter { it.isNotEmpty() }.joinToString("\n"))
+                SectionTitle(R.string.activity_time)
+                Text(context.interval(activity.start, activity.end))
+                SectionTitle(R.string.enroll_time)
+                Text(context.interval(activity.enrollStart, activity.enrollEnd))
+                val limit = if (activity.limit > 0) " / ${activity.limit}" else ""
+                Subtle(stringResource(R.string.enrolled) + "   ${activity.count}$limit")
+                Subtle(activity.rejection)
+                if (!model.activities.signedIn) {
+                    LoginPrompt(model, Service.Activities)
+                } else {
+                    if (activity.materialsRequired && activity.application == 0 && activity.status == 5) {
+                        TextButton(onClick = { context.openFile("https://win.9xueqi.com/#/ActivityShow/${activity.id}") }) {
+                            Text(stringResource(R.string.enroll_material))
                         }
-                        ActivityTools(model, activity) { workDialog = true }
                     }
-                    if (activity.files.isNotEmpty()) {
-                        SectionTitle(R.string.activity_files)
-                        activity.files.forEach { FileRow(it) }
+                    ActivityTools(model, activity) { workDialog = true }
+                }
+                if (activity.files.isNotEmpty()) {
+                    SectionTitle(R.string.activity_files)
+                    activity.files.forEach { FileRow(it) }
+                }
+                if (activity.introduction.isNotBlank()) Text(activity.introduction)
+            }
+        }
+        if (workDialog && model.activities.signedIn && (activity.canSubmit || activity.canViewWork)) {
+            WorkDialog(model, activity) { workDialog = false }
+        }
+        if (model.activities.signedIn && (activity.canEnroll(now) || activity.canCancel(now) || activity.canScan)) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (activity.canEnroll(now)) Button(onClick = { cancel = false }, enabled = !busy) {
+                        Text(stringResource(R.string.enroll))
                     }
-                    if (activity.introduction.isNotBlank()) Text(activity.introduction)
+                    if (activity.canCancel(now)) OutlinedButton(onClick = {
+                        reason = ""
+                        cancel = true
+                    }, enabled = !busy) {
+                        Text(stringResource(R.string.cancel_enroll), color = MaterialTheme.colorScheme.error)
+                    }
+                    if (activity.canScan) ScanButton(model, id)
                 }
             }
-            if (workDialog && model.activities.signedIn && (activity.canSubmit || activity.canViewWork)) {
-                WorkDialog(model, activity) { workDialog = false }
-            }
-            if (model.activities.signedIn && (activity.canEnroll(now) || activity.canCancel(now) || activity.canScan)) {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
-                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (activity.canEnroll(now)) Button(onClick = { cancel = false }, enabled = !busy) {
-                            Text(stringResource(R.string.enroll))
-                        }
-                        if (activity.canCancel(now)) OutlinedButton(onClick = {
-                            reason = ""
-                            cancel = true
-                        }, enabled = !busy) {
-                            Text(stringResource(R.string.cancel_enroll), color = MaterialTheme.colorScheme.error)
-                        }
-                        if (activity.canScan) ScanButton(model, id)
-                    }
-                }
-            }
-            cancel?.let { cancelling ->
-                AlertDialog(onDismissRequest = { cancel = null }, title = { Text(activity.name) },
-                    text = {
-                        if (cancelling && activity.enrolled) {
-                            OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.reason)) })
-                        } else Text(stringResource(if (cancelling) R.string.cancel_enroll else R.string.confirm_enroll))
-                    },
-                    confirmButton = {
-                        TextButton(enabled = !busy && (!cancelling || !activity.enrolled || reason.isNotBlank()), onClick = {
-                            cancel = null
-                            val time = System.currentTimeMillis()
-                            if (busy || !(if (cancelling) activity.canCancel(time) else activity.canEnroll(time))) return@TextButton
-                            busy = true
-                            scope.launch {
-                                try {
-                                    model.activityRequest { it.enroll(activity.id, reason.takeIf { cancelling }) }
-                                    model.activityRevision++
-                                    val message = when {
-                                        !cancelling -> R.string.enroll_sent
-                                        activity.enrolled -> R.string.cancel_sent
-                                        else -> R.string.cancelled
-                                    }
-                                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                                } catch (e: Exception) {
-                                    model.error = context.describe(e)
-                                } finally {
-                                    busy = false
+        }
+        cancel?.let { cancelling ->
+            AlertDialog(onDismissRequest = { cancel = null }, title = { Text(activity.name) },
+                text = {
+                    if (cancelling && activity.enrolled) {
+                        OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.reason)) })
+                    } else Text(stringResource(if (cancelling) R.string.cancel_enroll else R.string.confirm_enroll))
+                },
+                confirmButton = {
+                    TextButton(enabled = !busy && (!cancelling || !activity.enrolled || reason.isNotBlank()), onClick = {
+                        cancel = null
+                        val time = System.currentTimeMillis()
+                        if (busy || !(if (cancelling) activity.canCancel(time) else activity.canEnroll(time))) return@TextButton
+                        busy = true
+                        scope.launch {
+                            try {
+                                model.activityRequest { it.enroll(activity.id, reason.takeIf { cancelling }) }
+                                model.activityRevision++
+                                val message = when {
+                                    !cancelling -> R.string.enroll_sent
+                                    activity.enrolled -> R.string.cancel_sent
+                                    else -> R.string.cancelled
                                 }
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            } catch (e: Exception) {
+                                model.error = context.describe(e)
+                            } finally {
+                                busy = false
                             }
-                        }) { Text(stringResource(if (cancelling) R.string.cancel_enroll else R.string.enroll)) }
-                    },
-                    dismissButton = { TextButton(onClick = { cancel = null }) { Text(stringResource(R.string.back)) } })
-            }
+                        }
+                    }) { Text(stringResource(if (cancelling) R.string.cancel_enroll else R.string.enroll)) }
+                },
+                dismissButton = { TextButton(onClick = { cancel = null }) { Text(stringResource(R.string.back)) } })
         }
     }
 }
