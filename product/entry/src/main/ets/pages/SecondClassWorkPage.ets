@@ -1,3 +1,4 @@
+import { KeyboardAvoidMode } from '@kit.ArkUI'
 import { picker } from '@kit.CoreFileKit'
 import { ScActivityDetail, ScAttachment, ScUpload, scClient } from 'core'
 import { globalContext } from '../entryability/EntryAbility'
@@ -5,8 +6,8 @@ import { indexPathStack } from '../util/ShareData'
 import { openScFile, ScWorkRoute } from '../util/SecondClassShare'
 import { showToast } from '../util/ToolsUtil'
 import { PageDestination } from '../component/PageDestination'
-import { SecondClassActionList } from '../component/SecondClassActionList'
-import { controlMaterial, listCardMod, pageBodyMod } from '../component/LightStyles'
+import { ScActionButton, SecondClassActionList } from '../component/SecondClassActionList'
+import { listCardMod, pageBodyMod } from '../component/LightStyles'
 import { ScLoading } from '../component/SecondClassLoading'
 
 @Builder
@@ -20,6 +21,7 @@ struct SecondClassWorkPage {
   private session = scClient.session
   private active: boolean = true
   private visible: boolean = false
+  private keyboardMode: KeyboardAvoidMode | undefined = undefined
   @Local private detail: ScActivityDetail = new ScActivityDetail()
   @Local private text: string = ''
   @Local private files: ScAttachment[] = []
@@ -31,6 +33,14 @@ struct SecondClassWorkPage {
 
   aboutToDisappear(): void {
     this.active = false
+    this.restoreKeyboardMode()
+  }
+
+  private restoreKeyboardMode(): void {
+    if (this.keyboardMode !== undefined) {
+      this.getUIContext().setKeyboardAvoidMode(this.keyboardMode)
+      this.keyboardMode = undefined
+    }
   }
 
   private async load(): Promise<void> {
@@ -150,27 +160,24 @@ struct SecondClassWorkPage {
       LoadingProgress().size({ width: 40, height: 40 })
     } else {
       if (this.editing) {
-        Button($r('app.string.sc_work_add'), { type: ButtonType.Capsule })
-          .layoutWeight(1).height(48)
-          .buttonStyle(ButtonStyleMode.NORMAL)
-          .fontColor($r('app.color.main_color'))
-          .systemMaterial(controlMaterial())
-          .enabled(this.files.length + this.uploads.length < 9)
-          .onClick(() => this.pick())
+        ScActionButton({
+          label: $r('app.string.sc_work_add'),
+          secondaryColor: $r('app.color.main_color'),
+          canPress: this.files.length + this.uploads.length < 9,
+          action: () => this.pick()
+        }).layoutWeight(1)
       }
-      Button(this.editing ? $r('app.string.sc_work_submit') : $r('app.string.sc_work_edit'), { type: ButtonType.Capsule })
-        .layoutWeight(1).height(48)
-        .buttonStyle(ButtonStyleMode.EMPHASIZED)
-        .fontColor(Color.White)
-        .systemMaterial(controlMaterial(true))
-        .enabled(!this.editing || (this.text.trim().length > 0 && this.text.length <= 300))
-        .onClick(() => {
+      ScActionButton({
+        label: this.editing ? $r('app.string.sc_work_submit') : $r('app.string.sc_work_edit'),
+        canPress: !this.editing || (this.text.trim().length > 0 && this.text.length <= 300),
+        action: () => {
           if (this.editing) {
             this.confirm()
           } else {
             this.editing = true
           }
-        })
+        }
+      }).layoutWeight(1)
     }
   }
 
@@ -215,9 +222,13 @@ struct SecondClassWorkPage {
       title: $r('app.string.sc_work'),
       onShown: () => {
         this.visible = true
+        const ui = this.getUIContext()
+        this.keyboardMode = this.keyboardMode ?? ui.getKeyboardAvoidMode()
+        ui.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE)
       },
       onHidden: () => {
         this.visible = false
+        this.restoreKeyboardMode()
       },
       onReady: (context: NavDestinationContext) => {
         const route = context.pathInfo.param as ScWorkRoute | undefined

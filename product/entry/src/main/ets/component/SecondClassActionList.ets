@@ -1,9 +1,29 @@
 import { pageStartOffset } from './PageDestination'
-import { pageEndOffset } from './LightStyles'
+import { controlMaterial, pageEndOffset } from './LightStyles'
 
 const ACTION_HEIGHT = 48
 const ACTION_GAP = 10
 const CONTENT_GAP = 16
+
+@ComponentV2
+export struct ScActionButton {
+  @Param @Require label: Resource
+  @Param secondaryColor: Resource | undefined = undefined
+  @Param canPress: boolean = true
+  @Event action: () => void = () => {}
+
+  build() {
+    Button(this.label, { type: ButtonType.Capsule })
+      .width('100%').height(ACTION_HEIGHT)
+      .buttonStyle(this.secondaryColor ? ButtonStyleMode.NORMAL : ButtonStyleMode.EMPHASIZED)
+      .fontColor(this.secondaryColor ?? Color.White)
+      .backgroundColor(this.secondaryColor ? $r('app.color.card_back_color') : $r('app.color.selected_material_tint'))
+      .shadow(ShadowStyle.OUTER_DEFAULT_MD)
+      .systemMaterial(controlMaterial(!this.secondaryColor))
+      .enabled(this.canPress)
+      .onClick(() => this.action())
+  }
+}
 
 @ComponentV2
 export struct SecondClassActionList {
