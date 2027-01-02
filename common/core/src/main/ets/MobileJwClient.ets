@@ -174,14 +174,11 @@ export class MobileJwClient {
   }
 
   needsLoginKey(): boolean {
-    return MOBILE_JW_DEFAULT_SECRET.length === 0;
+    return false;
   }
 
   async login(account: string, password: string, inputKey: string = ''): Promise<MobileJwSession | undefined> {
     const key = MOBILE_JW_DEFAULT_SECRET || inputKey.trim();
-    if (key.length === 0) {
-      return undefined;
-    }
     const params: MobileJwParam[] = [
       new MobileJwParam('user_code', account),
       new MobileJwParam('passwd', this.base64Encode(password))

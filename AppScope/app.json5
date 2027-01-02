@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.nanqiao.aust.helper",
     "vendor": "nanqiao",
-    "versionCode": 2020700,
-    "versionName": "2.2.7",
+    "versionCode": 2020800,
+    "versionName": "2.2.8",
     "icon": "$media:layered_image",
     "label": "$string:EntryAbility_label"
   }
