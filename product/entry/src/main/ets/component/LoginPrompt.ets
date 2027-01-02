@@ -1,3 +1,5 @@
+import { primaryGlass } from './LightStyles'
+
 @ComponentV2
 export struct LoginPrompt {
   @Param title: Resource = $r('app.string.home_login_title')
@@ -21,8 +23,8 @@ export struct LoginPrompt {
         .fontSize(16).fontColor($r('app.color.text_color'))
         .textAlign(TextAlign.Center).constraintSize({ maxWidth: 288 })
       Button($r('app.string.login'))
-        .fontSize(16).fontColor(Color.White).backgroundColor($r('app.color.agenda_surface'))
-        .constraintSize({ minWidth: 144, minHeight: 46 })
+        .fontSize(16).attributeModifier(primaryGlass)
+        .constraintSize({ minWidth: 168, minHeight: 48 })
         .onClick(() => this.onLogin())
     }
     .width('100%')

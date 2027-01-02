@@ -6,7 +6,9 @@ import { ScActivitySummary } from '../component/ScActivitySummary'
 import { PageDestination } from '../component/PageDestination'
 import { ScActionButton, SecondClassActionList } from '../component/SecondClassActionList'
 import { ScLoading } from '../component/SecondClassLoading'
-import { controlMaterial, floatingMaterial, listCardMod, pageBodyMod } from '../component/LightStyles'
+import {
+  destructiveGlass, floatingMaterial, listCardMod, pageBodyMod, primaryGlass, secondaryGlass
+} from '../component/LightStyles'
 
 @Builder
 export function secondClassActivityDetailBuilder() {
@@ -305,8 +307,7 @@ struct SecondClassActivityDetailPage {
       if (this.canOpenWork()) {
         Button(this.detail.isPostHomework ? $r('app.string.sc_work_view') : $r('app.string.sc_work_submit'))
           .width('100%').height(44)
-          .buttonStyle(ButtonStyleMode.NORMAL)
-          .fontColor($r('app.color.main_color'))
+          .attributeModifier(primaryGlass)
           .onClick(() => this.openWork())
       }
       if (this.detail.attendanceType > 0) {
@@ -323,7 +324,9 @@ struct SecondClassActivityDetailPage {
           if (this.historyLoading) {
             LoadingProgress().size({ width: 24, height: 24 })
           } else if (this.historyError) {
-            Button($r('app.string.retry')).onClick(() => this.history())
+            Button($r('app.string.retry'))
+              .attributeModifier(secondaryGlass)
+              .onClick(() => this.history())
           } else if (!this.attendance.length) {
             Text($r('app.string.sc_no_attendance')).fontColor($r('sys.color.font_secondary')).fontSize(14)
           } else {
@@ -360,7 +363,8 @@ struct SecondClassActivityDetailPage {
             LoadingProgress().size({ width: 24, height: 24 })
           } else if (this.noticeError || this.hasMore) {
             Button(this.noticeError ? $r('app.string.retry') : $r('app.string.sc_more'))
-              .buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.moreNotices())
+              .attributeModifier(secondaryGlass)
+              .onClick(() => this.moreNotices())
           } else if (!this.notices.length) {
             Text($r('app.string.sc_no_notices')).fontColor($r('sys.color.font_secondary')).fontSize(14)
           }
@@ -394,14 +398,13 @@ struct SecondClassActivityDetailPage {
       Row({ space: 12 }) {
         Button($r('app.string.cancel'))
           .layoutWeight(1).height(44)
-          .buttonStyle(ButtonStyleMode.NORMAL)
+          .attributeModifier(secondaryGlass)
           .onClick(() => {
             this.cancelDialogVisible = false
           })
         Button($r('app.string.second_class_cancel_enroll'))
           .layoutWeight(1).height(44)
-          .buttonStyle(ButtonStyleMode.NORMAL)
-          .fontColor($r('app.color.activity_destructive'))
+          .attributeModifier(destructiveGlass)
           .enabled(!scEnrolled(this.detail) || this.cancelReason.trim().length > 0)
           .onClick(() => this.updateEnrollment(true))
       }.width('100%').enabled(!this.operating)
@@ -423,7 +426,7 @@ struct SecondClassActivityDetailPage {
       if (this.canCancel()) {
         ScActionButton({
           label: $r('app.string.second_class_cancel_enroll'),
-          secondaryColor: $r('app.color.activity_destructive'),
+          appearance: destructiveGlass,
           action: () => {
             this.cancelReason = ''
             this.cancelDialogVisible = true
@@ -504,9 +507,7 @@ struct SecondClassActivityDetailPage {
           Column({ space: 16 }) {
             Text($r('app.string.acquisition_failed')).fontSize(16)
             Button(this.loggedIn ? $r('app.string.retry') : $r('app.string.second_class_login_title'))
-              .buttonStyle(ButtonStyleMode.NORMAL)
-              .systemMaterial(controlMaterial())
-              .fontColor($r('app.color.main_color'))
+              .attributeModifier(secondaryGlass)
               .onClick(() => {
                 if (this.loggedIn) {
                   this.reload()

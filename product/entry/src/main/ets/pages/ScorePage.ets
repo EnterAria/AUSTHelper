@@ -1,7 +1,9 @@
 import { ScoreItem, ScoreGroup, network, userData } from 'core'
 import { LengthUnit, SymbolGlyphModifier } from "@kit.ArkUI"
 import { globalContext } from "../entryability/EntryAbility"
-import { controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import {
+  controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, secondaryGlass
+} from '../component/LightStyles'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { SettingsClickItem } from './SettingsPage'
 import { image } from '@kit.ImageKit'
@@ -202,7 +204,9 @@ struct ScorePage {
           LoadingProgress().size({ width: 48, height: 48 })
         } else if (this.isFail && this.scoreList.length === 0) {
           Text($r('app.string.acquisition_failed')).fontSize(18)
-          Button($r('app.string.retry')).onClick(() => this.loadScores())
+          Button($r('app.string.retry'))
+            .attributeModifier(secondaryGlass)
+            .onClick(() => this.loadScores())
         } else if (this.scoreList.length === 0) {
           Text($r('app.string.score_empty')).fontSize(18).opacity(0.75)
         } else {
@@ -211,7 +215,9 @@ struct ScorePage {
           } else if (this.isFail) {
             Row({ space: 10 }) {
               Text($r('app.string.acquisition_failed')).fontSize(14)
-              Button($r('app.string.retry')).fontSize(14).onClick(() => this.loadScores())
+              Button($r('app.string.retry')).fontSize(14)
+                .attributeModifier(secondaryGlass)
+                .onClick(() => this.loadScores())
             }
           }
           if (this.results.count > 0) {

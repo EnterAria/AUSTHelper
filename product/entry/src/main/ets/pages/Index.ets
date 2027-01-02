@@ -10,7 +10,9 @@ import { getCurrentWeekdayText, showToast } from '../util/ToolsUtil'
 import { indexNavigation, indexPathStack } from '../util/ShareData'
 import { keepIgnoredLessons, lessonTimeTable, validLessonData } from '../util/LessonSchedule'
 import { windowsUtil } from '../util/WindowsUtil'
-import { agendaMod, austTheme, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, riseIn } from '../component/LightStyles'
+import {
+  agendaGlass, agendaMod, austTheme, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, riseIn, secondaryGlass
+} from '../component/LightStyles'
 import {
   CampusIcon, CampusPage, CampusRow, CampusSection, CampusTab, CampusTint, TAB_HEIGHT, TAB_MARGIN, tabStyle
 } from '../component/CampusLayout'
@@ -60,7 +62,7 @@ struct AgendaAction {
         SymbolGlyph($r('sys.symbol.arrow_right')).fontSize(17).fontColor([$r('app.color.campus_end')])
       }
     }
-    .backgroundColor(Color.White)
+    .attributeModifier(agendaGlass)
     .constraintSize({ minHeight: 46 })
     .padding({ left: 20, right: 20 })
     .accessibilityText(this.label)
@@ -647,7 +649,9 @@ struct Dashboard {
         Row({ space: 8 }) {
           SymbolGlyph($r('sys.symbol.wifi_slash')).fontSize(18).fontColor([$r('app.color.text_color')])
           Text($r('app.string.home_offline')).fontSize(14).layoutWeight(1)
-          Button($r('app.string.retry')).height(36).onClick(() => this.refresh())
+          Button($r('app.string.retry')).height(36)
+            .attributeModifier(secondaryGlass)
+            .onClick(() => this.refresh())
         }.width('100%')
       }
       if (this.classes.length > 1) {

@@ -1,15 +1,19 @@
 {
   "color": [
     {
-      "name": "sc_glass_surface",
+      "name": "glass_on_blue",
+      "value": "#BFFFFFFF"
+    },
+    {
+      "name": "glass_surface",
       "value": "#72182231"
     },
     {
-      "name": "sc_glass_accent",
+      "name": "glass_accent",
       "value": "#78315B96"
     },
     {
-      "name": "sc_glass_rim",
+      "name": "glass_rim",
       "value": "#57FFFFFF"
     },
     {

@@ -7,7 +7,7 @@ import { indexPathStack } from '../util/ShareData'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { preferencesUtil } from "preference"
 import { globalContext } from "../entryability/EntryAbility"
-import { riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { listCardMod, pageBodyMod, pageEndOffset, riseIn, secondaryGlass } from '../component/LightStyles'
 import { LoginPrompt } from '../component/LoginPrompt'
 import { austLogger } from 'austlogger'
 
@@ -395,7 +395,9 @@ struct ExamPage {
             Text(this.schedule.length > 0 ? $r('app.string.exam_cached') : $r('app.string.acquisition_failed'))
               .fontSize(15)
               .layoutWeight(1)
-            Button($r('app.string.retry')).onClick(() => this.getData())
+            Button($r('app.string.retry'))
+              .attributeModifier(secondaryGlass)
+              .onClick(() => this.getData())
           }.padding(12).attributeModifier(listCardMod)
         } else if (this.schedule.length === 0) {
           Text($r('app.string.not_exam')).fontSize(18).opacity(0.75)

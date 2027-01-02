@@ -7,7 +7,7 @@ import { openScFile, ScWorkRoute } from '../util/SecondClassShare'
 import { showToast } from '../util/ToolsUtil'
 import { PageDestination } from '../component/PageDestination'
 import { ScActionButton, SecondClassActionList } from '../component/SecondClassActionList'
-import { listCardMod, pageBodyMod } from '../component/LightStyles'
+import { destructiveGlass, listCardMod, pageBodyMod, secondaryGlass } from '../component/LightStyles'
 import { ScLoading } from '../component/SecondClassLoading'
 
 @Builder
@@ -141,7 +141,8 @@ struct SecondClassWorkPage {
         })
       if (this.editing) {
         Button($r('app.string.sc_work_remove'))
-          .buttonStyle(ButtonStyleMode.TEXTUAL).fontColor($r('app.color.activity_destructive')).fontSize(14)
+          .attributeModifier(destructiveGlass).fontSize(14)
+          .constraintSize({ maxWidth: '48%', minHeight: 36 })
           .enabled(!this.busy)
           .onClick(() => {
             if (url) {
@@ -162,7 +163,7 @@ struct SecondClassWorkPage {
       if (this.editing) {
         ScActionButton({
           label: $r('app.string.sc_work_add'),
-          secondaryColor: $r('app.color.main_color'),
+          appearance: secondaryGlass,
           canPress: this.files.length + this.uploads.length < 9,
           action: () => this.pick()
         })
@@ -244,7 +245,9 @@ struct SecondClassWorkPage {
           ScLoading()
         } else if (this.failed) {
           Text($r('app.string.acquisition_failed')).margin(12)
-          Button($r('app.string.retry')).onClick(() => this.load())
+          Button($r('app.string.retry'))
+            .attributeModifier(secondaryGlass)
+            .onClick(() => this.load())
         } else {
           SecondClassActionList({
             actions: (): void => this.workActions(),

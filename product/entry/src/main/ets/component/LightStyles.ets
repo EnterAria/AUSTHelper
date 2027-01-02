@@ -67,14 +67,42 @@ export function floatingMaterial(): uiMaterial.ImmersiveMaterial {
   return new uiMaterial.ImmersiveMaterial({})
 }
 
-// 可操作控件启用系统形变与按压光效，选中态使用学校蓝透色。
-export function controlMaterial(selected: boolean = false): uiMaterial.ImmersiveMaterial {
+// 可操作控件启用系统形变与按压光效，传入与控件背景相同的透色。
+export function controlMaterial(tint: ResourceColor = Color.Transparent): uiMaterial.ImmersiveMaterial {
   return new uiMaterial.ImmersiveMaterial({
     interactive: true,
     lightEffect: { color: $r('app.color.control_light') },
-    materialColor: selected ? $r('app.color.selected_material_tint') : Color.Transparent
+    materialColor: tint
   })
 }
+
+// 系统材质接管光感交互。控件自身提供透色模糊，兼顾未渲染材质的页面。
+@ObservedV2
+export class GlassButtonModifier implements AttributeModifier<ButtonAttribute> {
+  private readonly tint: Resource
+  private readonly foreground: Resource
+
+  constructor(tint: Resource, foreground: Resource = $r('app.color.main_color')) {
+    this.tint = tint
+    this.foreground = foreground
+  }
+
+  applyNormalAttribute(button: ButtonAttribute): void {
+    button.type(ButtonType.Capsule)
+      .buttonStyle(ButtonStyleMode.NORMAL)
+      .fontColor(this.foreground)
+      .backgroundColor(Color.Transparent)
+      .backgroundEffect({ radius: 18, saturation: 1.6, color: this.tint })
+      .border({ width: 0.85, color: $r('app.color.glass_rim') })
+      .shadow(ShadowStyle.OUTER_DEFAULT_SM)
+      .systemMaterial(controlMaterial(this.tint))
+  }
+}
+
+export const primaryGlass = new GlassButtonModifier($r('app.color.glass_accent'))
+export const secondaryGlass = new GlassButtonModifier($r('app.color.glass_surface'))
+export const destructiveGlass = new GlassButtonModifier($r('app.color.glass_surface'), $r('app.color.activity_destructive'))
+export const agendaGlass = new GlassButtonModifier($r('app.color.glass_on_blue'), $r('app.color.campus_end'))
 
 // 内容入场:淡入 + 上滑(原生摩擦曲线)
 export function riseIn(): TransitionEffect {

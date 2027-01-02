@@ -2,7 +2,7 @@ import { ScAchievementDetail, ScAchievementTag, ScTranscriptItem, ScUserInfo, sc
 import { AvatarState, avatarState } from '../util/Avatar'
 import { formatScHours } from '../util/SecondClassShare'
 import { indexPathStack } from '../util/ShareData'
-import { agendaMod, controlMaterial, listCardMod, pageEndOffset } from './LightStyles'
+import { agendaMod, listCardMod, pageEndOffset, secondaryGlass } from './LightStyles'
 import { pageStartOffset } from './PageDestination'
 import { SchoolSeal } from './SchoolSeal'
 import { ScLoading } from './SecondClassLoading'
@@ -163,8 +163,7 @@ export struct ScRecord {
             SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([$r('app.color.main_color')])
           }
         }
-        .buttonStyle(ButtonStyleMode.NORMAL)
-        .systemMaterial(controlMaterial())
+        .attributeModifier(secondaryGlass)
         .padding({ left: 14, right: 12 })
         .constraintSize({ maxWidth: '50%', minHeight: 38 })
         .onClick(() => indexPathStack.pushPathByName('secondClassScorePage', this.report))
@@ -250,9 +249,8 @@ export struct ScRecord {
           ListItem() {
             Row({ space: 16 }) {
               Text($r('app.string.acquisition_failed')).fontSize(15)
-              Button($r('app.string.retry')).fontColor($r('app.color.main_color'))
-                .buttonStyle(ButtonStyleMode.NORMAL)
-                .systemMaterial(controlMaterial())
+              Button($r('app.string.retry'))
+                .attributeModifier(secondaryGlass)
                 .onClick(() => this.reload())
             }.width('100%').justifyContent(FlexAlign.Center).padding(12)
           }

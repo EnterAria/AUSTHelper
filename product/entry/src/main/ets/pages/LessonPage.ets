@@ -12,7 +12,7 @@ import {
   keepIgnoredLessons, lessonDate, lessonKey, lessonTimeTable, lessonWeeks, validLessonData
 } from '../util/LessonSchedule'
 import { globalContext } from '../entryability/EntryAbility'
-import { controlMaterial, floatingMaterial, pageBodyMod, pageEndOffset, riseIn } from '../component/LightStyles'
+import { floatingMaterial, pageBodyMod, pageEndOffset, riseIn, secondaryGlass } from '../component/LightStyles'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { TAB_CLEARANCE } from '../component/CampusLayout'
 import { LoginPrompt } from '../component/LoginPrompt'
@@ -315,8 +315,7 @@ export struct LessonPage {
             SymbolGlyph($r('sys.symbol.chevron_left')).fontSize(18).fontColor([$r('app.color.text_color')])
           }
           .size({ width: 40, height: 40 })
-          .buttonStyle(ButtonStyleMode.NORMAL)
-          .systemMaterial(controlMaterial())
+          .attributeModifier(secondaryGlass)
           .enabled(this.currentPage > 0)
           .accessibilityText($r('app.string.campus_previous_week'))
           .onClick(() => this.controller.changeIndex(this.currentPage - 1, true))
@@ -327,8 +326,7 @@ export struct LessonPage {
               SymbolGlyph($r('sys.symbol.chevron_down')).fontSize(12).fontColor([$r('app.color.text_color')])
             }
           }
-          .buttonStyle(ButtonStyleMode.NORMAL)
-          .systemMaterial(controlMaterial())
+          .attributeModifier(secondaryGlass)
           .padding({ left: 18, right: 18 }).height(40)
           .accessibilityText(this.weekLabel(this.currentPage + 1))
           .onClick(() => this.selectWeek())
@@ -336,8 +334,7 @@ export struct LessonPage {
             SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(18).fontColor([$r('app.color.text_color')])
           }
           .size({ width: 40, height: 40 })
-          .buttonStyle(ButtonStyleMode.NORMAL)
-          .systemMaterial(controlMaterial())
+          .attributeModifier(secondaryGlass)
           .enabled(this.currentPage + 1 < this.lazyTables.totalCount())
           .accessibilityText($r('app.string.campus_next_week'))
           .onClick(() => this.controller.changeIndex(this.currentPage + 1, true))
@@ -602,7 +599,9 @@ export struct LessonPage {
         } else {
           Column({ space: 16 }) {
             Text($r('app.string.acquisition_failed')).fontSize(18).fontWeight(FontWeight.Medium)
-            Button($r('app.string.retry')).onClick(() => this.getData())
+            Button($r('app.string.retry'))
+              .attributeModifier(secondaryGlass)
+              .onClick(() => this.getData())
           }.transition(riseIn())
         }
       }
