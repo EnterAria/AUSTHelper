@@ -125,6 +125,7 @@ struct TodayView: View {
                 Button { model.showSquare() } label: {
                     CampusRow(title: "活动广场", symbol: "safari.fill", color: .blue)
                 }
+                .accessibilityIdentifier("open-activity-square")
                 Divider().padding(.leading, 66)
                 NavigationLink {
                     ActivityRecordView().id(model.activities.owner)

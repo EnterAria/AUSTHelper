@@ -81,6 +81,9 @@ if [[ -n "$device_id" ]]; then
         exit 1
     fi
     xcrun simctl terminate "$device_id" "$bundle"
+    xcodebuild -project AUSTHelper.xcodeproj -scheme NavigationUITests -configuration Debug \
+        -derivedDataPath "$PWD/build/DerivedData" -destination "platform=iOS Simulator,id=$device_id" \
+        -parallel-testing-enabled NO COMPILER_INDEX_STORE_ENABLE=NO test
     # Verify the configured login form with a placeholder in the simulator only.
     plutil -replace AUSTMobileJwKey -string "sample" "$sim/Info.plist"
     xcrun simctl install "$device_id" "$sim"

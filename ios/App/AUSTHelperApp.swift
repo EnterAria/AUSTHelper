@@ -22,6 +22,7 @@ private struct RootView: View {
     @Environment(CampusModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var studyPath: [StudyRoute] = []
+    @State private var activityPath: [ActivityRoute] = []
 
     var body: some View {
         @Bindable var model = model
@@ -37,10 +38,12 @@ private struct RootView: View {
                     .navigationDestination(for: StudyRoute.self) { $0.destination }
             }
             .tabItem { Label("教务", systemImage: "graduationcap.fill") }.tag(CampusTab.study)
-            NavigationStack { ActivitiesView() }
-                .id(model.squareRequest)
-                .id(model.activities.owner)
-                .tabItem { Label("二课", systemImage: "person.2.fill") }.tag(CampusTab.activities)
+            NavigationStack(path: $activityPath) {
+                ActivitiesView()
+                    .id(model.activities.owner)
+                    .navigationDestination(for: ActivityRoute.self) { $0.destination }
+            }
+            .tabItem { Label("二课", systemImage: "person.2.fill") }.tag(CampusTab.activities)
             NavigationStack { AccountView() }
                 .id(model.academic.owner)
                 .tabItem { Label("我的", systemImage: "person.crop.circle") }.tag(CampusTab.account)
@@ -48,6 +51,8 @@ private struct RootView: View {
         .campusTabStyle(reduceMotion: reduceMotion)
         .onChange(of: model.academic.owner) { studyPath = [] }
         .onChange(of: model.studyRequest) { studyPath = [] }
+        .onChange(of: model.activities.owner) { activityPath = [] }
+        .onChange(of: model.squareRequest) { activityPath = [] }
         .onOpenURL(perform: open)
         #if DEBUG && targetEnvironment(simulator)
         .task {
@@ -57,7 +62,10 @@ private struct RootView: View {
             switch url.host {
             case "login": model.login = .academic
             case "study": model.tab = .study
-            case "activities", "activity-detail", "activity-work": model.tab = .activities
+            case "activities": model.tab = .activities
+            case "activity-detail", "activity-work":
+                model.tab = .activities
+                activityPath = [.detail("preview")]
             case "account": model.tab = .account
             default: open(url)
             }

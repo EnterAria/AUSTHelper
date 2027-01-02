@@ -1,7 +1,28 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum ActivityRoute: Hashable {
+    case record
+    case detail(String)
+    case notices(String)
+    case attendance(String)
+
+    @ViewBuilder var destination: some View {
+        switch self {
+        case .record: ActivityRecordView()
+        case .detail(let id): ActivityDetailView(id: id)
+        case .notices(let id): ActivityUpdates(id: id, history: false)
+        case .attendance(let id): ActivityUpdates(id: id, history: true)
+        }
+    }
+}
+
 struct ActivitiesView: View {
+    private struct Selection: Equatable {
+        let filter: ActivityFilter
+        let revision: Int
+    }
+
     @Environment(CampusModel.self) private var model
     @State private var filter = ActivityFilter()
     @State private var query = ""
@@ -12,32 +33,27 @@ struct ActivitiesView: View {
     @State private var failure: String?
     @State private var request = UUID()
     @State private var scan = false
+    @State private var loaded: Selection?
+    private var selection: Selection { Selection(filter: filter, revision: model.activityRevision) }
+
+    private var showsList: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"] == "austhelper://activity-list" { return true }
+        #endif
+        return model.activities.signedIn
+    }
 
     var body: some View {
         Group {
-            #if DEBUG && targetEnvironment(simulator)
-            let preview = ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"]
-            if preview == "austhelper://activity-detail" || preview == "austhelper://activity-work" {
-                ActivityDetailView(id: "preview")
-            } else {
-                activityList
-            }
-            #else
-            activityList
-            #endif
-        }
-    }
-
-    private var activityList: some View {
-        Group {
-            if !model.activities.signedIn {
+            if !showsList {
                 SignInPrompt(service: .activities)
             } else {
                 List {
                     Section {
-                        NavigationLink { ActivityRecordView() } label: {
+                        NavigationLink(value: ActivityRoute.record) {
                             Label("学时与二课成绩", systemImage: "medal.fill")
                         }
+                        .accessibilityIdentifier("activity-record")
                     }
                     Section {
                         Picker("活动范围", selection: $filter.scope) {
@@ -87,9 +103,11 @@ struct ActivitiesView: View {
                         }
                     }
                     ForEach(items) { item in
-                        NavigationLink { ActivityDetailView(id: item.id) } label: {
-                            ActivityLabel(item: item)
+                        NavigationLink(value: ActivityRoute.detail(item.id)) {
+                            ActivityLabel(item: item).frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
+                        .accessibilityIdentifier("activity-\(item.id)")
                     }
                     if let failure {
                         RetryView(error: failure) { await load(page: nextPage) }
@@ -103,11 +121,16 @@ struct ActivitiesView: View {
                     }
                 }
                 .refreshable { await load(page: 1) }
-                .task(id: filter) { await load(page: 1) }
-                .onChange(of: model.activityRevision) { Task { await load(page: 1) } }
+                .task(id: selection) {
+                    if loaded != selection { await load(page: 1) }
+                }
             }
         }
         .campusPage("第二课堂")
+        .onChange(of: model.squareRequest) {
+            query = ""
+            filter = ActivityFilter()
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -123,20 +146,34 @@ struct ActivitiesView: View {
         guard page == 1 || !loading else { return }
         let id = UUID()
         request = id
-        let selection = filter
+        let requested = selection
         loading = true
         failure = nil
         if page == 1 {
-            items = []
+            if loaded?.filter != filter {
+                items = []
+                loaded = nil
+            }
             nextPage = 1
             more = false
         }
         defer { if id == request { loading = false } }
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"] == "austhelper://activity-list" {
+            items = [Activity(Record(["id": "preview", "name": "校园文化艺术节", "hours": 5, "status": 5]))].compactMap { $0 }
+            loaded = requested
+            return
+        }
+        #endif
         do {
             let result = try await model.activities.perform {
-                try await ActivityAPI(token: $0.token).activities(selection, page: page)
+                try await ActivityAPI(token: $0.token).activities(requested.filter, page: page)
             }
-            guard id == request, selection == filter else { return }
+            guard id == request, requested == selection, !Task.isCancelled else { return }
+            if page == 1 {
+                items = []
+                loaded = requested
+            }
             var seen = Set(items.map(\.id))
             let added = result.items.filter { seen.insert($0.id).inserted }
             items += added
@@ -174,7 +211,7 @@ private extension View {
     func previewActivityEnd(_ id: String) -> some View {
         ScrollViewReader { reader in
             self.task {
-                guard id == "preview" else { return }
+                guard id == "preview", ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"] != "austhelper://activity-list" else { return }
                 try? await Task.sleep(for: .milliseconds(600))
                 reader.scrollTo("activity-intro", anchor: .bottom)
             }
@@ -365,11 +402,12 @@ private struct ActivityDetailView: View {
                 }
             }
             if showMemberActions {
-                NavigationLink { ActivityUpdates(id: id, history: false) } label: {
+                NavigationLink(value: ActivityRoute.notices(id)) {
                     Label("活动公告", systemImage: "megaphone")
                 }
+                .accessibilityIdentifier("activity-notices")
                 if activity.enrolled && activity.attendance != 4 {
-                    NavigationLink { ActivityUpdates(id: id, history: true) } label: {
+                    NavigationLink(value: ActivityRoute.attendance(id)) {
                         Label("我的签到记录", systemImage: "clock.arrow.circlepath")
                     }
                 }

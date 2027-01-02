@@ -14,6 +14,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		A05700000000000000000061 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A05700000000000000000050;
+			proxyType = 1;
+			remoteGlobalIDString = A05700000000000000000040;
+			remoteInfo = AUSTHelper;
+		};
 		A05700000000000000000034 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A05700000000000000000050 /* Project object */;
@@ -36,6 +43,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A05700000000000000000062 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			path = NavigationUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 		A05700000000000000000005 /* AUSTHelper.app */ = {
 			isa = PBXFileReference;
 			explicitFileType = wrapper.application;
@@ -53,6 +66,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		A05700000000000000000063 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NavigationUITests;
+			sourceTree = "<group>";
+		};
 		A05700000000000000000001 /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = App;
@@ -96,6 +114,7 @@
 			children = (
 				A05700000000000000000005 /* AUSTHelper.app */,
 				A05700000000000000000006 /* StudyWidgets.appex */,
+				A05700000000000000000062 /* NavigationUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -107,6 +126,7 @@
 				A05700000000000000000002 /* Core */,
 				A05700000000000000000003 /* Shared */,
 				A05700000000000000000004 /* Widgets */,
+				A05700000000000000000063 /* NavigationUITests */,
 				A05700000000000000000008 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -114,6 +134,18 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A05700000000000000000060 /* NavigationUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A05700000000000000000064;
+			buildPhases = (A05700000000000000000065, );
+			buildRules = ();
+			dependencies = (A05700000000000000000066, );
+			fileSystemSynchronizedGroups = (A05700000000000000000063, );
+			name = NavigationUITests;
+			productName = NavigationUITests;
+			productReference = A05700000000000000000062;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		A05700000000000000000030 /* StudyWidgets */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A05700000000000000000015 /* Build configuration list for StudyWidgets */;
@@ -178,6 +210,7 @@
 			targets = (
 				A05700000000000000000040 /* AUSTHelper */,
 				A05700000000000000000030 /* StudyWidgets */,
+				A05700000000000000000060 /* NavigationUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -218,6 +251,12 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A05700000000000000000065 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A05700000000000000000031 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -233,6 +272,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A05700000000000000000066 = {
+			isa = PBXTargetDependency;
+			target = A05700000000000000000040;
+			targetProxy = A05700000000000000000061;
+		};
 		A05700000000000000000035 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A05700000000000000000030 /* StudyWidgets */;
@@ -241,6 +285,28 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		A05700000000000000000067 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(AUST_BUNDLE_ID).navigationtests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = AUSTHelper;
+			};
+			name = Debug;
+		};
+		A05700000000000000000068 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(AUST_BUNDLE_ID).navigationtests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = AUSTHelper;
+			};
+			name = Release;
+		};
 		A05700000000000000000010 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -308,7 +374,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				SDKROOT = "iphoneos";
 				SWIFT_VERSION = "5.0";
-				MARKETING_VERSION = "2.2.6";
+				MARKETING_VERSION = "2.2.7";
 				CURRENT_PROJECT_VERSION = "1";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -333,7 +399,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				SDKROOT = "iphoneos";
 				SWIFT_VERSION = "5.0";
-				MARKETING_VERSION = "2.2.6";
+				MARKETING_VERSION = "2.2.7";
 				CURRENT_PROJECT_VERSION = "1";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -349,6 +415,12 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A05700000000000000000064 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A05700000000000000000067, A05700000000000000000068, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		A05700000000000000000012 /* Build configuration list for AUSTHelper */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
