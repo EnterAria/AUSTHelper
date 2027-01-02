@@ -415,19 +415,17 @@ struct SecondClassActivityDetailPage {
   @Builder
   private actionBar() {
     if (!this.loggedIn) {
-      Button($r('app.string.second_class_login_title'))
-        .layoutWeight(1).height('100%')
+      Button($r('app.string.second_class_login_title'), { type: ButtonType.Capsule })
+        .layoutWeight(1).height(48)
         .buttonStyle(ButtonStyleMode.NORMAL)
-        .backgroundColor(Color.Transparent)
         .systemMaterial(controlMaterial())
         .fontColor($r('app.color.main_color'))
         .onClick(() => this.login())
     } else {
       if (this.canCancel()) {
-        Button($r('app.string.second_class_cancel_enroll'))
-          .layoutWeight(1).height('100%')
+        Button($r('app.string.second_class_cancel_enroll'), { type: ButtonType.Capsule })
+          .layoutWeight(1).height(48)
           .buttonStyle(ButtonStyleMode.NORMAL)
-          .backgroundColor(Color.Transparent)
           .systemMaterial(controlMaterial())
           .fontColor($r('app.color.activity_destructive'))
           .onClick(() => {
@@ -436,10 +434,9 @@ struct SecondClassActivityDetailPage {
           })
       }
       if (this.canScan()) {
-        Button($r('app.string.second_class_scan'))
-          .layoutWeight(1).height('100%')
+        Button($r('app.string.second_class_scan'), { type: ButtonType.Capsule })
+          .layoutWeight(1).height(48)
           .buttonStyle(ButtonStyleMode.NORMAL)
-          .backgroundColor(Color.Transparent)
           .systemMaterial(controlMaterial())
           .fontColor($r('app.color.main_color'))
           .onClick(() => {
@@ -447,10 +444,9 @@ struct SecondClassActivityDetailPage {
             indexPathStack.pushPathByName('secondClassScan', this.detail.id)
           })
       } else if (!this.enrollmentBlock()) {
-        Button($r('app.string.second_class_enroll'))
-          .layoutWeight(1).height('100%')
+        Button($r('app.string.second_class_enroll'), { type: ButtonType.Capsule })
+          .layoutWeight(1).height(48)
           .buttonStyle(ButtonStyleMode.NORMAL)
-          .backgroundColor(Color.Transparent)
           .systemMaterial(controlMaterial())
           .fontColor($r('app.color.main_color'))
           .onClick(() => {

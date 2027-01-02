@@ -150,20 +150,18 @@ struct SecondClassWorkPage {
       LoadingProgress().size({ width: 40, height: 40 })
     } else {
       if (this.editing) {
-        Button($r('app.string.sc_work_add'))
-          .layoutWeight(1).height('100%')
+        Button($r('app.string.sc_work_add'), { type: ButtonType.Capsule })
+          .layoutWeight(1).height(48)
           .buttonStyle(ButtonStyleMode.NORMAL)
           .fontColor($r('app.color.main_color'))
-          .backgroundColor(Color.Transparent)
           .systemMaterial(controlMaterial())
           .enabled(this.files.length + this.uploads.length < 9)
           .onClick(() => this.pick())
       }
-      Button(this.editing ? $r('app.string.sc_work_submit') : $r('app.string.sc_work_edit'))
-        .layoutWeight(1).height('100%')
-        .buttonStyle(ButtonStyleMode.NORMAL)
+      Button(this.editing ? $r('app.string.sc_work_submit') : $r('app.string.sc_work_edit'), { type: ButtonType.Capsule })
+        .layoutWeight(1).height(48)
+        .buttonStyle(ButtonStyleMode.EMPHASIZED)
         .fontColor(Color.White)
-        .backgroundColor($r('app.color.agenda_surface'))
         .systemMaterial(controlMaterial(true))
         .enabled(!this.editing || (this.text.trim().length > 0 && this.text.length <= 300))
         .onClick(() => {
