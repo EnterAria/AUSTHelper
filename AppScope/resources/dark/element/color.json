@@ -1,6 +1,10 @@
 {
   "color": [
     {
+      "name": "activity_destructive",
+      "value": "#FFABA7"
+    },
+    {
       "name": "start_window_background",
       "value": "#10151F"
     },

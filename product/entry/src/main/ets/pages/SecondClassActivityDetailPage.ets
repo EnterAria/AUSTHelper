@@ -381,13 +381,15 @@ struct SecondClassActivityDetailPage {
       Text(this.detail.name)
         .fontSize(16).fontColor($r('app.color.text_color')).fontWeight(FontWeight.Medium)
         .textAlign(TextAlign.Center).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-      TextInput({ placeholder: $r('app.string.second_class_cancel_reason'), text: this.cancelReason })
-        .height(46)
-        .enableAutoFill(false)
-        .enabled(!this.operating)
-        .onChange((value: string) => {
-          this.cancelReason = value
-        })
+      if (scEnrolled(this.detail)) {
+        TextInput({ placeholder: $r('app.string.second_class_cancel_reason'), text: this.cancelReason })
+          .height(46)
+          .enableAutoFill(false)
+          .enabled(!this.operating)
+          .onChange((value: string) => {
+            this.cancelReason = value
+          })
+      }
       Row({ space: 12 }) {
         Button($r('app.string.cancel'))
           .layoutWeight(1).height(44)
@@ -398,7 +400,7 @@ struct SecondClassActivityDetailPage {
         Button($r('app.string.second_class_cancel_enroll'))
           .layoutWeight(1).height(44)
           .buttonStyle(ButtonStyleMode.NORMAL)
-          .fontColor($r('sys.color.warning'))
+          .fontColor($r('app.color.activity_destructive'))
           .enabled(!scEnrolled(this.detail) || this.cancelReason.trim().length > 0)
           .onClick(() => this.updateEnrollment(true))
       }.width('100%').enabled(!this.operating)
@@ -425,7 +427,7 @@ struct SecondClassActivityDetailPage {
             .layoutWeight(1).height(48)
             .buttonStyle(ButtonStyleMode.NORMAL)
             .systemMaterial(controlMaterial())
-            .fontColor($r('sys.color.warning'))
+            .fontColor($r('app.color.activity_destructive'))
             .onClick(() => {
               this.cancelReason = ''
               this.cancelDialogVisible = true
@@ -441,14 +443,20 @@ struct SecondClassActivityDetailPage {
               this.needsRefresh = true
               indexPathStack.pushPathByName('secondClassScan', this.detail.id)
             })
-        } else if (!this.canCancel()) {
-          Button(this.enrollmentBlock() || $r('app.string.second_class_enroll'))
+        } else if (!this.enrollmentBlock()) {
+          Button($r('app.string.second_class_enroll'))
             .layoutWeight(1).height(48)
             .buttonStyle(ButtonStyleMode.NORMAL)
             .systemMaterial(controlMaterial())
-            .fontColor(this.enrollmentBlock() ? $r('sys.color.font_secondary') : $r('app.color.main_color'))
-            .enabled(!this.enrollmentBlock())
-            .onClick(() => this.updateEnrollment(false))
+            .fontColor($r('app.color.main_color'))
+            .onClick(() => {
+              this.getUIContext().showAlertDialog({
+                title: $r('app.string.second_class_enroll'),
+                message: this.detail.name,
+                primaryButton: { value: $r('app.string.cancel'), action: () => {} },
+                secondaryButton: { value: $r('app.string.sure'), action: () => this.updateEnrollment(false) }
+              })
+            })
         }
       }
     }

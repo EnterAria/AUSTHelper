@@ -76,7 +76,8 @@ export struct SecondClassHomePage {
 
   @Computed
   get headerHeight(): number {
-    return ACTION_HEIGHT + SCOPE_HEIGHT + (this.selection === 2 ? 0 : (this.selection === 1 ? this.myFilters.height : this.squareFilters.height))
+    const filters = this.selection === 2 ? this.workFilters : (this.selection === 1 ? this.myFilters : this.squareFilters)
+    return ACTION_HEIGHT + SCOPE_HEIGHT + filters.height
   }
 
   @Builder

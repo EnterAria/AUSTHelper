@@ -18,6 +18,7 @@ struct SecondClassWorkPage {
   private route: ScWorkRoute | undefined = undefined
   private session = scClient.session
   private active: boolean = true
+  private visible: boolean = false
   @Local private detail: ScActivityDetail = new ScActivityDetail()
   @Local private text: string = ''
   @Local private files: ScAttachment[] = []
@@ -100,7 +101,7 @@ struct SecondClassWorkPage {
       const result = await scClient.submitWork(this.detail.id, this.text, this.files, this.uploads)
       if (result.ok) {
         this.route?.onSubmitted()
-        if (this.active) {
+        if (this.active && this.visible) {
           showToast($r('app.string.sc_work_done'))
           indexPathStack.pop()
         }
@@ -129,7 +130,7 @@ struct SecondClassWorkPage {
         })
       if (this.editing) {
         Button($r('app.string.sc_work_remove'))
-          .buttonStyle(ButtonStyleMode.TEXTUAL).fontColor($r('sys.color.warning')).fontSize(14)
+          .buttonStyle(ButtonStyleMode.TEXTUAL).fontColor($r('app.color.activity_destructive')).fontSize(14)
           .enabled(!this.busy)
           .onClick(() => {
             if (url) {
@@ -156,7 +157,7 @@ struct SecondClassWorkPage {
                 this.text = text
               })
             Text(this.text.length + ' / 300').fontSize(13).width('100%').textAlign(TextAlign.End)
-              .fontColor(this.text.length > 300 ? $r('sys.color.warning') : $r('sys.color.font_secondary'))
+              .fontColor(this.text.length > 300 ? $r('app.color.activity_destructive') : $r('sys.color.font_secondary'))
             Text($r('app.string.sc_work_limit')).fontSize(13).fontColor($r('sys.color.font_secondary'))
           } else {
             Text(this.text).fontSize(16).fontColor($r('app.color.text_color')).copyOption(CopyOptions.LocalDevice)
@@ -203,6 +204,12 @@ struct SecondClassWorkPage {
   build() {
     PageDestination({
       title: $r('app.string.sc_work'),
+      onShown: () => {
+        this.visible = true
+      },
+      onHidden: () => {
+        this.visible = false
+      },
       onReady: (context: NavDestinationContext) => {
         const route = context.pathInfo.param as ScWorkRoute | undefined
         if (route instanceof ScWorkRoute) {
