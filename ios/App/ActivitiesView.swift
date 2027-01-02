@@ -67,18 +67,6 @@ struct ActivitiesView: View {
                             filter.search = ""
                             query = ""
                         }
-                        if filter.scope == .square {
-                            HStack {
-                                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                                TextField("搜索活动", text: $query)
-                                    .submitLabel(.search)
-                                    .onSubmit { filter.search = query.trimmed }
-                                    .onChange(of: query) { if query.isEmpty { filter.search = "" } }
-                                if !query.isEmpty {
-                                    Button("搜索") { filter.search = query.trimmed }.buttonStyle(.borderless)
-                                }
-                            }
-                        }
                         if filter.scope != .homework {
                             HStack {
                                 Picker("状态", selection: $filter.status) {
@@ -120,6 +108,15 @@ struct ActivitiesView: View {
                         ContentUnavailableView(filter.scope == .homework ? "暂无待交作业" : "暂无匹配的活动", systemImage: "person.2")
                     }
                 }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if filter.scope == .square {
+                        PinnedSearchField(prompt: "搜索活动", text: $query, onSearch: {
+                            filter.search = query.trimmed
+                        })
+                        .onChange(of: query) { if query.isEmpty { filter.search = "" } }
+                    }
+                }
+                .scrollDismissesKeyboard(.interactively)
                 .refreshable { await load(page: 1) }
                 .task(id: selection) {
                     if loaded != selection { await load(page: 1) }

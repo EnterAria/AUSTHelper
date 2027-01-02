@@ -133,6 +133,7 @@ extension View {
 struct PinnedSearchField: View {
     let prompt: LocalizedStringKey
     @Binding var text: String
+    var onSearch: (() -> Void)? = nil
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -143,7 +144,7 @@ struct PinnedSearchField: View {
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
-                .onSubmit { focused = false }
+                .onSubmit { submit() }
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
@@ -151,6 +152,10 @@ struct PinnedSearchField: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("清除搜索")
+                if onSearch != nil {
+                    Button("搜索", action: submit)
+                        .padding(.trailing, 14)
+                }
             }
         }
         .padding(.leading, 14)
@@ -160,6 +165,11 @@ struct PinnedSearchField: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(.regularMaterial)
+    }
+
+    private func submit() {
+        focused = false
+        onSearch?()
     }
 }
 

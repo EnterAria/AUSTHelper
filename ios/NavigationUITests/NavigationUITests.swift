@@ -35,11 +35,15 @@ final class NavigationUITests: XCTestCase {
     func testActivitiesTab() {
         launch()
         app.tabBars.buttons["二课"].tap()
+        let search = app.textFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(search.frame.minY, app.navigationBars.firstMatch.frame.maxY - 1)
         element("activity-record").tap()
         XCTAssertTrue(app.navigationBars["二课成绩"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
         app.segmentedControls.buttons["我的活动"].tap()
         XCTAssertTrue(app.segmentedControls.buttons["我的活动"].isSelected)
+        XCTAssertFalse(search.exists)
         openDetail()
         let notices = element("activity-notices")
         if !notices.isHittable { app.swipeUp() }
