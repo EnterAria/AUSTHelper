@@ -24,10 +24,8 @@ struct TodayView: View {
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
         }
-        .navigationTitle("安理助手")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .campusPage("安理助手")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { model.tab = .account } label: { AvatarView(size: 32) }.accessibilityLabel("我的账号")

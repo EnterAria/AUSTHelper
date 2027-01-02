@@ -68,8 +68,7 @@ struct ScheduleView: View {
                 RetryView(error: error, retry: model.refresh)
             } else { ProgressView("正在同步课表…") }
         }
-        .navigationTitle("课程表")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .campusPage("课程表")
         .task { await model.refreshIfNeeded() }
     }
 

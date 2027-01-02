@@ -83,6 +83,12 @@ private struct RootView: View {
 }
 
 extension View {
+    func campusPage(_ title: LocalizedStringKey) -> some View {
+        background { Color(uiColor: .systemGroupedBackground).ignoresSafeArea(.container) }
+            .navigationTitle(title)
+            .toolbarTitleDisplayMode(.inlineLarge)
+    }
+
     @ViewBuilder
     func campusTabStyle(reduceMotion: Bool) -> some View {
         if #available(iOS 26, *), !reduceMotion {

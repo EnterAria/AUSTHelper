@@ -88,8 +88,7 @@ struct ActivitiesView: View {
                 .onChange(of: model.activityRevision) { Task { await load(page: 1) } }
             }
         }
-        .navigationTitle("第二课堂")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .campusPage("第二课堂")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

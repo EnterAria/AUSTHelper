@@ -64,8 +64,7 @@ struct AccountView: View {
                 LabeledContent("安理助手", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
             }
         }
-        .navigationTitle("我的")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .campusPage("我的")
         .confirmationDialog("退出当前账号并清除本机数据？", isPresented: Binding(
             get: { signOut != nil }, set: { if !$0 { signOut = nil } }
         ), titleVisibility: .visible, presenting: signOut) { service in

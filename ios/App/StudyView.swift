@@ -80,9 +80,7 @@ struct StudyView: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
-        .navigationTitle("教务")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .campusPage("教务")
     }
 
     private func group(_ title: LocalizedStringKey, routes: [StudyRoute], schedule: Bool = false) -> some View {
