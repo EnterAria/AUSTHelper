@@ -22,6 +22,7 @@ import { austLogger } from 'austlogger'
 const LESSON_ROW_HEIGHT = 68
 const WEEK_HEADER_HEIGHT = 52
 const WEEK_CONTROLS_HEIGHT = 50
+const WEEK_BUTTON_SIZE = 44
 const TIME_COLUMN_WIDTH = 38
 const GRID_SIDE_INSET = 8
 const REFRESH_INTERVAL = 24 * 60 * 60 * 1000
@@ -310,35 +311,46 @@ export struct LessonPage {
   private weekHeading() {
     if (this.currentPage < this.lazyTables.totalCount()) {
       Column() {
-        Row({ space: 8 }) {
+        Row() {
           Button({ type: ButtonType.Circle }) {
             SymbolGlyph($r('sys.symbol.chevron_left')).fontSize(18).fontColor([$r('app.color.text_color')])
           }
-          .size({ width: 40, height: 40 })
-          .attributeModifier(secondaryGlass)
+          .size({ width: WEEK_BUTTON_SIZE, height: WEEK_BUTTON_SIZE })
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(Color.Transparent)
           .enabled(this.currentPage > 0)
           .accessibilityText($r('app.string.campus_previous_week'))
           .onClick(() => this.controller.changeIndex(this.currentPage - 1, true))
           Button({ type: ButtonType.Capsule }) {
-            Row({ space: 6 }) {
+            Stack({ alignContent: Alignment.End }) {
               Text(this.weekLabel(this.currentPage + 1)).fontSize(16).fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.text_color'))
+                .padding({ left: 18, right: 18 })
               SymbolGlyph($r('sys.symbol.chevron_down')).fontSize(12).fontColor([$r('app.color.text_color')])
             }
           }
-          .attributeModifier(secondaryGlass)
-          .padding({ left: 18, right: 18 }).height(40)
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(Color.Transparent)
+          .padding({ left: 8, right: 8 }).height(WEEK_BUTTON_SIZE)
+          .constraintSize({ minWidth: 108 })
           .accessibilityText(this.weekLabel(this.currentPage + 1))
           .onClick(() => this.selectWeek())
           Button({ type: ButtonType.Circle }) {
             SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(18).fontColor([$r('app.color.text_color')])
           }
-          .size({ width: 40, height: 40 })
-          .attributeModifier(secondaryGlass)
+          .size({ width: WEEK_BUTTON_SIZE, height: WEEK_BUTTON_SIZE })
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(Color.Transparent)
           .enabled(this.currentPage + 1 < this.lazyTables.totalCount())
           .accessibilityText($r('app.string.campus_next_week'))
           .onClick(() => this.controller.changeIndex(this.currentPage + 1, true))
-        }.height(WEEK_CONTROLS_HEIGHT).width('100%').justifyContent(FlexAlign.Center)
+        }
+        .height(WEEK_BUTTON_SIZE)
+        .margin({ top: (WEEK_CONTROLS_HEIGHT - WEEK_BUTTON_SIZE) / 2, bottom: (WEEK_CONTROLS_HEIGHT - WEEK_BUTTON_SIZE) / 2 })
+        .borderRadius(WEEK_BUTTON_SIZE / 2)
+        .backgroundEffect({ radius: 18, saturation: 1.6, color: $r('app.color.glass_surface') })
+        .border({ width: 0.85, color: $r('app.color.glass_rim') })
+        .systemMaterial(floatingMaterial())
         if (!this.listMode) {
           this.weekHeader(this.lazyTables.getData(this.currentPage))
         }

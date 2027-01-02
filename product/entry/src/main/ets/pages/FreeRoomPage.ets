@@ -1,7 +1,7 @@
 import { computeRoomWindows } from 'libauststudy.so'
 import { FreeRoomBuilding, FreeRoomFilterData, FreeRoomItem, LessonTimeItem, network } from 'core'
 import {
-  controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, primaryGlass, riseIn, secondaryGlass
+  controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, riseIn, secondaryGlass
 } from '../component/LightStyles'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { globalContext } from '../entryability/EntryAbility'
@@ -250,7 +250,8 @@ struct FreeRoomPage {
           .accessibilityText(day.date + ' ' + day.weekday)
           .padding(0)
           .layoutWeight(1)
-          .attributeModifier(this.dateIndex === index ? primaryGlass : secondaryGlass)
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(this.dateIndex === index ? $r('app.color.glass_accent') : Color.Transparent)
           .onClick(() => {
             if (this.dateIndex !== index) {
               this.dateIndex = index
