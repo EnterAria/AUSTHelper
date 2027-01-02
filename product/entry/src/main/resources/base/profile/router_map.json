@@ -71,6 +71,11 @@
       "buildFunction": "secondClassActivityDetailBuilder"
     },
     {
+      "name": "secondClassWork",
+      "pageSourceFile": "src/main/ets/pages/SecondClassWorkPage.ets",
+      "buildFunction": "secondClassWorkBuilder"
+    },
+    {
       "name": "secondClassScan",
       "pageSourceFile": "src/main/ets/pages/SecondClassScanPage.ets",
       "buildFunction": "secondClassScanBuilder"

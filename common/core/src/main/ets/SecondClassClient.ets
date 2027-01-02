@@ -1,3 +1,4 @@
+import { ScUpload, uploadScFiles } from './SecondClassUpload'
 import { http } from '@kit.NetworkKit'
 import { httpUtil } from "./HttpUtil";
 import { clearSecret, loadMigratedSecret, saveSecret } from './MobileLoginStore'
@@ -8,6 +9,16 @@ import {
   ScAchievementTag,
   ScActivityDetail,
   ScActivityItem,
+  ScAttachment,
+  ScActivityRequest,
+  ScHomeworkRequest,
+  ScHistoryRequest,
+  ScPageRequest,
+  ScNoticeRequest,
+  ScNotice,
+  ScNoticePage,
+  ScAttendance,
+  ScWork,
   ScActionResult,
   ScActivityListRequest,
   ScCancelEnrollRequest,
@@ -153,15 +164,29 @@ function parseScActivityItem(raw: object): ScActivityItem {
   item.enrollEndTime = scNum(scProp(raw, 'enrollEndTime'))
   item.address = scFirstStr(raw, ['address'])
   item.organizationName = scFirstStr(raw, ['organizationName'])
-  item.enrollCount = scNum(scProp(raw, 'enrollCount'))
+  item.enrollCount = scNum(scFirstStr(raw, ['joinMemberCount', 'enrollCount']))
   item.peopleLimit = scNum(scProp(raw, 'peopleLimit'))
   // 活动广场列表用 activityStatus，我的活动列表用 status
   const listStatus = scNum(scProp(raw, 'status'))
   item.status = listStatus > 0 ? listStatus : scNum(scProp(raw, 'activityStatus'))
   item.applyStatus = scNum(scProp(raw, 'applyStatus'))
+  item.cancelStatus = scNum(scProp(raw, 'cancelStatus'))
+  item.isPostHomework = scBool(scProp(raw, 'isPostHomework'))
   item.isFull = scBool(scProp(raw, 'isfull'))
   item.isAbleEnroll = scBool(scProp(raw, 'isAbleEnroll'))
   return item
+}
+
+function parseAttachments(data: object): ScAttachment[] {
+  return scArray(scProp(data, 'attachment')).map((raw: object) => {
+    const file = new ScAttachment()
+    file.id = scNum(scProp(raw, 'id'))
+    file.name = scFirstStr(raw, ['name'])
+    file.url = scFirstStr(raw, ['url'])
+    file.size = scNum(scProp(raw, 'size'))
+    file.type = scNum(scProp(raw, 'type'))
+    return file
+  })
 }
 
 function parseScActivityDetail(raw: object): ScActivityDetail {
@@ -179,12 +204,23 @@ function parseScActivityDetail(raw: object): ScActivityDetail {
   detail.organizationName = scFirstStr(raw, ['organizationName'])
   detail.introduce = scFirstStr(raw, ['introduce'])
   detail.contact = scFirstStr(raw, ['contact'])
-  detail.status = scNum(scProp(raw, 'status'))
+  detail.status = scNum(scFirstStr(raw, ['status', 'activityStatus']))
   detail.applyStatus = scNum(scProp(raw, 'applyStatus'))
   detail.attendanceType = scNum(scProp(raw, 'attendanceType'))
   detail.signWay = scFirstStr(raw, ['signWay'])
-  detail.isSubmitWork = scNum(scProp(raw, 'isSubmitWork'))
-  detail.enrollCount = scNum(scProp(raw, 'enrollCount'))
+  detail.cancelStatus = scNum(scProp(raw, 'cancelStatus'))
+  detail.signType = scNum(scProp(raw, 'signType'))
+  detail.signSwitch = scNum(scProp(raw, 'signSwitch'))
+  detail.isSubmitWork = scNum(scFirstStr(raw, ['isSubmitWork']) || '2')
+  detail.isPostHomework = scBool(scProp(raw, 'isPostHomework'))
+  detail.rejection = scFirstStr(raw, ['applyRejectReason', 'auditRejectReason'])
+  // 未报名的广场访客也可能收到 3，此时没有申请编号和驳回原因。
+  if (detail.applyStatus === 3 && !detail.rejection && !scFirstStr(raw, ['applyId'])) {
+    detail.applyStatus = 0
+  }
+  detail.materialsRequired = scBool(scProp(raw, 'enrollMaterial'))
+  detail.files = parseAttachments(raw)
+  detail.enrollCount = scNum(scFirstStr(raw, ['joinMemberCount', 'enrollCount']))
   detail.peopleLimit = scNum(scProp(raw, 'peopleLimit'))
   const managerRaw = scObj(scProp(raw, 'manager'))
   if (managerRaw !== undefined) {
@@ -508,11 +544,98 @@ export class SecondClassClient {
     try {
       const request: ScIdRequest = { id: id }
       const data = await this.requestData('GET', 'activity/detail/participant', request)
-      return parseScActivityDetail(data)
+      const detail = parseScActivityDetail(data)
+      return detail.id === id ? detail : undefined
     } catch (e) {
       austLogger.addLog(SC_TAG, 'getActivityDetail failed', true)
       return undefined
     }
+  }
+
+  async getPendingWork(pageNum: number, pageSize: number): Promise<ScListResult> {
+    const request: ScPageRequest = { pageNum: pageNum, pageSize: pageSize }
+    const data = await this.requestData('GET', 'activity/submit/homework/list', request)
+    if (!Array.isArray(scProp(data, 'list'))) {
+      throw new Error('Invalid assignment list')
+    }
+    return this.parseListResult(data, pageNum, pageSize)
+  }
+
+  async getWork(id: string): Promise<ScWork> {
+    const request: ScActivityRequest = { activityId: id }
+    const data = await this.requestData('GET', 'activity/query/work_3_0_1', request)
+    const text = scProp(data, 'introduce')
+    const files = scProp(data, 'attachment')
+    const work = new ScWork()
+    work.attachment = parseAttachments(data)
+    // 防止异常响应在修改时覆盖原作业和附件。
+    if (scFirstStr(data, ['activityId']) !== id || typeof text !== 'string' ||
+      (Array.isArray(files) && files.length !== work.attachment.length) ||
+      work.attachment.some((file: ScAttachment) => !file.url) ||
+      (!work.attachment.length && scFirstStr(data, ['attachUrls']))) {
+      throw new Error('Incomplete assignment')
+    }
+    work.introduce = text
+    return work
+  }
+
+  async submitWork(id: string, text: string, files: ScAttachment[], uploads: ScUpload[]): Promise<ScActionResult> {
+    const current = this.session
+    if (!current.hasToken() || !id || !text.trim() || text.length > 300 || files.length + uploads.length > 9) {
+      return new ScActionResult(false, '')
+    }
+    let attachments = files.slice()
+    if (uploads.length) {
+      const data = await this.requestData('GET', 'common/aliyun/sts/assume-role', new Object())
+      const added = await uploadScFiles(uploads, scFirstStr(data, ['accessKeyId']),
+        scFirstStr(data, ['accessKeySecret']), scFirstStr(data, ['accessSecurityToken']))
+      attachments = attachments.concat(added)
+    }
+    if (current !== this.session || !current.hasToken()) {
+      return new ScActionResult(false, '')
+    }
+    const request: ScHomeworkRequest = { activityId: id, introduce: text, attachment: attachments }
+    try {
+      await this.requestRoot('POST', 'activity/submit/work_3_0_1', request, current)
+      return new ScActionResult(true, '')
+    } catch (e) {
+      return new ScActionResult(false, e instanceof Error ? e.message : '')
+    }
+  }
+
+  async getNotices(id: string, page: number): Promise<ScNoticePage> {
+    const request: ScNoticeRequest = { activityId: id, pageNum: page, pageSize: 20 }
+    const data = await this.requestData('GET', 'activity/noticeList', request)
+    const result = new ScNoticePage()
+    result.list = scArray(scProp(data, 'list')).map((raw: object) => {
+      const item = new ScNotice()
+      item.content = scFirstStr(raw, ['content'])
+      item.ctime = scNum(scProp(raw, 'ctime'))
+      return item
+    })
+    result.more = result.list.length > 0 && page * 20 < scNum(scProp(data, 'total'))
+    return result
+  }
+
+  async getAttendance(id: string): Promise<ScAttendance[]> {
+    const current = this.session
+    const user = current.userId || (await this.getUserInfo())?.id
+    if (!user || current !== this.session) {
+      throw new Error('Missing participant')
+    }
+    const request: ScHistoryRequest = { activityId: id, userId: user }
+    const root = await this.requestRoot('POST', 'activity/sign/one/list', request, current)
+    const data = scProp(root, 'data')
+    if (!Array.isArray(data)) {
+      throw new Error('Invalid attendance')
+    }
+    return scArray(data).map((raw: object) => {
+      const item = new ScAttendance()
+      item.type = scNum(scProp(raw, 'type'))
+      item.signTime = scNum(scProp(raw, 'signTime'))
+      item.isSupplement = scBool(scProp(raw, 'isSupplement'))
+      return item
+    })
   }
 
   async enrollActivity(id: string): Promise<ScActionResult> {

@@ -1078,7 +1078,7 @@
     },
     {
       "name": "campus_version",
-      "value": "AUST Helper 2.2.2"
+      "value": "AUST Helper 2.2.3"
     },
     {
       "name": "campus_month",
@@ -1091,6 +1091,166 @@
     {
       "name": "campus_academic_hint",
       "value": "Use your AUST academic account to sync classes, exams and grades."
+    },
+    {
+      "name": "sc_pending_work",
+      "value": "Due work"
+    },
+    {
+      "name": "sc_no_work",
+      "value": "No pending assignments"
+    },
+    {
+      "name": "sc_work",
+      "value": "Assignment"
+    },
+    {
+      "name": "sc_work_required",
+      "value": "Required"
+    },
+    {
+      "name": "sc_work_optional",
+      "value": "Optional"
+    },
+    {
+      "name": "sc_work_none",
+      "value": "No assignment"
+    },
+    {
+      "name": "sc_work_posted",
+      "value": "Submitted"
+    },
+    {
+      "name": "sc_work_view",
+      "value": "View submission"
+    },
+    {
+      "name": "sc_work_edit",
+      "value": "Edit submission"
+    },
+    {
+      "name": "sc_work_body",
+      "value": "Your answer"
+    },
+    {
+      "name": "sc_work_submit",
+      "value": "Submit assignment"
+    },
+    {
+      "name": "sc_work_confirm",
+      "value": "Submit your answer and selected files to Second Classroom?"
+    },
+    {
+      "name": "sc_work_update",
+      "value": "Replace your submission with this answer and these files?"
+    },
+    {
+      "name": "sc_work_done",
+      "value": "Assignment submitted"
+    },
+    {
+      "name": "sc_work_add",
+      "value": "Add files"
+    },
+    {
+      "name": "sc_work_remove",
+      "value": "Remove file"
+    },
+    {
+      "name": "sc_work_limit",
+      "value": "Up to 300 characters and 9 files, 5 MB each."
+    },
+    {
+      "name": "sc_work_file_error",
+      "value": "Check the file type and size. You can attach up to 9 files."
+    },
+    {
+      "name": "sc_work_open_error",
+      "value": "Unable to open file"
+    },
+    {
+      "name": "sc_work_upload_error",
+      "value": "File upload failed. Try again."
+    },
+    {
+      "name": "sc_activity_files",
+      "value": "Activity files"
+    },
+    {
+      "name": "sc_activity_notices",
+      "value": "Announcements"
+    },
+    {
+      "name": "sc_no_notices",
+      "value": "No announcements"
+    },
+    {
+      "name": "sc_attendance_log",
+      "value": "My attendance"
+    },
+    {
+      "name": "sc_no_attendance",
+      "value": "No attendance records"
+    },
+    {
+      "name": "sc_attend_in",
+      "value": "Check-in"
+    },
+    {
+      "name": "sc_attend_out",
+      "value": "Check-out"
+    },
+    {
+      "name": "sc_attend_both",
+      "value": "Check-in and check-out"
+    },
+    {
+      "name": "sc_attend_none",
+      "value": "No attendance required"
+    },
+    {
+      "name": "sc_attend_extra",
+      "value": "Added later"
+    },
+    {
+      "name": "sc_attendance_kind",
+      "value": "Attendance"
+    },
+    {
+      "name": "sc_cancel_pending",
+      "value": "Cancellation pending"
+    },
+    {
+      "name": "sc_cancel_denied",
+      "value": "Cancellation declined"
+    },
+    {
+      "name": "sc_cancel_sent",
+      "value": "Cancellation requested. Awaiting review."
+    },
+    {
+      "name": "sc_enroll_rejected",
+      "value": "Registration declined"
+    },
+    {
+      "name": "sc_enroll_sent",
+      "value": "Registration submitted"
+    },
+    {
+      "name": "sc_cancelled_label",
+      "value": "Registration cancelled"
+    },
+    {
+      "name": "sc_enroll_material",
+      "value": "Complete the registration form on the Second Classroom website."
+    },
+    {
+      "name": "sc_work_attachment",
+      "value": "File"
+    },
+    {
+      "name": "sc_more",
+      "value": "Load more"
     }
   ]
 }

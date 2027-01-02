@@ -93,8 +93,10 @@ export struct ScActivitySummary {
       if (this.detailed) {
         Row({ space: 10 }) {
           Text(scStatusLabel(this.activity.status)).fontSize(14).fontColor($r('app.color.main_color'))
-          if (scEnrolled(this.activity)) {
+          if (scEnrolled(this.activity) && this.activity.cancelStatus === 0) {
             SymbolGlyph($r('sys.symbol.checkmark_circle')).fontSize(16).fontColor([$r('app.color.main_color')])
+          }
+          if (scEnrollmentLabel(this.activity)) {
             Text(scEnrollmentLabel(this.activity)).fontSize(14).fontColor($r('app.color.main_color'))
           }
         }.width('100%')
@@ -102,10 +104,10 @@ export struct ScActivitySummary {
         Column({ space: 6 }) {
           this.fact($r('sys.symbol.clock'), scTimeRange(this.activity.startTime, this.activity.endTime),
             scStatusLabel(this.activity.status), this.activity.status === 5 || this.activity.status === 7)
-          if (this.activity.address || this.activity.organizationName || scEnrolled(this.activity)) {
+          if (this.activity.address || this.activity.organizationName || scEnrollmentLabel(this.activity) || this.activity.isPostHomework) {
             this.fact(this.activity.address ? $r('sys.symbol.local') : $r('sys.symbol.building'),
               this.activity.address.trim() || this.activity.organizationName,
-              scEnrolled(this.activity) ? scEnrollmentLabel(this.activity) : '', true)
+              this.activity.isPostHomework ? $r('app.string.sc_work_posted') : scEnrollmentLabel(this.activity), true)
           }
         }.width('100%')
       }

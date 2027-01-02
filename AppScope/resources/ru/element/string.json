@@ -1078,7 +1078,7 @@
     },
     {
       "name": "campus_version",
-      "value": "AUST Helper 2.2.2"
+      "value": "AUST Helper 2.2.3"
     },
     {
       "name": "campus_month",
@@ -1091,6 +1091,166 @@
     {
       "name": "campus_academic_hint",
       "value": "Войдите с учётной записью университета для синхронизации расписания, экзаменов и оценок."
+    },
+    {
+      "name": "sc_pending_work",
+      "value": "К сдаче"
+    },
+    {
+      "name": "sc_no_work",
+      "value": "Нет заданий к сдаче"
+    },
+    {
+      "name": "sc_work",
+      "value": "Задание"
+    },
+    {
+      "name": "sc_work_required",
+      "value": "Обязательно"
+    },
+    {
+      "name": "sc_work_optional",
+      "value": "По желанию"
+    },
+    {
+      "name": "sc_work_none",
+      "value": "Без задания"
+    },
+    {
+      "name": "sc_work_posted",
+      "value": "Сдано"
+    },
+    {
+      "name": "sc_work_view",
+      "value": "Посмотреть работу"
+    },
+    {
+      "name": "sc_work_edit",
+      "value": "Изменить работу"
+    },
+    {
+      "name": "sc_work_body",
+      "value": "Текст работы"
+    },
+    {
+      "name": "sc_work_submit",
+      "value": "Сдать работу"
+    },
+    {
+      "name": "sc_work_confirm",
+      "value": "Отправить текст и выбранные файлы во «Вторую аудиторию»?"
+    },
+    {
+      "name": "sc_work_update",
+      "value": "Заменить сданную работу этим текстом и файлами?"
+    },
+    {
+      "name": "sc_work_done",
+      "value": "Работа сдана"
+    },
+    {
+      "name": "sc_work_add",
+      "value": "Добавить файлы"
+    },
+    {
+      "name": "sc_work_remove",
+      "value": "Убрать файл"
+    },
+    {
+      "name": "sc_work_limit",
+      "value": "До 300 символов и 9 файлов по 5 МБ."
+    },
+    {
+      "name": "sc_work_file_error",
+      "value": "Проверьте тип и размер файлов. Можно добавить до 9 файлов."
+    },
+    {
+      "name": "sc_work_open_error",
+      "value": "Не удалось открыть файл"
+    },
+    {
+      "name": "sc_work_upload_error",
+      "value": "Не удалось загрузить файл. Повторите попытку."
+    },
+    {
+      "name": "sc_activity_files",
+      "value": "Файлы мероприятия"
+    },
+    {
+      "name": "sc_activity_notices",
+      "value": "Объявления"
+    },
+    {
+      "name": "sc_no_notices",
+      "value": "Объявлений нет"
+    },
+    {
+      "name": "sc_attendance_log",
+      "value": "Мои отметки"
+    },
+    {
+      "name": "sc_no_attendance",
+      "value": "Отметок пока нет"
+    },
+    {
+      "name": "sc_attend_in",
+      "value": "Приход"
+    },
+    {
+      "name": "sc_attend_out",
+      "value": "Уход"
+    },
+    {
+      "name": "sc_attend_both",
+      "value": "Приход и уход"
+    },
+    {
+      "name": "sc_attend_none",
+      "value": "Отметки не требуются"
+    },
+    {
+      "name": "sc_attend_extra",
+      "value": "Поздняя отметка"
+    },
+    {
+      "name": "sc_attendance_kind",
+      "value": "Учёт посещения"
+    },
+    {
+      "name": "sc_cancel_pending",
+      "value": "Отмена на проверке"
+    },
+    {
+      "name": "sc_cancel_denied",
+      "value": "Отмена отклонена"
+    },
+    {
+      "name": "sc_cancel_sent",
+      "value": "Запрос на отмену отправлен на проверку."
+    },
+    {
+      "name": "sc_enroll_rejected",
+      "value": "Заявка отклонена"
+    },
+    {
+      "name": "sc_enroll_sent",
+      "value": "Заявка отправлена"
+    },
+    {
+      "name": "sc_cancelled_label",
+      "value": "Регистрация отменена"
+    },
+    {
+      "name": "sc_enroll_material",
+      "value": "Заполните форму регистрации на сайте «Второй аудитории»."
+    },
+    {
+      "name": "sc_work_attachment",
+      "value": "Файл"
+    },
+    {
+      "name": "sc_more",
+      "value": "Загрузить ещё"
     }
   ]
 }

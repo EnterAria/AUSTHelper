@@ -34,7 +34,8 @@ export struct SecondClassHomePage {
   @Local private client: SecondClassClient = scClient
   @Local private squareFilters: ActivityFilters = new ActivityFilters(false)
   @Local private myFilters: ActivityFilters = new ActivityFilters(true)
-  @Local private mine: boolean = false
+  @Local private workFilters: ActivityFilters = new ActivityFilters(true, true)
+  @Local private selection: number = 0
   @Local private ready: boolean = false
   @Local private activityRevision: number = 0
 
@@ -51,13 +52,13 @@ export struct SecondClassHomePage {
 
   @Monitor('client.session', 'client.session.token')
   private sessionChanged(): void {
-    this.mine = false
+    this.selection = 0
     this.activityRevision++
   }
 
   @Monitor('squareRevision')
   private showSquare(): void {
-    this.mine = false
+    this.selection = 0
     this.squareFilters.reset()
   }
 
@@ -75,21 +76,21 @@ export struct SecondClassHomePage {
 
   @Computed
   get headerHeight(): number {
-    return ACTION_HEIGHT + SCOPE_HEIGHT + (this.mine ? this.myFilters.height : this.squareFilters.height)
+    return ACTION_HEIGHT + SCOPE_HEIGHT + (this.selection === 2 ? 0 : (this.selection === 1 ? this.myFilters.height : this.squareFilters.height))
   }
 
   @Builder
-  private scope(label: Resource, mine: boolean) {
+  private scope(label: Resource, tab: number) {
     Button(label)
       .fontSize(15)
       .height(38)
       .layoutWeight(1)
       .buttonStyle(ButtonStyleMode.NORMAL)
-      .fontColor(this.mine === mine ? Color.White : $r('app.color.text_color'))
-      .backgroundColor(this.mine === mine ? $r('app.color.agenda_surface') : Color.Transparent)
-      .systemMaterial(controlMaterial(this.mine === mine))
+      .fontColor(this.selection === tab ? Color.White : $r('app.color.text_color'))
+      .backgroundColor(this.selection === tab ? $r('app.color.agenda_surface') : Color.Transparent)
+      .systemMaterial(controlMaterial(this.selection === tab))
       .onClick(() => {
-        this.mine = mine
+        this.selection = tab
       })
   }
 
@@ -106,28 +107,29 @@ export struct SecondClassHomePage {
       .height(ACTION_HEIGHT).backgroundColor($r('app.color.card_back_color')).borderRadius(22).clip(true)
       .margin({ left: 18, right: 18 })
       Row({ space: 6 }) {
-        this.scope($r('app.string.second_class_square'), false)
-        this.scope($r('app.string.second_class_my_activities'), true)
+        this.scope($r('app.string.second_class_square'), 0)
+        this.scope($r('app.string.second_class_my_activities'), 1)
+        this.scope($r('app.string.sc_pending_work'), 2)
       }.height(SCOPE_HEIGHT).width('100%').padding({ left: 18, right: 18 })
-      if (this.mine) {
+      if (this.selection === 1) {
         ActivityFilterBar({ filters: this.myFilters })
-      } else {
+      } else if (this.selection === 0) {
         ActivityFilterBar({ filters: this.squareFilters })
       }
     }.width('100%').height(this.headerHeight)
   }
 
   @Builder
-  private activities(filters: ActivityFilters) {
+  private activities(filters: ActivityFilters, tab: number) {
     ScActivityTab({
       filters: filters,
-      active: this.active && this.mine === filters.mine,
+      active: this.active && this.selection === tab,
       revision: this.activityRevision,
       headingHeight: ACTION_HEIGHT + SCOPE_HEIGHT + filters.height,
       bottomSpacing: this.embedded ? TAB_CLEARANCE : 16,
       onOpen: (item: ScActivityItem) => this.openDetail(item)
     })
-    .visibility(this.mine === filters.mine ? Visibility.Visible : Visibility.None)
+    .visibility(this.selection === tab ? Visibility.Visible : Visibility.None)
   }
 
   build() {
@@ -156,8 +158,9 @@ export struct SecondClassHomePage {
             bottom: pageEndOffset(this.embedded ? TAB_CLEARANCE : 16)
           })
         } else {
-          this.activities(this.squareFilters)
-          this.activities(this.myFilters)
+          this.activities(this.squareFilters, 0)
+          this.activities(this.myFilters, 1)
+          this.activities(this.workFilters, 2)
         }
       }.width('100%').attributeModifier(pageBodyMod)
     }

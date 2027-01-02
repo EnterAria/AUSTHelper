@@ -1078,7 +1078,7 @@
     },
     {
       "name": "campus_version",
-      "value": "安理助手 2.2.2"
+      "value": "安理助手 2.2.3"
     },
     {
       "name": "campus_month",
@@ -1091,6 +1091,166 @@
     {
       "name": "campus_academic_hint",
       "value": "使用安徽理工大学教务账号，同步课程、考试和学业数据。"
+    },
+    {
+      "name": "sc_pending_work",
+      "value": "待交作业"
+    },
+    {
+      "name": "sc_no_work",
+      "value": "暂无待交作业"
+    },
+    {
+      "name": "sc_work",
+      "value": "活动作业"
+    },
+    {
+      "name": "sc_work_required",
+      "value": "必交"
+    },
+    {
+      "name": "sc_work_optional",
+      "value": "选交"
+    },
+    {
+      "name": "sc_work_none",
+      "value": "无需提交"
+    },
+    {
+      "name": "sc_work_posted",
+      "value": "已提交"
+    },
+    {
+      "name": "sc_work_view",
+      "value": "查看作业"
+    },
+    {
+      "name": "sc_work_edit",
+      "value": "修改作业"
+    },
+    {
+      "name": "sc_work_body",
+      "value": "作业内容"
+    },
+    {
+      "name": "sc_work_submit",
+      "value": "提交作业"
+    },
+    {
+      "name": "sc_work_confirm",
+      "value": "确认将正文和所选附件提交到第二课堂？"
+    },
+    {
+      "name": "sc_work_update",
+      "value": "确认用本次内容和附件更新已交作业？"
+    },
+    {
+      "name": "sc_work_done",
+      "value": "作业提交成功"
+    },
+    {
+      "name": "sc_work_add",
+      "value": "添加附件"
+    },
+    {
+      "name": "sc_work_remove",
+      "value": "移除附件"
+    },
+    {
+      "name": "sc_work_limit",
+      "value": "正文最多 300 字，最多 9 个附件，每个不超过 5 MB。"
+    },
+    {
+      "name": "sc_work_file_error",
+      "value": "请检查文件类型和大小，最多可添加 9 个附件。"
+    },
+    {
+      "name": "sc_work_open_error",
+      "value": "无法打开附件"
+    },
+    {
+      "name": "sc_work_upload_error",
+      "value": "附件上传失败，请重试。"
+    },
+    {
+      "name": "sc_activity_files",
+      "value": "活动附件"
+    },
+    {
+      "name": "sc_activity_notices",
+      "value": "活动公告"
+    },
+    {
+      "name": "sc_no_notices",
+      "value": "暂无公告"
+    },
+    {
+      "name": "sc_attendance_log",
+      "value": "我的签到记录"
+    },
+    {
+      "name": "sc_no_attendance",
+      "value": "暂无签到记录"
+    },
+    {
+      "name": "sc_attend_in",
+      "value": "签到"
+    },
+    {
+      "name": "sc_attend_out",
+      "value": "签退"
+    },
+    {
+      "name": "sc_attend_both",
+      "value": "签到和签退"
+    },
+    {
+      "name": "sc_attend_none",
+      "value": "无需考勤"
+    },
+    {
+      "name": "sc_attend_extra",
+      "value": "补签"
+    },
+    {
+      "name": "sc_attendance_kind",
+      "value": "考勤要求"
+    },
+    {
+      "name": "sc_cancel_pending",
+      "value": "取消报名待审核"
+    },
+    {
+      "name": "sc_cancel_denied",
+      "value": "取消申请被驳回"
+    },
+    {
+      "name": "sc_cancel_sent",
+      "value": "取消申请已提交，等待审核。"
+    },
+    {
+      "name": "sc_enroll_rejected",
+      "value": "报名被驳回"
+    },
+    {
+      "name": "sc_enroll_sent",
+      "value": "报名申请已提交"
+    },
+    {
+      "name": "sc_cancelled_label",
+      "value": "已取消报名"
+    },
+    {
+      "name": "sc_enroll_material",
+      "value": "请在第二课堂官网填写报名材料"
+    },
+    {
+      "name": "sc_work_attachment",
+      "value": "附件"
+    },
+    {
+      "name": "sc_more",
+      "value": "加载更多"
     }
   ]
 }

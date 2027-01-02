@@ -1,6 +1,30 @@
 import { ScActivityDetail, ScActivityItem } from 'core'
+import { globalContext } from '../entryability/EntryAbility'
+import { showToast } from './ToolsUtil'
 
-// 每次打开详情都持有独立的路由参数，只有报名状态变化后才刷新活动列表。
+export async function openScFile(url: string): Promise<void> {
+  if (!/^https:\/\/[a-z0-9.-]+(\/|$)/i.test(url)) {
+    showToast($r('app.string.sc_work_open_error'))
+    return
+  }
+  try {
+    await globalContext.openLink(url)
+  } catch {
+    showToast($r('app.string.sc_work_open_error'))
+  }
+}
+
+export class ScWorkRoute {
+  readonly detail: ScActivityDetail
+  readonly onSubmitted: () => void
+
+  constructor(detail: ScActivityDetail, onSubmitted: () => void) {
+    this.detail = detail
+    this.onSubmitted = onSubmitted
+  }
+}
+
+// 报名状态或作业变化后刷新关联列表。
 export class ScActivityRoute {
   readonly id: string
   readonly onChanged: () => void
@@ -34,11 +58,26 @@ export function scStatusLabel(status: number): ResourceStr {
 }
 
 export function scEnrolled(activity: ScActivityItem | ScActivityDetail): boolean {
-  return activity.applyStatus === 2 || activity.applyStatus === 3
+  return activity.applyStatus === 2 && activity.cancelStatus !== 2
 }
 
 export function scEnrollmentLabel(activity: ScActivityItem | ScActivityDetail): ResourceStr {
-  return activity.applyStatus === 2 ? $r('app.string.second_class_pending') : $r('app.string.second_class_enrolled')
+  if (activity.cancelStatus === 1) {
+    return $r('app.string.sc_cancel_pending')
+  }
+  if (activity.cancelStatus === 2) {
+    return $r('app.string.sc_cancelled_label')
+  }
+  if (activity.cancelStatus === 3) {
+    return $r('app.string.sc_cancel_denied')
+  }
+  if (activity.applyStatus === 3) {
+    return $r('app.string.sc_enroll_rejected')
+  }
+  if (activity.applyStatus === 1) {
+    return $r('app.string.second_class_pending')
+  }
+  return scEnrolled(activity) ? $r('app.string.second_class_enrolled') : ''
 }
 
 function padded(value: number): string {

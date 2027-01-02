@@ -22,9 +22,7 @@ struct SecondClassScanPage {
   @Local private resultText: ResourceStr = ''
   @Local private lastSuccess: boolean = false
 
-  aboutToAppear(): void {
-    this.startScan()
-  }
+  private expectedId: string = ''
 
   private async startScan(): Promise<void> {
     if (this.isScanning || this.isSubmitting) {
@@ -53,7 +51,7 @@ struct SecondClassScanPage {
 
   private async handleSubmit(text: string): Promise<void> {
     const info: ScScanInfo | undefined = parseScScanValue(text)
-    if (!info) {
+    if (!info || !info.type || (this.expectedId && info.activityId !== this.expectedId)) {
       this.hasResult = true
       this.lastSuccess = false
       this.resultText = $r('app.string.second_class_scan_invalid')
@@ -76,7 +74,14 @@ struct SecondClassScanPage {
   }
 
   build() {
-    PageDestination({ title: $r('app.string.second_class_scan') }) {
+    PageDestination({
+      title: $r('app.string.second_class_scan'),
+      onReady: (context: NavDestinationContext) => {
+        const param = context.pathInfo.param as string | boolean | undefined
+        this.expectedId = typeof param === 'string' ? param : ''
+        this.startScan()
+      }
+    }) {
       Scroll() {
         Column({ space: 22 }) {
           Column({ space: 10 }) {

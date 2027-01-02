@@ -75,6 +75,8 @@ export class ScActivityItem {
   peopleLimit: number = 0
   status: number = 0
   applyStatus: number = 0
+  cancelStatus: number = 0
+  isPostHomework: boolean = false
   isFull: boolean = false
   isAbleEnroll: boolean = false
 }
@@ -103,9 +105,67 @@ export class ScActivityDetail {
   applyStatus: number = 0
   attendanceType: number = 0
   signWay: string = ''
-  isSubmitWork: number = 0
+  cancelStatus: number = 0
+  signType: number = 0
+  signSwitch: number = 0
+  isSubmitWork: number = 2
+  isPostHomework: boolean = false
+  rejection: string = ''
+  materialsRequired: boolean = false
+  files: ScAttachment[] = []
   enrollCount: number = 0
   peopleLimit: number = 0
+}
+
+export class ScAttachment {
+  id: number = 0
+  name: string = ''
+  url: string = ''
+  size: number = 0
+  type: number = 0
+}
+
+export class ScWork {
+  introduce: string = ''
+  attachment: ScAttachment[] = []
+}
+
+export class ScNotice {
+  content: string = ''
+  ctime: number = 0
+}
+
+export class ScNoticePage {
+  list: ScNotice[] = []
+  more: boolean = false
+}
+
+export class ScAttendance {
+  type: number = 0
+  signTime: number = 0
+  isSupplement: boolean = false
+}
+
+export interface ScActivityRequest {
+  activityId: string
+}
+
+export interface ScHomeworkRequest extends ScActivityRequest {
+  introduce: string
+  attachment: ScAttachment[]
+}
+
+export interface ScPageRequest {
+  pageNum: number
+  pageSize: number
+}
+
+export interface ScNoticeRequest extends ScPageRequest {
+  activityId: string
+}
+
+export interface ScHistoryRequest extends ScActivityRequest {
+  userId: string
 }
 
 export class ScListResult {

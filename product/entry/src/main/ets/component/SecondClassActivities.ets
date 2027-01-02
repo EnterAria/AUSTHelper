@@ -11,7 +11,7 @@ function activityKey(item: ScActivityItem): string {
   return item.id || `${item.name}:${item.startTime}:${item.endTime}:${item.organizationName}`
 }
 
-// 两个页签独立保存筛选、页码和滚动位置。
+// 各页签独立保存筛选、页码和滚动位置。
 @ComponentV2
 export struct ScActivityTab {
   @Param @Require filters: ActivityFilters
@@ -68,10 +68,15 @@ export struct ScActivityTab {
     this.loadingPage = page
     this.failedPage = 0
     try {
-      const result = this.filters.mine ?
-        await scClient.getMyActivityList(this.filters.status(), page, PAGE_SIZE) :
-        await scClient.getActivityList(this.filters.sortIndex + 1, this.filters.status(), this.filters.keyword,
+      let result: ScListResult | undefined = undefined
+      if (this.filters.homework) {
+        result = await scClient.getPendingWork(page, PAGE_SIZE)
+      } else if (this.filters.mine) {
+        result = await scClient.getMyActivityList(this.filters.status(), page, PAGE_SIZE)
+      } else {
+        result = await scClient.getActivityList(this.filters.sortIndex + 1, this.filters.status(), this.filters.keyword,
           0, page, PAGE_SIZE)
+      }
       if (id !== this.request || this.loadedRevision !== this.revision ||
         (session !== scClient.session && (loggedIn || scClient.hasSession()))) {
         return
@@ -146,7 +151,8 @@ export struct ScActivityTab {
       } else {
         SymbolGlyph(this.filtered ? $r('sys.symbol.magnifyingglass') : $r('sys.symbol.calendar'))
           .fontSize(38).fontColor([$r('sys.color.icon_secondary')])
-        Text(this.filtered ? $r('app.string.second_class_no_match') : $r('app.string.second_class_no_activity'))
+        Text(this.filters.homework ? $r('app.string.sc_no_work') :
+          (this.filtered ? $r('app.string.second_class_no_match') : $r('app.string.second_class_no_activity')))
           .fontSize(16).fontColor($r('sys.color.font_secondary')).textAlign(TextAlign.Center)
         Button(this.filtered ? $r('app.string.second_class_reset') : $r('app.string.refresh'))
           .fontColor($r('app.color.main_color'))

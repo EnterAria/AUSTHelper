@@ -39,6 +39,11 @@ export {
   ScAchievementDetail,
   ScTranscriptItem,
   ScActivityItem,
+  ScAttachment,
+  ScWork,
+  ScNotice,
+  ScNoticePage,
+  ScAttendance,
   ScManagerInfo,
   ScActivityDetail,
   ScListResult,
@@ -46,6 +51,7 @@ export {
   ScActionResult,
   getEmptyScSession
 } from './src/main/ets/SecondClassTypes';
+export { ScUpload } from './src/main/ets/SecondClassUpload';
 export {
   SecondClassClient,
   scClient,

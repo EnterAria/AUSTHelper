@@ -14,6 +14,7 @@ const STATUS_CODES = [SC_STATUS_MY_ENROLLING, SC_STATUS_MY_WAIT_ENROLL, SC_STATU
 @ObservedV2
 export class ActivityFilters {
   readonly mine: boolean
+  readonly homework: boolean
   readonly height: number
   @Trace sortIndex: number = 0
   @Trace statusIndex: number = 0
@@ -21,9 +22,10 @@ export class ActivityFilters {
   @Trace revision: number = 0
   @Trace keyword: string = ''
 
-  constructor(mine: boolean) {
+  constructor(mine: boolean, homework: boolean = false) {
+    this.homework = homework
     this.mine = mine
-    this.height = mine ? 48 : 96
+    this.height = homework ? 0 : (mine ? 48 : 96)
   }
 
   status(): string {
