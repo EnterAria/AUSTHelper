@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ActivitiesView: View {
     @Environment(CampusModel.self) private var model
@@ -14,6 +15,20 @@ struct ActivitiesView: View {
 
     var body: some View {
         Group {
+            #if DEBUG && targetEnvironment(simulator)
+            if ProcessInfo.processInfo.environment["AUST_UI_TEST_URL"] == "austhelper://activity-detail" {
+                ActivityDetailView(id: "preview")
+            } else {
+                activityList
+            }
+            #else
+            activityList
+            #endif
+        }
+    }
+
+    private var activityList: some View {
+        Group {
             if !model.activities.signedIn {
                 SignInPrompt(service: .activities)
             } else {
@@ -24,17 +39,18 @@ struct ActivitiesView: View {
                         }
                     }
                     Section {
-                        Picker("活动范围", selection: $filter.mine) {
-                            Text("活动广场").tag(false)
-                            Text("我的活动").tag(true)
+                        Picker("活动范围", selection: $filter.scope) {
+                            Text("活动广场").tag(ActivityFilter.Scope.square)
+                            Text("我的活动").tag(ActivityFilter.Scope.mine)
+                            Text("待交作业").tag(ActivityFilter.Scope.homework)
                         }
                         .pickerStyle(.segmented)
-                        .onChange(of: filter.mine) {
+                        .onChange(of: filter.scope) {
                             filter.status = ""
                             filter.search = ""
                             query = ""
                         }
-                        if !filter.mine {
+                        if filter.scope == .square {
                             HStack {
                                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                                 TextField("搜索活动", text: $query)
@@ -46,24 +62,26 @@ struct ActivitiesView: View {
                                 }
                             }
                         }
-                        HStack {
-                            Picker("状态", selection: $filter.status) {
-                                Text(filter.mine ? "全部" : "活跃").tag("")
-                                Text("报名中").tag("5")
-                                Text("待报名").tag("4")
-                                Text("待开始").tag("6")
-                                Text("进行中").tag("7")
-                                Text("已结束").tag("8,9,10,11,12")
-                            }
-                            .pickerStyle(.menu)
-                            if !filter.mine {
-                                Spacer()
-                                Picker("排序", selection: $filter.sort) {
-                                    Text("最热").tag(1)
-                                    Text("最新").tag(2)
-                                    Text("即将开始").tag(3)
-                                    Text("学时最高").tag(4)
-                                }.pickerStyle(.menu)
+                        if filter.scope != .homework {
+                            HStack {
+                                Picker("状态", selection: $filter.status) {
+                                    Text(filter.mine ? "全部" : "活跃").tag("")
+                                    Text("报名中").tag("5")
+                                    Text("待报名").tag("4")
+                                    Text("待开始").tag("6")
+                                    Text("进行中").tag("7")
+                                    Text("已结束").tag("8,9,10,11,12")
+                                }
+                                .pickerStyle(.menu)
+                                if !filter.mine {
+                                    Spacer()
+                                    Picker("排序", selection: $filter.sort) {
+                                        Text("最热").tag(1)
+                                        Text("最新").tag(2)
+                                        Text("即将开始").tag(3)
+                                        Text("学时最高").tag(4)
+                                    }.pickerStyle(.menu)
+                                }
                             }
                         }
                     }
@@ -80,7 +98,7 @@ struct ActivitiesView: View {
                         Button("加载更多") { Task { await load(page: nextPage) } }
                             .frame(maxWidth: .infinity)
                     } else if items.isEmpty {
-                        ContentUnavailableView("暂无匹配的活动", systemImage: "person.2")
+                        ContentUnavailableView(filter.scope == .homework ? "暂无待交作业" : "暂无匹配的活动", systemImage: "person.2")
                     }
                 }
                 .refreshable { await load(page: 1) }
@@ -139,6 +157,7 @@ private struct ActivityLabel: View {
                 Text("\(item.hours.compact) 学时").foregroundStyle(.secondary)
             }.font(.subheadline)
             Text(item.name).font(.headline)
+            if item.submitted { Label("已提交", systemImage: "checkmark.circle").font(.caption).foregroundStyle(.secondary) }
             Label(Activity.interval(item.start, item.end), systemImage: "clock")
                 .foregroundStyle(.secondary).font(.footnote)
             if !item.address.isEmpty {
@@ -161,6 +180,14 @@ private struct ActivityDetailView: View {
     @State private var scan = false
     @State private var confirm = false
     @State private var result: String?
+    @State private var workSheet = false
+
+    private var showMemberActions: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        if id == "preview" { return true }
+        #endif
+        return model.activities.signedIn
+    }
 
     var body: some View {
         Group {
@@ -173,24 +200,21 @@ private struct ActivityDetailView: View {
                         if !item.organizer.isEmpty { LabeledContent("主办方", value: item.organizer) }
                         if !item.contact.isEmpty { LabeledContent("联系人", value: item.contact).textSelection(.enabled) }
                     }
+                    if !item.rejection.isEmpty { Text(item.rejection).foregroundStyle(.secondary) }
+                    if item.materialsRequired && item.application == 0 && item.status == 5,
+                       let link = URL(string: "https://win.9xueqi.com/#/ActivityShow/\(item.id)") {
+                        Link("请在第二课堂官网填写报名材料", destination: link)
+                    }
+                    activityTools(item)
                     if !item.introduction.isEmpty { Section("活动介绍") { Text(item.introduction).textSelection(.enabled) } }
                 }
+                #if DEBUG && targetEnvironment(simulator)
+                .defaultScrollAnchor(id == "preview" ? .bottom : nil)
+                #endif
                 .refreshable { if !working { await load() } }
-                .safeAreaInset(edge: .bottom) {
+                .safeAreaInset(edge: .bottom, spacing: 0) {
                     TimelineView(.everyMinute) { clock in
-                        HStack {
-                            if !model.activities.signedIn {
-                                Button("登录第二课堂") { model.login = .activities }.prominentAction(solid)
-                            } else if item.canCancel {
-                                Button("取消报名", role: .destructive) { cancel = true }.buttonStyle(.bordered)
-                            }
-                            if model.activities.signedIn && item.canScan {
-                                Button("扫码签到或签退") { scan = true }.prominentAction(solid)
-                            } else if model.activities.signedIn && item.canEnroll(at: clock.date) {
-                                Button("报名参加") { confirm = true }.prominentAction(solid)
-                            }
-                            if working { ProgressView() }
-                        }.padding(.vertical, 8).controlSize(.large).disabled(working)
+                        actionBar(item, at: clock.date)
                     }
                 }
             } else if failure != nil && !model.activities.signedIn { SignInPrompt(service: .activities) }
@@ -198,24 +222,131 @@ private struct ActivityDetailView: View {
             else { ProgressView() }
         }
         .navigationTitle("活动详情")
+        .toolbar(.hidden, for: .tabBar)
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: model.activities.signedIn) { await load() }
-        .sheet(isPresented: $scan) { AttendanceView(expectedID: id) }
+        .task(id: model.activities.signedIn ? model.activities.owner : nil) {
+            workSheet = false
+            item = nil
+            await load()
+        }
+        .sheet(isPresented: $workSheet) {
+            if let item {
+                ActivityWorkView(item: item) {
+                    model.activityRevision += 1
+                    Task { await load() }
+                }
+            }
+        }
+        .sheet(isPresented: $scan, onDismiss: { Task { await load() } }) { AttendanceView(expectedID: id) }
         .confirmationDialog(item?.name ?? "报名参加", isPresented: $confirm, titleVisibility: .visible) {
             Button("确认报名") { Task { await enroll(cancelled: false) } }
         }
         .alert("取消报名", isPresented: $cancel) {
-            TextField("取消原因", text: $reason)
+            if item?.enrolled == true { TextField("取消原因", text: $reason) }
             Button("返回", role: .cancel) {}
             Button("确认取消报名", role: .destructive) { Task { await enroll(cancelled: true) } }
+                .disabled(item?.enrolled == true && reason.trimmed.isEmpty)
         }
         .alert("报名结果", isPresented: Binding(get: { result != nil }, set: { if !$0 { result = nil } })) {
             Button("好", role: .cancel) {}
         } message: { Text(result ?? "") }
     }
 
+    @ViewBuilder
+    private func activityTools(_ activity: Activity) -> some View {
+        Section {
+            LabeledContent("活动作业") {
+                if activity.submitted { Text("已提交") }
+                else if activity.workRequirement == 1 { Text("必交") }
+                else if activity.workRequirement == 0 { Text("选交") }
+                else { Text("无需提交") }
+            }
+            if showMemberActions && (activity.canSubmit || activity.canViewWork) {
+                Button { workSheet = true } label: {
+                    Label(activity.submitted ? "查看作业" : "提交作业", systemImage: "doc.text")
+                }
+            }
+            if (1...4).contains(activity.attendance) {
+                LabeledContent("考勤要求") {
+                    switch activity.attendance {
+                    case 1: Text("签到和签退")
+                    case 2: Text("签到")
+                    case 3: Text("签退")
+                    default: Text("无需考勤")
+                    }
+                }
+            }
+            if showMemberActions {
+                NavigationLink { ActivityUpdates(id: id, history: false) } label: {
+                    Label("活动公告", systemImage: "megaphone")
+                }
+                if activity.enrolled && activity.attendance != 4 {
+                    NavigationLink { ActivityUpdates(id: id, history: true) } label: {
+                        Label("我的签到记录", systemImage: "clock.arrow.circlepath")
+                    }
+                }
+            }
+        }
+        if !activity.files.isEmpty {
+            Section("活动附件") {
+                ForEach(activity.files.indices, id: \.self) { index in
+                    ActivityFileLink(file: activity.files[index])
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func actionBar(_ item: Activity, at date: Date) -> some View {
+        if !showMemberActions || item.canCancel(at: date) || item.canScan || item.canEnroll(at: date) || working {
+            ViewThatFits(in: .horizontal) {
+                HStack { actions(item, at: date) }.fixedSize(horizontal: true, vertical: false)
+                VStack { actions(item, at: date) }
+            }
+            .frame(maxWidth: .infinity)
+            .controlSize(.large)
+            .disabled(working)
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .background {
+                if solid { Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom) }
+                else { Rectangle().fill(.thickMaterial).ignoresSafeArea(edges: .bottom) }
+            }
+            .overlay(alignment: .top) { Divider() }
+        }
+    }
+
+    @ViewBuilder
+    private func actions(_ item: Activity, at date: Date) -> some View {
+        if !showMemberActions {
+            Button("登录第二课堂") { model.login = .activities }.prominentAction(solid)
+        } else {
+            if item.canCancel(at: date) {
+                Button("取消报名", role: .destructive) { reason = ""; cancel = true }.buttonStyle(.bordered)
+            }
+            if item.canScan {
+                Button("扫码签到或签退") { scan = true }.prominentAction(solid)
+            } else if item.canEnroll(at: date) {
+                Button("报名参加") { confirm = true }.prominentAction(solid)
+            }
+            if working { ProgressView() }
+        }
+    }
+
     private func load() async {
         failure = nil
+        #if DEBUG && targetEnvironment(simulator)
+        if id == "preview" {
+            item = Activity(Record([
+                "id": id, "name": "校园文化艺术节", "status": 5, "applyStatus": 2, "signType": 1,
+                "signSwitch": 1, "signWay": "1,2", "isSubmitWork": 1, "attendanceType": 1,
+                "startTime": Date().addingTimeInterval(7200).timeIntervalSince1970 * 1000,
+                "joinMemberCount": 186, "peopleLimit": 280, "hours": 5,
+                "introduce": String(repeating: "请同学们提前十五分钟到达活动现场，按照志愿者的指引有序入场。\n", count: 16)
+                    + "感谢参与，期待下次活动再见！"
+            ]))
+            return
+        }
+        #endif
         do {
             if model.activities.signedIn {
                 item = try await model.activities.perform { try await ActivityAPI(token: $0.token).detail(id) }
@@ -234,19 +365,219 @@ private struct ActivityDetailView: View {
     }
 
     private func enroll(cancelled: Bool) async {
-        guard !working, let item, cancelled ? item.canCancel : item.canEnroll(at: Date()) else { return }
+        guard !working, let item, cancelled ? item.canCancel(at: Date()) && (!item.enrolled || !reason.trimmed.isEmpty) : item.canEnroll(at: Date()) else { return }
         working = true
         defer { working = false }
         do {
             try await model.activities.perform {
                 try await ActivityAPI(token: $0.token).enroll(id, cancellation: cancelled ? reason : nil)
             }
-            result = cancelled ? String(localized: "已取消报名。") : String(localized: "报名成功。")
+            result = cancelled
+                ? (item.enrolled ? String(localized: "取消申请已提交，等待审核。") : String(localized: "已取消报名。"))
+                : String(localized: "报名申请已提交")
             reason = ""
             self.item = nil
             model.activityRevision += 1
             await load()
         } catch { result = error.localizedDescription }
+    }
+}
+
+private struct ActivityFileLink: View {
+    let file: ActivityFile
+    var body: some View {
+        if let url = file.link {
+            Link(destination: url) { Label(file.name, systemImage: "paperclip") }
+        } else {
+            Text(file.name).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct ActivityUpdates: View {
+    @Environment(CampusModel.self) private var model
+    let id: String
+    let history: Bool
+    @State private var entries: [AttendanceEntry] = []
+    @State private var notices: [ActivityNotice] = []
+    @State private var page = 1
+    @State private var more = false
+    @State private var loading = false
+    @State private var failure: String?
+
+    var body: some View {
+        List {
+            ForEach(entries.indices, id: \.self) { index in
+                let entry = entries[index]
+                LabeledContent {
+                    Text(CampusTime.label(entry.date, format: "yyyy.M.d HH:mm"))
+                } label: {
+                    Text(entry.checkIn ? "签到" : "签退")
+                    if entry.added { Text("补签").font(.caption) }
+                }
+            }
+            ForEach(notices.indices, id: \.self) { index in
+                let notice = notices[index]
+                VStack(alignment: .leading, spacing: 6) {
+                    if let date = notice.date {
+                        Text(CampusTime.label(date, format: "yyyy.M.d HH:mm")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text(notice.text).textSelection(.enabled)
+                }
+            }
+            if loading { ProgressView() }
+            else if let failure { RetryView(error: failure, retry: load) }
+            else if more { Button("加载更多") { Task { await load() } } }
+            else if notices.isEmpty && entries.isEmpty {
+                Text(history ? "暂无签到记录" : "暂无公告").foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle(history ? "我的签到记录" : "活动公告")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { if page == 1 { await load() } }
+    }
+
+    private func load() async {
+        guard !loading else { return }
+        loading = true
+        failure = nil
+        defer { loading = false }
+        do {
+            if history {
+                entries = try await model.activities.perform { try await ActivityAPI(token: $0.token).attendance(id) }
+            } else {
+                let result = try await model.activities.perform { try await ActivityAPI(token: $0.token).notices(id, page: page) }
+                notices += result.0
+                more = result.1
+                page += 1
+            }
+        } catch { if !Task.isCancelled { failure = error.localizedDescription } }
+    }
+}
+
+private struct ActivityWorkView: View {
+    @Environment(CampusModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let item: Activity
+    let onSubmitted: () -> Void
+    @State private var work = ActivityWork()
+    @State private var uploads: [WorkUpload] = []
+    @State private var loaded = false
+    @State private var editing = false
+    @State private var busy = false
+    @State private var importing = false
+    @State private var confirm = false
+    @State private var failure: String?
+    @State private var done = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if loaded { form }
+                else if let failure { RetryView(error: failure, retry: load) }
+                else { ProgressView() }
+            }
+            .navigationTitle("活动作业")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("返回") { dismiss() }.disabled(busy)
+                }
+                if loaded && !editing {
+                    ToolbarItem(placement: .confirmationAction) { Button("修改作业") { editing = true } }
+                }
+            }
+            .interactiveDismissDisabled(busy)
+            .task { if !loaded { await load() } }
+            .confirmationDialog(item.submitted ? "确认用本次内容和附件更新已交作业？" : "确认将正文和所选附件提交到第二课堂？",
+                                isPresented: $confirm, titleVisibility: .visible) {
+                Button("提交作业") { Task { await submit() } }
+            }
+            .alert("作业提交成功", isPresented: $done) {
+                Button("好") { dismiss() }
+            }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: true) { result in
+                do {
+                    let urls = try result.get()
+                    guard work.files.count + uploads.count + urls.count <= 9 else { throw ServiceError.malformed }
+                    uploads += try urls.map(WorkUpload.init)
+                    failure = nil
+                } catch { failure = String(localized: "请检查文件类型和大小，最多可添加 9 个附件。") }
+            }
+        }
+    }
+
+    private var form: some View {
+        Form {
+            Section {
+                Text(item.name).font(.headline)
+                if editing {
+                    TextField("作业内容", text: $work.text, axis: .vertical).lineLimit(5...12)
+                    Text("\(work.text.utf16.count) / 300")
+                        .font(.caption).foregroundStyle(work.text.utf16.count > 300 ? Color.red : Color.secondary)
+                } else {
+                    Text(work.text).textSelection(.enabled)
+                }
+            }
+            if editing || !work.files.isEmpty {
+                Section("附件") {
+                    ForEach(work.files.indices, id: \.self) { index in
+                        HStack {
+                            ActivityFileLink(file: work.files[index])
+                            if editing { removeButton { work.files.remove(at: index) } }
+                        }.buttonStyle(.borderless)
+                    }
+                    ForEach(uploads.indices, id: \.self) { index in
+                        HStack {
+                            Label(uploads[index].name, systemImage: "paperclip")
+                            removeButton { uploads.remove(at: index) }
+                        }.buttonStyle(.borderless)
+                    }
+                    if editing && work.files.count + uploads.count < 9 {
+                        Button("添加附件") { importing = true }
+                    }
+                }
+            }
+            if editing {
+                Section {
+                    Text("正文最多 300 字，最多 9 个附件，每个不超过 5 MB。").font(.footnote).foregroundStyle(.secondary)
+                    if let failure { Text(failure).foregroundStyle(.red) }
+                    if busy { ProgressView() }
+                    else { Button("提交作业") { confirm = true }.disabled(!work.valid) }
+                }
+            }
+        }.disabled(busy || done)
+    }
+
+    private func removeButton(_ action: @escaping () -> Void) -> some View {
+        Group {
+            Spacer()
+            Button(role: .destructive, action: action) { Label("移除附件", systemImage: "minus.circle").labelStyle(.iconOnly) }
+        }
+    }
+
+    private func load() async {
+        failure = nil
+        do {
+            if item.submitted {
+                work = try await model.activities.perform { try await ActivityAPI(token: $0.token).work(item.id) }
+            } else { editing = true }
+            loaded = true
+        } catch { if !Task.isCancelled { failure = error.localizedDescription } }
+    }
+
+    private func submit() async {
+        guard loaded, editing, !busy, !done, work.valid else { return }
+        busy = true
+        failure = nil
+        defer { busy = false }
+        do {
+            try await model.activities.perform {
+                try await ActivityAPI(token: $0.token).submit(item.id, work: work, uploads: uploads)
+            }
+            done = true
+            onSubmitted()
+        } catch { failure = error.localizedDescription }
     }
 }
 

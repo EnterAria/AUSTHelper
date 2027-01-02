@@ -47,6 +47,7 @@ struct Record {
         return ""
     }
 
+    func rawText(_ key: String) -> String? { values[key] as? String }
     func int(_ key: String) -> Int { Int(text(key)) ?? 0 }
     func number(_ key: String) -> Double { Double(text(key)).flatMap { $0.isFinite ? $0 : nil } ?? 0 }
     func bool(_ key: String) -> Bool? {
