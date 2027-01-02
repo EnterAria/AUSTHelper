@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -58,7 +59,7 @@ class DeviceTest {
 
     private fun preview(destination: String, label: String, file: String) {
         val intent = Intent(app, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             .putExtra("destination", destination)
         ActivityScenario.launch<MainActivity>(intent).use {
             capture(label, file)
@@ -127,6 +128,10 @@ class DeviceTest {
             send.performClick()
             compose.onNodeWithText(app.getString(R.string.work_confirm)).assertIsDisplayed()
             compose.onNodeWithText(app.getString(R.string.cancel)).performClick()
+            compose.onNodeWithContentDescription(app.getString(R.string.back)).performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText(attach).fetchSemanticsNodes().isEmpty()
+            }
         }
     }
 

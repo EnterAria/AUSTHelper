@@ -39,11 +39,18 @@ adb install -r "$(find build/outputs/apk/debug -name '*.apk' -print -quit)"
 adb install -r "$(find build/outputs/apk/androidTest -name '*.apk' -print -quit)"
 package=com.nanqiao.aust.helper
 adb shell cmd locale set-app-locales "$package" --user 0 --locales zh-Hans-CN
-adb shell am instrument -w -r "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee build/instrumentation.log
-if ! grep -q 'OK (' build/instrumentation.log; then
-    adb logcat -d -s AndroidRuntime:E | tail -60
-    exit 1
-fi
+# Run the dialog/IME scenario in its own app process to isolate window and focus state.
+run_tests() {
+    adb shell am instrument -w -r "$@" "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee build/instrumentation.log
+    if ! grep -q 'OK (' build/instrumentation.log; then
+        adb exec-out screencap -p >build/previews/test-failure.png
+        adb logcat -d -s AndroidRuntime:E | tail -60
+        exit 1
+    fi
+}
+work_test="$package.DeviceTest#assignmentActionsStayVisibleWhileEditing"
+run_tests -e notClass "$work_test"
+run_tests -e class "$work_test"
 for screen in today study account activities timetable exams activity-detail activity-work; do
     adb exec-out run-as "$package" cat "files/$screen.png" > "build/previews/$screen.png"
     test -s "build/previews/$screen.png"
