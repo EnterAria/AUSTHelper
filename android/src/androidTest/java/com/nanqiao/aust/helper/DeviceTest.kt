@@ -6,6 +6,15 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -71,13 +80,58 @@ class DeviceTest {
     }
 
     @Test fun activityDescriptionStopsAboveActions() {
-        val vault = Vault(app)
         val description = "请提前到场，按照志愿者的指引有序入场。\n".repeat(38) + "感谢参与，期待下次活动再见！"
         val row = JSONObject().put("id", 1).put("name", "校园文化艺术节").put("status", 5)
             .put("startTime", System.currentTimeMillis() + 7_200_000).put("applyStatus", 2)
             .put("signSwitch", 1).put("signWay", "1,2").put("introduce", description)
             .put("isSubmitWork", 1).put("attendanceType", 1).put("hours", 5)
             .put("joinMemberCount", 186).put("peopleLimit", 280)
+        withActivity(row) {
+            val cancel = app.getString(R.string.cancel_enroll)
+            compose.waitUntil(20_000) {
+                compose.onAllNodesWithText(cancel).fetchSemanticsNodes().isNotEmpty()
+            }
+            val body = compose.onNodeWithText(description)
+            val button = compose.onNodeWithText(cancel)
+            val top = button.fetchSemanticsNode().boundsInRoot.top
+            repeat(3) {
+                body.performTouchInput { swipeUp() }
+                compose.waitForIdle()
+                assertEquals(top, button.fetchSemanticsNode().boundsInRoot.top, 1f)
+                assertTrue(body.fetchSemanticsNode().boundsInRoot.bottom <= top)
+            }
+            capture(app.getString(R.string.scan), "activity-detail")
+        }
+    }
+
+    @Test fun assignmentActionsStayVisibleWhileEditing() {
+        val row = JSONObject().put("id", 2).put("name", "校园志愿服务 · 活动总结")
+            .put("status", 8).put("applyStatus", 2).put("isSubmitWork", 1)
+        withActivity(row) {
+            val submit = app.getString(R.string.work_submit)
+            val attach = app.getString(R.string.work_add)
+            compose.waitUntil(20_000) {
+                compose.onAllNodesWithText(submit).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(submit).performScrollTo().performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText(attach).fetchSemanticsNodes().isNotEmpty()
+            }
+            val send = compose.onNode(hasText(submit) and hasAnyAncestor(isDialog()))
+            send.assertIsDisplayed().assertIsNotEnabled()
+            compose.onNode(hasSetTextAction()).performTextInput("这次活动让我学会了更好地配合团队。")
+            val add = compose.onNodeWithText(attach).assertIsDisplayed()
+            send.assertIsDisplayed().assertIsEnabled()
+            assertEquals(add.fetchSemanticsNode().boundsInRoot.top, send.fetchSemanticsNode().boundsInRoot.top, 1f)
+            capture(attach, "activity-work")
+            send.performClick()
+            compose.onNodeWithText(app.getString(R.string.work_confirm)).assertIsDisplayed()
+            compose.onNodeWithText(app.getString(R.string.cancel)).performClick()
+        }
+    }
+
+    private fun withActivity(row: JSONObject, verify: () -> Unit) {
+        val vault = Vault(app)
         val sample = requireNotNull(CampusActivity.parse(row))
         assertNull(vault.account(Service.Activities).session)
         try {
@@ -92,20 +146,7 @@ class DeviceTest {
                         }
                     }
                 }
-                val cancel = app.getString(R.string.cancel_enroll)
-                compose.waitUntil(20_000) {
-                    compose.onAllNodesWithText(cancel).fetchSemanticsNodes().isNotEmpty()
-                }
-                val body = compose.onNodeWithText(description)
-                val button = compose.onNodeWithText(cancel)
-                val top = button.fetchSemanticsNode().boundsInRoot.top
-                repeat(3) {
-                    body.performTouchInput { swipeUp() }
-                    compose.waitForIdle()
-                    assertEquals(top, button.fetchSemanticsNode().boundsInRoot.top, 1f)
-                    assertTrue(body.fetchSemanticsNode().boundsInRoot.bottom <= top)
-                }
-                capture(app.getString(R.string.scan), "activity-detail")
+                verify()
             }
         } finally {
             vault.save(Service.Activities, AccountData())

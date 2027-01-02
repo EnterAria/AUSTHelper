@@ -140,6 +140,22 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
     }
 }
 
+@Composable
+private fun FloatingActions(actions: @Composable () -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        actions()
+    }
+    Spacer(Modifier.height(12.dp))
+}
+
+@Composable
+private fun PrimaryAction(onClick: () -> Unit, enabled: Boolean, content: @Composable RowScope.() -> Unit) {
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp), content = content)
+}
+
 enum class ScanStyle { Filled, Text, Icon }
 
 @Composable
@@ -173,7 +189,7 @@ fun ScanButton(model: CampusModel, expected: String?, style: ScanStyle = ScanSty
             Icon(Icons.Outlined.QrCodeScanner, stringResource(R.string.scan))
         }
         ScanStyle.Text -> TextButton(onClick = scan, enabled = !busy, content = label)
-        ScanStyle.Filled -> Button(onClick = scan, enabled = !busy, content = label)
+        ScanStyle.Filled -> PrimaryAction(onClick = scan, enabled = !busy, content = label)
     }
     scanned?.let { code ->
         AlertDialog(onDismissRequest = { scanned = null }, title = { Text(stringResource(R.string.scan)) },
@@ -253,21 +269,19 @@ internal fun ActivityDetailContent(model: CampusModel, activity: CampusActivity)
             WorkDialog(model, activity) { workDialog = false }
         }
         if (model.activities.signedIn && (activity.canEnroll(now) || activity.canCancel(now) || activity.canScan)) {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
-                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (activity.canEnroll(now)) Button(onClick = { cancel = false }, enabled = !busy) {
-                        Text(stringResource(R.string.enroll))
-                    }
-                    if (activity.canCancel(now)) OutlinedButton(onClick = {
-                        reason = ""
-                        cancel = true
-                    }, enabled = !busy) {
-                        Text(stringResource(R.string.cancel_enroll), color = MaterialTheme.colorScheme.error)
-                    }
-                    if (activity.canScan) ScanButton(model, id)
+            FloatingActions {
+                if (activity.canEnroll(now)) PrimaryAction(onClick = { cancel = false }, enabled = !busy) {
+                    Text(stringResource(R.string.enroll))
                 }
+                if (activity.canCancel(now)) ElevatedButton(onClick = {
+                    reason = ""
+                    cancel = true
+                }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
+                    colors = ButtonDefaults.elevatedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 4.dp)) {
+                    Text(stringResource(R.string.cancel_enroll))
+                }
+                if (activity.canScan) ScanButton(model, id)
             }
         }
         cancel?.let { cancelling ->
@@ -408,7 +422,7 @@ private fun WorkDialog(model: CampusModel, activity: CampusActivity, dismiss: ()
     var busy by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = { if (!busy) dismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
-        Surface(Modifier.fillMaxWidth().widthIn(max = 600.dp).fillMaxHeight(0.94f).imePadding().padding(12.dp),
+        Surface(Modifier.widthIn(max = 600.dp).fillMaxWidth(0.96f).fillMaxHeight(0.94f).imePadding(),
             shape = MaterialTheme.shapes.extraLarge) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -419,13 +433,10 @@ private fun WorkDialog(model: CampusModel, activity: CampusActivity, dismiss: ()
                         Icon(Icons.Outlined.Close, stringResource(R.string.back))
                     }
                 }
-                Page {
-                    Text(activity.name, style = MaterialTheme.typography.titleMedium)
-                    Load(model, activity.id, Service.Activities, fetch = {
-                        if (activity.submitted) model.activityRequest { it.work(activity.id) } else ActivityWork()
-                    }) { initial ->
-                        WorkForm(model, activity, initial, busy, { busy = it }, dismiss)
-                    }
+                Load(model, activity.id, Service.Activities, fetch = {
+                    if (activity.submitted) model.activityRequest { it.work(activity.id) } else ActivityWork()
+                }) { initial ->
+                    WorkForm(model, activity, initial, busy, { busy = it }, dismiss)
                 }
             }
         }
@@ -457,38 +468,51 @@ private fun WorkForm(model: CampusModel, activity: CampusActivity, initial: Acti
         }
     }
 
-    if (editing) {
-        OutlinedTextField(work.text, { work = work.copy(text = it) }, enabled = !busy, modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.work_body)) }, minLines = 5, maxLines = 12,
-            isError = work.text.length > 300, supportingText = { Text("${work.text.length} / 300") })
-        Subtle(stringResource(R.string.work_limit))
-    } else {
-        Text(work.text)
-    }
-    work.files.forEachIndexed { index, file ->
-        if (editing && !busy) FileRow(file) {
-            work = work.copy(files = work.files.filterIndexed { i, _ -> i != index })
-        } else FileRow(file)
-    }
-    uploads.forEachIndexed { index, file ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(file.name, Modifier.weight(1f))
-            if (!busy) RemoveFile { uploads = uploads.filterIndexed { i, _ -> i != index } }
-        }
-    }
-    if (!editing) {
-        FilledTonalButton(onClick = { editing = true }) { Text(stringResource(R.string.work_edit)) }
-    } else {
-        if (work.files.size + uploads.size < 9) {
-            OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy) {
-                Icon(Icons.Outlined.AttachFile, null)
-                Text(stringResource(R.string.work_add))
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            Page {
+                Text(activity.name, style = MaterialTheme.typography.titleMedium)
+                if (editing) {
+                    OutlinedTextField(work.text, { work = work.copy(text = it) }, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.work_body)) }, minLines = 5, maxLines = 12,
+                        isError = work.text.length > 300, supportingText = { Text("${work.text.length} / 300") })
+                    Subtle(stringResource(R.string.work_limit))
+                } else {
+                    Text(work.text)
+                }
+                work.files.forEachIndexed { index, file ->
+                    if (editing && !busy) FileRow(file) {
+                        work = work.copy(files = work.files.filterIndexed { i, _ -> i != index })
+                    } else FileRow(file)
+                }
+                uploads.forEachIndexed { index, file ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(file.name, Modifier.weight(1f))
+                        if (!busy) RemoveFile { uploads = uploads.filterIndexed { i, _ -> i != index } }
+                    }
+                }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         }
-        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(onClick = { confirm = true }, enabled = !busy && work.valid, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.work_submit))
+        FloatingActions {
+            if (busy) {
+                CircularProgressIndicator(Modifier.size(44.dp))
+            } else if (editing) {
+                ElevatedButton(onClick = { picker.launch(arrayOf("*/*")) },
+                    enabled = work.files.size + uploads.size < 9, modifier = Modifier.heightIn(min = 48.dp),
+                    elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 4.dp)) {
+                    Icon(Icons.Outlined.AttachFile, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.work_add))
+                }
+                PrimaryAction(onClick = { confirm = true }, enabled = work.valid) {
+                    Text(stringResource(R.string.work_submit))
+                }
+            } else {
+                PrimaryAction(onClick = { editing = true }, enabled = true) {
+                    Text(stringResource(R.string.work_edit))
+                }
+            }
         }
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false },
