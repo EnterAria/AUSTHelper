@@ -14,35 +14,25 @@ struct ActivitiesView: View {
 
     var body: some View {
         Group {
-            if filter.mine && !model.activities.signedIn {
+            if !model.activities.signedIn {
                 SignInPrompt(service: .activities)
             } else {
                 List {
                     Section {
-                        if model.activities.signedIn {
-                            NavigationLink { ActivityRecordView() } label: {
-                                Label("学时与二课成绩", systemImage: "chart.bar.fill")
-                            }
-                        } else {
-                            Button { model.login = .activities } label: {
-                                Label("登录第二课堂", systemImage: "person.2.fill")
-                            }
+                        NavigationLink { ActivityRecordView() } label: {
+                            Label("学时与二课成绩", systemImage: "medal.fill")
                         }
                     }
                     Section {
-                        if model.activities.signedIn {
-                            Picker("活动范围", selection: $filter.mine) {
-                                Text("活动广场").tag(false)
-                                Text("我的活动").tag(true)
-                            }
-                            .pickerStyle(.segmented)
-                            .onChange(of: filter.mine) {
-                                filter.status = ""
-                                filter.search = ""
-                                query = ""
-                            }
-                        } else {
-                            Text("活动广场").font(.headline)
+                        Picker("活动范围", selection: $filter.mine) {
+                            Text("活动广场").tag(false)
+                            Text("我的活动").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: filter.mine) {
+                            filter.status = ""
+                            filter.search = ""
+                            query = ""
                         }
                         if !filter.mine {
                             HStack {
@@ -96,18 +86,19 @@ struct ActivitiesView: View {
                 .refreshable { await load(page: 1) }
                 .task(id: filter) { await load(page: 1) }
                 .onChange(of: model.activityRevision) { Task { await load(page: 1) } }
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            if model.activities.signedIn { scan = true }
-                            else { model.login = .activities }
-                        } label: { Label("扫码签到或签退", systemImage: "qrcode.viewfinder") }
-                    }
-                }
-                .sheet(isPresented: $scan) { AttendanceView(expectedID: nil) }
             }
-        }.navigationTitle("第二课堂")
+        }
+        .navigationTitle("第二课堂")
         .toolbarTitleDisplayMode(.inlineLarge)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    if model.activities.signedIn { scan = true }
+                    else { model.login = .activities }
+                } label: { Label("扫码签到或签退", systemImage: "qrcode.viewfinder") }
+            }
+        }
+        .sheet(isPresented: $scan) { AttendanceView(expectedID: nil) }
     }
 
     private func load(page: Int) async {
@@ -124,15 +115,8 @@ struct ActivitiesView: View {
         }
         defer { if id == request { loading = false } }
         do {
-            let result: ActivityPage
-            if model.activities.signedIn {
-                result = try await model.activities.perform {
-                    try await ActivityAPI(token: $0.token).activities(selection, page: page)
-                }
-            } else {
-                guard !selection.mine else { throw ServiceError.expired }
-                result = try await ActivityAPI(token: "").activities(selection, page: page)
-                try Task.checkCancellation()
+            let result = try await model.activities.perform {
+                try await ActivityAPI(token: $0.token).activities(selection, page: page)
             }
             guard id == request, selection == filter else { return }
             var seen = Set(items.map(\.id))
