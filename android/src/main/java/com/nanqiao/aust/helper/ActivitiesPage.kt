@@ -12,8 +12,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.text.font.FontWeight
@@ -39,11 +47,13 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
         return
     }
     val context = LocalContext.current
-    var mine by rememberSaveable { mutableStateOf(false) }
+    var selection by rememberSaveable { mutableStateOf(ActivityScope.Square) }
+    val mine = selection == ActivityScope.Mine
+    val homework = selection == ActivityScope.Homework
     var search by rememberSaveable { mutableStateOf("") }
     var status by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableIntStateOf(1) }
-    val filter = ActivityFilter(mine, if (mine) "" else search, status, sort)
+    val filter = ActivityFilter(selection, if (selection == ActivityScope.Square) search else "", status, sort)
     val revision = model.activityRevision
     var page by remember(filter, revision) { mutableIntStateOf(1) }
     var items by remember(filter, revision) { mutableStateOf<List<CampusActivity>>(emptyList()) }
@@ -76,16 +86,16 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
         }
         item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf(R.string.square, R.string.my_activities).forEachIndexed { index, title ->
-                    SegmentedButton(shape = SegmentedButtonDefaults.itemShape(index, 2),
-                        selected = mine == (index == 1), onClick = {
-                            mine = index == 1
+                listOf(R.string.square, R.string.my_activities, R.string.pending_work).forEachIndexed { index, title ->
+                    SegmentedButton(shape = SegmentedButtonDefaults.itemShape(index, 3),
+                        selected = selection.ordinal == index, onClick = {
+                            selection = ActivityScope.entries[index]
                             status = ""
                         }) { Text(stringResource(title)) }
                 }
             }
         }
-        if (!mine) item { SearchField(R.string.search_activity, search) { search = it } }
+        if (selection == ActivityScope.Square) item { SearchField(R.string.search_activity, search) { search = it } }
         item {
             val statusLabels = mapOf(
                 "" to if (mine) R.string.all else R.string.active, "5" to R.string.enrolling,
@@ -94,8 +104,8 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
             )
             val sorts = listOf(R.string.popular, R.string.newest, R.string.starting, R.string.most_hours)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
-                Picker("", status, statusLabels.keys.toList(), { context.getString(statusLabels.getValue(it)) }) { status = it }
-                if (!mine) Picker("", sort, listOf(1, 2, 3, 4), { context.getString(sorts[it - 1]) }) { sort = it }
+                if (!homework) Picker("", status, statusLabels.keys.toList(), { context.getString(statusLabels.getValue(it)) }) { status = it }
+                if (selection == ActivityScope.Square) Picker("", sort, listOf(1, 2, 3, 4), { context.getString(sorts[it - 1]) }) { sort = it }
                 IconButton(onClick = { page = 1; retry++ }, enabled = !loading) {
                     Icon(Icons.Outlined.Refresh, stringResource(R.string.refresh))
                 }
@@ -111,6 +121,7 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
                         Text(stringResource(R.string.hours_value, activity.hours.compact()), style = MaterialTheme.typography.labelLarge)
                     }
                     Text(activity.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    if (activity.submitted) Subtle(stringResource(R.string.work_posted))
                     Subtle(context.interval(activity.start, activity.end))
                     Subtle(listOf(activity.category, activity.address).filter { it.isNotBlank() }.joinToString(" · "))
                 }
@@ -120,7 +131,7 @@ fun ActivitiesPage(model: CampusModel, record: () -> Unit, detail: (String) -> U
             when {
                 loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 error != null -> Status(error.orEmpty()) { retry++ }
-                items.isEmpty() -> Status(stringResource(R.string.no_results))
+                items.isEmpty() -> Status(stringResource(if (homework) R.string.no_work else R.string.no_results))
                 more -> OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.more))
                 }
@@ -194,49 +205,87 @@ fun ActivityDetailPage(model: CampusModel, id: String) {
     var cancel by remember { mutableStateOf<Boolean?>(null) }
     var reason by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    Page {
+    var workDialog by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
         Load(model, id to model.activityRevision, Service.Activities, guest = true, fetch = {
             model.activityRequest(guest = true) { it.detail(id) }
         }) { activity ->
-            Text(activity.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(stringResource(activity.label) + "   ·   " + stringResource(R.string.hours_value, activity.hours.compact()),
-                color = MaterialTheme.colorScheme.primary)
-            Subtle(listOf(activity.category, activity.organizer, activity.address, activity.contact)
-                .filter { it.isNotEmpty() }.joinToString("\n"))
-            SectionTitle(R.string.activity_time)
-            Text(context.interval(activity.start, activity.end))
-            SectionTitle(R.string.enroll_time)
-            Text(context.interval(activity.enrollStart, activity.enrollEnd))
-            val limit = if (activity.limit > 0) " / ${activity.limit}" else ""
-            Subtle(stringResource(R.string.enrolled) + "   ${activity.count}$limit")
-            if (!model.activities.signedIn) LoginPrompt(model, Service.Activities)
-            else {
-                if (activity.canEnroll(LocalNow.current)) Button(onClick = { cancel = false }, enabled = !busy) {
-                    Text(stringResource(R.string.enroll))
+            val now = LocalNow.current
+            Box(Modifier.weight(1f)) {
+                Page {
+                    Text(activity.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(activity.label) + "   ·   " + stringResource(R.string.hours_value, activity.hours.compact()),
+                        color = MaterialTheme.colorScheme.primary)
+                    Subtle(listOf(activity.category, activity.organizer, activity.address, activity.contact)
+                        .filter { it.isNotEmpty() }.joinToString("\n"))
+                    SectionTitle(R.string.activity_time)
+                    Text(context.interval(activity.start, activity.end))
+                    SectionTitle(R.string.enroll_time)
+                    Text(context.interval(activity.enrollStart, activity.enrollEnd))
+                    val limit = if (activity.limit > 0) " / ${activity.limit}" else ""
+                    Subtle(stringResource(R.string.enrolled) + "   ${activity.count}$limit")
+                    Subtle(activity.rejection)
+                    if (!model.activities.signedIn) {
+                        LoginPrompt(model, Service.Activities)
+                    } else {
+                        if (activity.materialsRequired && activity.application == 0 && activity.status == 5) {
+                            TextButton(onClick = { context.openFile("https://win.9xueqi.com/#/ActivityShow/${activity.id}") }) {
+                                Text(stringResource(R.string.enroll_material))
+                            }
+                        }
+                        ActivityTools(model, activity) { workDialog = true }
+                    }
+                    if (activity.files.isNotEmpty()) {
+                        SectionTitle(R.string.activity_files)
+                        activity.files.forEach { FileRow(it) }
+                    }
+                    if (activity.introduction.isNotBlank()) Text(activity.introduction)
                 }
-                if (activity.canCancel) OutlinedButton(onClick = { cancel = true }, enabled = !busy) {
-                    Text(stringResource(R.string.cancel_enroll))
-                }
-                if (activity.canScan) ScanButton(model, id)
             }
-            if (activity.introduction.isNotBlank()) Text(activity.introduction)
+            if (workDialog && model.activities.signedIn && (activity.canSubmit || activity.canViewWork)) {
+                WorkDialog(model, activity) { workDialog = false }
+            }
+            if (model.activities.signedIn && (activity.canEnroll(now) || activity.canCancel(now) || activity.canScan)) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
+                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (activity.canEnroll(now)) Button(onClick = { cancel = false }, enabled = !busy) {
+                            Text(stringResource(R.string.enroll))
+                        }
+                        if (activity.canCancel(now)) OutlinedButton(onClick = {
+                            reason = ""
+                            cancel = true
+                        }, enabled = !busy) {
+                            Text(stringResource(R.string.cancel_enroll), color = MaterialTheme.colorScheme.error)
+                        }
+                        if (activity.canScan) ScanButton(model, id)
+                    }
+                }
+            }
             cancel?.let { cancelling ->
                 AlertDialog(onDismissRequest = { cancel = null }, title = { Text(activity.name) },
                     text = {
-                        if (cancelling) OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.reason)) })
-                        else Text(stringResource(R.string.confirm_enroll))
+                        if (cancelling && activity.enrolled) {
+                            OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.reason)) })
+                        } else Text(stringResource(if (cancelling) R.string.cancel_enroll else R.string.confirm_enroll))
                     },
                     confirmButton = {
-                        TextButton(onClick = {
+                        TextButton(enabled = !busy && (!cancelling || !activity.enrolled || reason.isNotBlank()), onClick = {
                             cancel = null
-                            if (!cancelling && !activity.canEnroll(System.currentTimeMillis())) return@TextButton
+                            val time = System.currentTimeMillis()
+                            if (busy || !(if (cancelling) activity.canCancel(time) else activity.canEnroll(time))) return@TextButton
                             busy = true
                             scope.launch {
                                 try {
                                     model.activityRequest { it.enroll(activity.id, reason.takeIf { cancelling }) }
                                     model.activityRevision++
-                                    Toast.makeText(context, if (cancelling) R.string.cancelled else R.string.enrolled,
-                                        Toast.LENGTH_LONG).show()
+                                    val message = when {
+                                        !cancelling -> R.string.enroll_sent
+                                        activity.enrolled -> R.string.cancel_sent
+                                        else -> R.string.cancelled
+                                    }
+                                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                 } catch (e: Exception) {
                                     model.error = context.describe(e)
                                 } finally {
@@ -249,6 +298,215 @@ fun ActivityDetailPage(model: CampusModel, id: String) {
             }
         }
     }
+}
+
+private fun Context.openFile(raw: String) {
+    try {
+        val uri = Uri.parse(raw)
+        require(uri.scheme == "https" && !uri.host.isNullOrEmpty() && uri.userInfo == null)
+        startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+    } catch (_: Exception) {
+        Toast.makeText(this, R.string.work_open_error, Toast.LENGTH_SHORT).show()
+    }
+}
+
+@Composable
+private fun FileRow(file: JSONObject, remove: (() -> Unit)? = null) {
+    val context = LocalContext.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { context.openFile(file.text("url")) }, modifier = Modifier.weight(1f)) {
+            Icon(Icons.Outlined.AttachFile, null, Modifier.size(18.dp))
+            Text(file.text("name").ifEmpty { stringResource(R.string.work_attachment) })
+        }
+        if (remove != null) RemoveFile(remove)
+    }
+}
+
+@Composable
+private fun RemoveFile(remove: () -> Unit) {
+    IconButton(onClick = remove) { Icon(Icons.Outlined.Close, stringResource(R.string.work_remove)) }
+}
+
+@Composable
+private fun ActivityTools(model: CampusModel, activity: CampusActivity, openWork: () -> Unit) {
+    val context = LocalContext.current
+    var showNotices by rememberSaveable { mutableStateOf(false) }
+    var showAttendance by rememberSaveable { mutableStateOf(false) }
+    val work = when {
+        activity.submitted -> R.string.work_posted
+        activity.workRequirement == 1 -> R.string.work_required
+        activity.workRequirement == 0 -> R.string.work_optional
+        else -> R.string.work_none
+    }
+    CampusGroup {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.work) + " · " + stringResource(work),
+                style = MaterialTheme.typography.titleMedium)
+            if (activity.canViewWork || activity.canSubmit) {
+                FilledTonalButton(onClick = openWork, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (activity.submitted) R.string.work_view else R.string.work_submit))
+                }
+            }
+            val requirement = when (activity.attendance) {
+                1 -> R.string.attend_both
+                2 -> R.string.attend_in
+                3 -> R.string.attend_out
+                4 -> R.string.attend_none
+                else -> null
+            }
+            if (requirement != null) Subtle(stringResource(R.string.attendance_kind) + " · " + stringResource(requirement))
+            if (activity.enrolled && activity.attendance != 4) {
+                TextButton(onClick = { showAttendance = !showAttendance }) {
+                    Text(stringResource(R.string.attendance_log))
+                    Icon(if (showAttendance) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
+                }
+                if (showAttendance) {
+                    Load(model, activity.id, Service.Activities, fetch = { model.activityRequest { it.attendance(activity.id) } }) { rows ->
+                        if (rows.isEmpty()) Subtle(stringResource(R.string.no_attendance))
+                        rows.forEach { row ->
+                            val type = if (row.optInt("type") == 1) R.string.attend_in else R.string.attend_out
+                            val extra = if (row.optInt("isSupplement") == 1) " · " + stringResource(R.string.attend_extra) else ""
+                            Text(stringResource(type) + extra + "  " + context.interval(row.optLong("signTime"), 0))
+                        }
+                    }
+                }
+            }
+            TextButton(onClick = { showNotices = !showNotices }) {
+                Text(stringResource(R.string.activity_notices))
+                Icon(if (showNotices) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
+            }
+            if (showNotices) {
+                var pages by remember { mutableIntStateOf(1) }
+                for (page in 1..pages) {
+                    Load(model, activity.id to page, Service.Activities, fetch = {
+                        model.activityRequest { it.notices(activity.id, page) }
+                    }) { notices ->
+                        val rows = notices.rows("list")
+                        if (page == 1 && rows.isEmpty()) Subtle(stringResource(R.string.no_notices))
+                        rows.forEach { row ->
+                            if (row.optLong("ctime") > 0) Subtle(context.interval(row.optLong("ctime"), 0))
+                            Text(row.text("content"))
+                        }
+                        if (rows.isNotEmpty() && page == pages && page * 20 < notices.optInt("total")) {
+                            TextButton(onClick = { pages++ }) { Text(stringResource(R.string.more)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkDialog(model: CampusModel, activity: CampusActivity, dismiss: () -> Unit) {
+    var busy by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = { if (!busy) dismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
+        Surface(Modifier.fillMaxWidth().widthIn(max = 600.dp).fillMaxHeight(0.94f).imePadding().padding(12.dp),
+            shape = MaterialTheme.shapes.extraLarge) {
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.work), style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f))
+                    IconButton(onClick = dismiss, enabled = !busy) {
+                        Icon(Icons.Outlined.Close, stringResource(R.string.back))
+                    }
+                }
+                Page {
+                    Text(activity.name, style = MaterialTheme.typography.titleMedium)
+                    Load(model, activity.id, Service.Activities, fetch = {
+                        if (activity.submitted) model.activityRequest { it.work(activity.id) } else ActivityWork()
+                    }) { initial ->
+                        WorkForm(model, activity, initial, busy, { busy = it }, dismiss)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkForm(model: CampusModel, activity: CampusActivity, initial: ActivityWork,
+                     busy: Boolean, setBusy: (Boolean) -> Unit, dismiss: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var editing by remember { mutableStateOf(!activity.submitted) }
+    var work by remember { mutableStateOf(initial) }
+    var uploads by remember { mutableStateOf<List<WorkUpload>>(emptyList()) }
+    var confirm by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty() || busy) return@rememberLauncherForActivityResult
+        setBusy(true)
+        scope.launch {
+            try {
+                require(work.files.size + uploads.size + uris.size <= 9)
+                val files = withContext(Dispatchers.IO) { uris.map { WorkUpload.read(context.contentResolver, it) } }
+                uploads += files
+                error = null
+            } catch (_: Exception) {
+                error = context.getString(R.string.work_file_error)
+            } finally { setBusy(false) }
+        }
+    }
+
+    if (editing) {
+        OutlinedTextField(work.text, { work = work.copy(text = it) }, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.work_body)) }, minLines = 5, maxLines = 12,
+            isError = work.text.length > 300, supportingText = { Text("${work.text.length} / 300") })
+        Subtle(stringResource(R.string.work_limit))
+    } else {
+        Text(work.text)
+    }
+    work.files.forEachIndexed { index, file ->
+        if (editing && !busy) FileRow(file) {
+            work = work.copy(files = work.files.filterIndexed { i, _ -> i != index })
+        } else FileRow(file)
+    }
+    uploads.forEachIndexed { index, file ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(file.name, Modifier.weight(1f))
+            if (!busy) RemoveFile { uploads = uploads.filterIndexed { i, _ -> i != index } }
+        }
+    }
+    if (!editing) {
+        FilledTonalButton(onClick = { editing = true }) { Text(stringResource(R.string.work_edit)) }
+    } else {
+        if (work.files.size + uploads.size < 9) {
+            OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy) {
+                Icon(Icons.Outlined.AttachFile, null)
+                Text(stringResource(R.string.work_add))
+            }
+        }
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(onClick = { confirm = true }, enabled = !busy && work.valid, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.work_submit))
+        }
+    }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text(stringResource(R.string.work_submit)) },
+        text = { Text(stringResource(if (activity.submitted) R.string.work_update else R.string.work_confirm)) },
+        confirmButton = {
+            TextButton(onClick = {
+                if (busy || !confirm || !work.valid) return@TextButton
+                confirm = false
+                setBusy(true)
+                error = null
+                scope.launch {
+                    try {
+                        model.activityRequest { it.submit(activity.id, work, uploads) }
+                        Toast.makeText(context, R.string.work_done, Toast.LENGTH_LONG).show()
+                        dismiss()
+                        model.activityRevision++
+                    } catch (e: Exception) {
+                        error = context.describe(e)
+                    } finally { setBusy(false) }
+                }
+            }) { Text(stringResource(R.string.confirm)) }
+        },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
 }
 
 @Composable

@@ -4,7 +4,10 @@ import java.net.URI
 import java.net.URLDecoder
 import org.json.JSONObject
 
-data class ActivityFilter(val mine: Boolean = false, val query: String = "", val status: String = "", val sort: Int = 1) {
+enum class ActivityScope { Square, Mine, Homework }
+
+data class ActivityFilter(val scope: ActivityScope, val query: String, val status: String, val sort: Int) {
+    val mine get() = scope == ActivityScope.Mine
     val codes get() = status.ifEmpty { if (mine) "1,2,3,4,5,6,7,8,9,10,11,12" else "4,5,6,7" }
 }
 
@@ -22,20 +25,38 @@ class CampusActivity private constructor(val id: String, val name: String, row: 
     val end = row.optLong("endTime")
     val enrollStart = row.optLong("enrollStartTime")
     val enrollEnd = row.optLong("enrollEndTime")
-    val count = row.optInt("enrollCount")
+    val count = row.optInt("joinMemberCount", row.optInt("enrollCount"))
     val limit = row.optInt("peopleLimit")
     val status = row.optInt("status").takeIf { it > 0 } ?: row.optInt("activityStatus")
-    val application = row.optInt("applyStatus")
+    val cancellation = row.optInt("cancelStatus")
+    val rejection = row.text("applyRejectReason", "auditRejectReason")
+    // The participant endpoint returns 3 even for visitors without an application.
+    val application = row.optInt("applyStatus").let {
+        if (it == 3 && rejection.isEmpty() && row.text("applyId").isEmpty()) 0 else it
+    }
+    val team = row.optInt("signType") == 2
+    val materialsRequired = row.optInt("enrollMaterial") == 1
+    val attendance = row.optInt("attendanceType")
+    val workRequirement = row.optInt("isSubmitWork", 2)
+    val submitted = row.optInt("isPostHomework") == 1
+    val files = row.rows("attachment")
     val full = row.flag("isfull") == true || (limit > 0 && count >= limit)
-    val enrolled = application in 2..3
-    val canCancel = enrolled && status in 4..7
-    val canScan = enrolled && status in 5..8
-
-    fun canEnroll(now: Long) = !enrolled && !full && status == 5 &&
+    val enrolled = application == 2 && cancellation != 2
+    val canScan = enrolled && status in 5..8 && attendance != 4 && row.optInt("signSwitch") != 0 &&
+        row.text("signWay").split(',').any { it == "1" || it == "2" }
+    val canSubmit = enrolled && status in 7..9 && !submitted && workRequirement != 2
+    val canViewWork = enrolled && status > 5 && submitted
+    fun canCancel(now: Long) = application in 1..2 && status in 5..6 && cancellation == 0 &&
+        !team && start - now >= 3_600_000L
+    fun canEnroll(now: Long) = application == 0 && cancellation == 0 && !materialsRequired && !full && status == 5 &&
         now >= enrollStart && (enrollEnd <= 0 || now <= enrollEnd)
 
     val label: Int get() = when {
-        application == 2 -> R.string.pending
+        cancellation == 1 -> R.string.cancel_pending
+        cancellation == 2 -> R.string.cancelled_label
+        cancellation == 3 -> R.string.cancel_denied
+        application == 3 -> R.string.enroll_rejected
+        application == 1 -> R.string.pending
         enrolled -> R.string.enrolled
         status == 4 -> R.string.wait_enroll
         status == 5 -> if (full) R.string.full else R.string.enrolling
@@ -50,6 +71,20 @@ class CampusActivity private constructor(val id: String, val name: String, row: 
             val id = row.text("id").ifEmpty { return null }
             val name = row.text("name").ifEmpty { return null }
             return CampusActivity(id, name, row)
+        }
+    }
+}
+
+data class ActivityWork(val text: String = "", val files: List<JSONObject> = emptyList()) {
+    val valid get() = text.isNotBlank() && text.length <= 300 && files.size <= 9
+
+    companion object {
+        fun parse(id: String, row: JSONObject): ActivityWork {
+            require(row.text("activityId") == id && !row.isNull("introduce"))
+            val files = row.rows("attachment")
+            require(files.size == (row.optJSONArray("attachment")?.length() ?: 0))
+            require(files.all { it.text("url").isNotEmpty() } && (files.isNotEmpty() || row.text("attachUrls").isEmpty()))
+            return ActivityWork(row.getString("introduce"), files)
         }
     }
 }

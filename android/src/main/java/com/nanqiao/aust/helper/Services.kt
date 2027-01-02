@@ -175,12 +175,17 @@ class MobileApi(private val user: Session) {
 }
 
 class ActivityApi(private val token: String) {
-    private fun request(path: String, fields: Map<String, Any>, post: Boolean = false): JSONObject {
+    private fun response(path: String, fields: Map<String, Any>, post: Boolean): JSONObject {
         val encoded = "params=" + URLEncoder.encode(JSONObject(fields).toString(), "UTF-8").replace("+", "%20")
         val url = "https://win.9xueqi.com/api/app/client/v1/$path" + if (post) "" else "?$encoded"
         val root = send(url, if (post) encoded else null, "Authorization", token)
         if (root.text("code") == "10001" && path != "token") throw Expired()
         if (root.text("code") != "0") throw Rejected(root.text("msg"))
+        return root
+    }
+
+    private fun request(path: String, fields: Map<String, Any>, post: Boolean = false): JSONObject {
+        val root = response(path, fields, post)
         return if (post) root.optJSONObject("data") ?: JSONObject() else root.getJSONObject("data")
     }
 
@@ -195,14 +200,20 @@ class ActivityApi(private val token: String) {
 
     fun activities(filter: ActivityFilter, page: Int): ActivityPage {
         val params = mutableMapOf<String, Any>("status" to filter.codes, "pageSize" to 10, "pageNum" to page)
-        if (filter.mine) {
+        val path: String
+        if (filter.scope == ActivityScope.Homework) {
+            path = "activity/submit/homework/list"
+            params.remove("status")
+        } else if (filter.mine) {
+            path = "activity/my-list"
             params["applyStatus"] = ""
             params["queryType"] = ""
         } else {
+            path = "page/activity/list"
             params.putAll(mapOf("sortType" to filter.sort, "search" to filter.query.trim(), "classifyId" to 0,
                 "level" to 0, "organizationName" to "", "fieldType" to "activity_iseErollment", "keyWord" to "switch"))
         }
-        val data = request(if (filter.mine) "activity/my-list" else "page/activity/list", params)
+        val data = request(path, params)
         val items = data.getJSONArray("list").records().mapNotNull(CampusActivity::parse)
         val total = data.optInt("total")
         val more = if (total > 0) items.isNotEmpty() && page * 10 < total else items.size == 10
@@ -212,6 +223,32 @@ class ActivityApi(private val token: String) {
     fun detail(id: String): CampusActivity {
         val data = request("activity/detail/participant", mapOf("id" to id))
         return requireNotNull(CampusActivity.parse(data)?.takeIf { it.id == id })
+    }
+
+    fun work(id: String): ActivityWork {
+        val row = request("activity/query/work_3_0_1", mapOf("activityId" to id))
+        return ActivityWork.parse(id, row)
+    }
+
+    fun submit(id: String, work: ActivityWork, uploads: List<WorkUpload>) {
+        require(work.valid && work.files.size + uploads.size <= 9)
+        val attachments = JSONArray(work.files)
+        if (uploads.isNotEmpty()) {
+            val credentials = request("common/aliyun/sts/assume-role", emptyMap())
+            for (file in uploads) attachments.put(file.upload(credentials))
+        }
+        request("activity/submit/work_3_0_1", mapOf("activityId" to id, "introduce" to work.text,
+            "attachment" to attachments), post = true)
+    }
+
+    fun notices(id: String, page: Int) = request("activity/noticeList",
+        mapOf("activityId" to id, "pageNum" to page, "pageSize" to 20))
+
+    fun attendance(id: String): List<JSONObject> {
+        val user = request("student/user/my/info", mapOf("id" to "")).text("id")
+        require(user.isNotEmpty())
+        return response("activity/sign/one/list", mapOf("userId" to user, "activityId" to id), post = true)
+            .getJSONArray("data").records()
     }
 
     fun record(): ActivityRecord {
