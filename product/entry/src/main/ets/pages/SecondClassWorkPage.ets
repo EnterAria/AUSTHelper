@@ -165,7 +165,7 @@ struct SecondClassWorkPage {
           secondaryColor: $r('app.color.main_color'),
           canPress: this.files.length + this.uploads.length < 9,
           action: () => this.pick()
-        }).layoutWeight(1)
+        })
       }
       ScActionButton({
         label: this.editing ? $r('app.string.sc_work_submit') : $r('app.string.sc_work_edit'),
@@ -177,7 +177,7 @@ struct SecondClassWorkPage {
             this.editing = true
           }
         }
-      }).layoutWeight(1)
+      })
     }
   }
 

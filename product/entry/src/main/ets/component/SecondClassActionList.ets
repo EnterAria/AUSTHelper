@@ -14,12 +14,18 @@ export struct ScActionButton {
 
   build() {
     Button(this.label, { type: ButtonType.Capsule })
-      .width('100%').height(ACTION_HEIGHT)
-      .buttonStyle(this.secondaryColor ? ButtonStyleMode.NORMAL : ButtonStyleMode.EMPHASIZED)
-      .fontColor(this.secondaryColor ?? Color.White)
-      .backgroundColor(this.secondaryColor ? $r('app.color.card_back_color') : $r('app.color.selected_material_tint'))
+      .width('47%').height(ACTION_HEIGHT)
+      .buttonStyle(ButtonStyleMode.NORMAL)
+      .fontColor(this.secondaryColor ?? $r('app.color.main_color'))
+      .backgroundColor(Color.Transparent)
+      .backgroundEffect({
+        radius: 18,
+        saturation: 1.6,
+        color: this.secondaryColor ? $r('app.color.sc_glass_surface') : $r('app.color.sc_glass_accent')
+      })
+      .border({ width: 0.85, color: $r('app.color.sc_glass_rim') })
       .shadow(ShadowStyle.OUTER_DEFAULT_MD)
-      .systemMaterial(controlMaterial(!this.secondaryColor))
+      .systemMaterial(controlMaterial())
       .enabled(this.canPress)
       .onClick(() => this.action())
   }
@@ -54,7 +60,7 @@ export struct SecondClassActionList {
       .contentStartOffset(pageStartOffset())
       .contentEndOffset(pageEndOffset(CONTENT_GAP + (this.showActions ? ACTION_HEIGHT + ACTION_GAP : 0)))
       .scrollBar(BarState.Off)
-      .linearGradientBlur(this.showActions ? 40 : 0, this.edgeBlur())
+      .linearGradientBlur(this.showActions ? 20 : 0, this.edgeBlur())
       .onSizeChange((_old: SizeOptions, size: SizeOptions) => {
         this.viewport = Number(size.height)
       })

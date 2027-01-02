@@ -1,6 +1,18 @@
 {
   "color": [
     {
+      "name": "sc_glass_surface",
+      "value": "#69FFFFFF"
+    },
+    {
+      "name": "sc_glass_accent",
+      "value": "#505DAAFF"
+    },
+    {
+      "name": "sc_glass_rim",
+      "value": "#D8FFFFFF"
+    },
+    {
       "name": "activity_destructive",
       "value": "#B62427"
     },
