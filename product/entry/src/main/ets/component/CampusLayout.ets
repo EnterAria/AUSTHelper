@@ -1,4 +1,5 @@
-import { SymbolGlyphModifier } from '@kit.ArkUI'
+import { HdsNavigation, HdsNavigationTitleMode, hdsMaterial, ScrollEffectType, TitleBarStyleOptions } from '@kit.UIDesignKit'
+import { ColorMetrics, SymbolGlyphModifier } from '@kit.ArkUI'
 import { AvatarState, avatarState } from '../util/Avatar'
 import { windowsUtil } from '../util/WindowsUtil'
 import { controlMaterial, pageEndOffset } from './LightStyles'
@@ -15,9 +16,45 @@ export const TAB_MARGIN = 8
 export const TAB_CLEARANCE = TAB_HEIGHT + TAB_MARGIN + 14
 export const CAMPUS_TITLE_HEIGHT = 56
 
-// PC 装饰栏和标准 Navigation 已在外层预留空间，HDS 仅让前景避让。
+// PC 装饰栏在外层预留空间，移动端仅让前景避让状态栏。
 export function campusTopInset(): number {
-  return !windowsUtil.isPC && canIUse('SystemCapability.UIDesign.HDSComponent.Core') ? windowsUtil.topInset : 0
+  return windowsUtil.isPC ? 0 : windowsUtil.topInset
+}
+
+// 渐变止于首项的起始位置，留白随内容滚动，起滑时卡片立即进入渐变区。
+const TITLE_GAP = 12
+
+// 让首项避开状态栏，滚动视口仍然覆盖标题和状态栏背后。
+export function pageStartOffset(): number {
+  return campusTopInset() + CAMPUS_TITLE_HEIGHT + TITLE_GAP
+}
+
+export function immersiveTitleStyle(hasHeader: boolean = false): TitleBarStyleOptions {
+  return {
+    scrollEffectOpts: {
+      enableScrollEffect: false,
+      scrollEffectType: ScrollEffectType.IMMERSIVE_GRADIENT_BLUR
+    },
+    originalStyle: {
+      backgroundStyle: {
+        backgroundColor: $r('app.color.start_window_background'),
+        maskExtraHeight: TITLE_GAP,
+        // 抹去标题后的大号数字，保留滚动卡片的底色。
+        blurRadius: hasHeader ? 80 : 72
+      },
+      contentStyle: {
+        backIconStyle: { iconColor: $r('app.color.text_color') },
+        menuStyle: { iconColor: $r('app.color.text_color') },
+        titleStyle: { mainTitleColor: $r('app.color.text_color'), subTitleColor: $r('sys.color.font_secondary') }
+      }
+    },
+    systemMaterialEffect: { materialType: hdsMaterial.MaterialType.IMMERSIVE }
+  }
+}
+
+export interface PageHeader {
+  builder: () => void
+  height: number
 }
 
 export enum CampusTab {
@@ -45,7 +82,7 @@ export function tabStyle(label: Resource, normal: Resource, active: Resource): B
 }
 
 @ComponentV2
-export struct CampusHeading {
+struct CampusHeading {
   @Param @Require title: ResourceStr
   @Param menus: NavigationMenuItem[] = []
   @Param showAccount: boolean = false
@@ -92,7 +129,127 @@ export struct CampusHeading {
     .constraintSize({ maxWidth: 796 })
     .width('100%')
     .height(CAMPUS_TITLE_HEIGHT)
-    .margin({ top: campusTopInset() })
+  }
+}
+
+@ComponentV2
+struct HeaderContent {
+  @BuilderParam content: () => void
+
+  build() {
+    Column() {
+      this.content()
+    }.width('100%')
+  }
+}
+
+// 标准导航没有 HDS 标题栏，在滚动层按实际视口高度计算渐变范围。
+@ComponentV2
+export struct StandardPage {
+  @BuilderParam heading?: () => void
+  @Param header: PageHeader | undefined = undefined
+  @BuilderParam body: () => void
+  @Local private viewportHeight: number = 0
+
+  private transparentSurface(): ResourceColor {
+    // 保持背景色的 RGB，避免透明黑色在浅色渐变中出现灰边。
+    try {
+      const surface = ColorMetrics.resourceColor($r('app.color.start_window_background'))
+      return ColorMetrics.rgba(surface.red, surface.green, surface.blue, 0).color
+    } catch {
+      return Color.Transparent
+    }
+  }
+
+  @Computed
+  get maskHeight(): number {
+    return pageStartOffset() + (this.header?.height ?? 0)
+  }
+
+  private blurOptions(): LinearGradientBlurOptions {
+    const end = Math.min(0.99, this.maskHeight / Math.max(1, this.viewportHeight))
+    return {
+      direction: GradientDirection.Bottom,
+      fractionStops: [[1, 0], [1, end * 0.8], [0, end], [0, 1]]
+    }
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.Top }) {
+      Column() {
+        this.body()
+      }
+      .width('100%').height('100%')
+      .backgroundColor($r('app.color.start_window_background'))
+      .linearGradientBlur(64, this.blurOptions())
+      .onSizeChange((_old: SizeOptions, size: SizeOptions) => {
+        this.viewportHeight = Number(size.height)
+      })
+      Column()
+        .width('100%')
+        .height(this.maskHeight)
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [[$r('app.color.start_window_background'), 0.8], [this.transparentSurface(), 1]]
+        })
+        .opacity(0.72)
+        .hitTestBehavior(HitTestMode.None)
+      Column() {
+        if (this.heading) {
+          this.heading()
+        } else {
+          Blank().height(CAMPUS_TITLE_HEIGHT)
+        }
+        if (this.header) {
+          HeaderContent({ content: (): void => this.header?.builder() }).height(this.header.height)
+        }
+      }
+      .width('100%')
+      .padding({ top: campusTopInset() })
+    }.width('100%').height('100%')
+  }
+}
+
+@ComponentV2
+export struct CampusFrame {
+  @Param @Require title: ResourceStr
+  @Param menus: NavigationMenuItem[] = []
+  @Param header: PageHeader | undefined = undefined
+  @Param showAccount: boolean = false
+  @Event onAccount: () => void = () => {}
+  @BuilderParam body: () => void
+
+  @Builder
+  private heading() {
+    CampusHeading({
+      title: this.title, menus: this.menus, showAccount: this.showAccount, onAccount: () => this.onAccount()
+    })
+  }
+
+  build() {
+    if (canIUse('SystemCapability.UIDesign.HDSComponent.Core')) {
+      HdsNavigation() {
+        this.body()
+      }
+      .mode(NavigationMode.Stack)
+      .hideBackButton(true)
+      .titleMode(HdsNavigationTitleMode.MINI)
+      .titleBar({
+        avoidLayoutSafeArea: true,
+        content: {
+          stackBuilder: () => this.heading(),
+          bottomBuilder: this.header ? { builder: this.header.builder, height: this.header.height } : undefined
+        },
+        style: immersiveTitleStyle(this.header !== undefined)
+      })
+      .width('100%').height('100%')
+    } else {
+      StandardPage({
+        heading: (): void => this.heading(),
+        header: this.header,
+        body: (): void => this.body()
+      })
+    }
   }
 }
 
@@ -104,24 +261,24 @@ export struct CampusPage {
   @BuilderParam content: () => void
 
   build() {
-    Column() {
-      CampusHeading({ title: this.title, showAccount: this.showAccount, onAccount: () => this.onAccount() })
+    CampusFrame({ title: this.title, showAccount: this.showAccount, onAccount: () => this.onAccount() }) {
       Scroll() {
         Column({ space: 20 }) {
           this.content()
         }
         .alignItems(HorizontalAlign.Start)
-        .padding({ left: 18, right: 18, top: 10 })
+        .padding({ left: 18, right: 18 })
         .constraintSize({ maxWidth: 796 })
         .width('100%')
       }
       .align(Alignment.Top)
       .scrollBar(BarState.Off)
+      .contentStartOffset(pageStartOffset())
       .contentEndOffset(pageEndOffset(TAB_CLEARANCE))
       .edgeEffect(EdgeEffect.Spring)
       .width('100%')
-      .layoutWeight(1)
-    }.width('100%').height('100%')
+      .height('100%')
+    }
   }
 }
 

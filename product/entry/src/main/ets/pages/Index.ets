@@ -416,7 +416,7 @@ struct Index {
           .navBarWidth(450)
           .navBarWidthRange([360, 680])
           .hideTitleBar(true)
-          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : windowsUtil.topInset })
+          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : 0 })
           .height('100%').width('100%')
         }
       }

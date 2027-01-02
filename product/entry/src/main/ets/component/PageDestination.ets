@@ -1,59 +1,7 @@
-import { CampusHeading, CAMPUS_TITLE_HEIGHT, campusTopInset } from './CampusLayout'
-import {
-  HdsNavDestination, HdsNavigationMenuItemOptions, hdsMaterial,
-  ScrollEffectType, TitleBarStyleOptions
-} from '@kit.UIDesignKit'
+import { campusTopInset, CampusFrame, immersiveTitleStyle, PageHeader, StandardPage } from './CampusLayout'
+import { HdsNavDestination, HdsNavigationMenuItemOptions } from '@kit.UIDesignKit'
 
-// 渐变止于首项的起始位置，留白随内容滚动，起滑时卡片立即进入渐变区。
-const TITLE_GAP = 12
-
-// 让首项避开状态栏，滚动视口仍然覆盖标题和状态栏背后。
-export function pageStartOffset(): number {
-  return campusTopInset() + CAMPUS_TITLE_HEIGHT + TITLE_GAP
-}
-
-export function immersiveTitleStyle(hasHeader: boolean = false): TitleBarStyleOptions {
-  return {
-    scrollEffectOpts: {
-      enableScrollEffect: false,
-      scrollEffectType: ScrollEffectType.IMMERSIVE_GRADIENT_BLUR
-    },
-    originalStyle: {
-      backgroundStyle: {
-        backgroundColor: $r('app.color.start_window_background'),
-        maskExtraHeight: TITLE_GAP,
-        // 抹去标题后的大号数字，保留滚动卡片的底色。
-        blurRadius: hasHeader ? 80 : 72
-      },
-      contentStyle: {
-        backIconStyle: { iconColor: $r('app.color.text_color') },
-        menuStyle: { iconColor: $r('app.color.text_color') },
-        titleStyle: { mainTitleColor: $r('app.color.text_color'), subTitleColor: $r('sys.color.font_secondary') }
-      }
-    },
-    systemMaterialEffect: { materialType: hdsMaterial.MaterialType.IMMERSIVE }
-  }
-}
-
-export interface PageHeader {
-  builder: () => void
-  height: number
-}
-
-@ComponentV2
-struct StandardHeader {
-  @Param topOffset: number = CAMPUS_TITLE_HEIGHT
-  @BuilderParam content: () => void
-
-  build() {
-    Column() {
-      this.content()
-    }
-    .width('100%')
-    .margin({ top: this.topOffset })
-    .backgroundColor($r('app.color.start_window_background'))
-  }
-}
+export { pageStartOffset } from './CampusLayout'
 
 @ComponentV2
 export struct PageDestination {
@@ -81,17 +29,9 @@ export struct PageDestination {
 
   build() {
     if (this.embedded) {
-      Stack({ alignContent: Alignment.Top }) {
+      CampusFrame({ title: this.title, menus: this.menus, header: this.header }) {
         this.body()
-        Column() {
-          CampusHeading({ title: this.title, menus: this.menus })
-          if (this.header) {
-            StandardHeader({ content: this.header.builder, topOffset: 0 }).height(this.header.height)
-          }
-        }
-        .width('100%')
-        .backgroundColor($r('app.color.start_window_background'))
-      }.width('100%').height('100%')
+      }
     } else if (canIUse('SystemCapability.UIDesign.HDSComponent.Core')) {
       HdsNavDestination() {
         this.body()
@@ -112,14 +52,14 @@ export struct PageDestination {
       .expandSafeArea([SafeAreaType.SYSTEM])
     } else {
       NavDestination() {
-        Stack({ alignContent: Alignment.Top }) {
-          this.body()
-          if (this.header) {
-            StandardHeader({ content: this.header.builder }).height(this.header.height)
-          }
-        }.width('100%').height('100%')
+        // 系统标题栏避开状态栏，下面的滚动层延伸回屏幕顶部。
+        StandardPage({
+          header: this.header,
+          body: (): void => this.body()
+        }).margin({ top: -campusTopInset() })
       }
-      .title(this.title, { barStyle: BarStyle.STACK, backgroundColor: $r('app.color.start_window_background') })
+      .title(this.title, { barStyle: BarStyle.STACK, backgroundColor: Color.Transparent })
+      .padding({ top: campusTopInset() })
       .menus(this.menus)
       .onShown(() => this.onShown())
       .onHidden(() => this.onHidden())

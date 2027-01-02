@@ -118,16 +118,16 @@ export struct SecondClassHomePage {
   }
 
   @Builder
-  private activities(filters: ActivityFilters, visible: boolean) {
+  private activities(filters: ActivityFilters) {
     ScActivityTab({
       filters: filters,
-      active: this.active && visible,
+      active: this.active && this.mine === filters.mine,
       revision: this.activityRevision,
-      headingHeight: this.headerHeight,
+      headingHeight: ACTION_HEIGHT + SCOPE_HEIGHT + filters.height,
       bottomSpacing: this.embedded ? TAB_CLEARANCE : 16,
       onOpen: (item: ScActivityItem) => this.openDetail(item)
     })
-    .visibility(visible ? Visibility.Visible : Visibility.None)
+    .visibility(this.mine === filters.mine ? Visibility.Visible : Visibility.None)
   }
 
   build() {
@@ -156,8 +156,8 @@ export struct SecondClassHomePage {
             bottom: pageEndOffset(this.embedded ? TAB_CLEARANCE : 16)
           })
         } else {
-          this.activities(this.squareFilters, !this.mine)
-          this.activities(this.myFilters, this.mine)
+          this.activities(this.squareFilters)
+          this.activities(this.myFilters)
         }
       }.width('100%').attributeModifier(pageBodyMod)
     }
