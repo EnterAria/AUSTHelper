@@ -162,7 +162,7 @@ struct Index {
 
   @Builder
   private loginCard() {
-    Stack({ alignContent: Alignment.BottomEnd }) {
+    Stack({ alignContent: Alignment.TopStart }) {
       SchoolSeal(true)
       Column({ space: 16 }) {
         Row({ space: 7 }) {
@@ -547,7 +547,7 @@ struct Dashboard {
 
   @Builder
   agenda() {
-    Stack({ alignContent: Alignment.BottomEnd }) {
+    Stack({ alignContent: Alignment.TopStart }) {
       SchoolSeal(true)
       Column({ space: 12 }) {
         Row({ space: 8 }) {
@@ -603,7 +603,7 @@ struct Dashboard {
       Column({ space: 5 }) {
         Text($r('app.string.home_next_exam')).fontSize(17).fontWeight(FontWeight.Medium)
         Text(this.exams[0].subject)
-            .fontSize(18).fontWeight(FontWeight.Bold).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+          .fontSize(18).fontWeight(FontWeight.Bold).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
         Text(this.exams[0].date + '   ' + this.exams[0].time + '   ' + this.exams[0].local)
           .fontSize(14).opacity(0.76)
         if (!this.examsSynced && !this.loading) {

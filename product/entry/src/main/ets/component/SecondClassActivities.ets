@@ -1,5 +1,4 @@
 import { ScActivityItem, ScListResult, scClient } from 'core'
-import { indexPathStack } from '../util/ShareData'
 import { controlMaterial, pageEndOffset } from './LightStyles'
 import { PAGE_START } from './PageDestination'
 import { ActivityFilters } from './SecondClassFilters'
@@ -20,7 +19,6 @@ export struct ScActivityTab {
   @Param @Require headingHeight: number
   @Param active: boolean = false
   @Param revision: number = 0
-  @Event onSessionChange: () => void = () => {}
   @Event onOpen: (item: ScActivityItem) => void = () => {}
   @Local private items: ScActivityItem[] = []
   @Local private loadingPage: number = 0
@@ -91,9 +89,6 @@ export struct ScActivityTab {
       if (id === this.request) {
         this.loadingPage = 0
         this.refreshing = false
-        if (loggedIn !== scClient.hasSession()) {
-          this.onSessionChange()
-        }
       }
     }
   }
@@ -148,10 +143,6 @@ export struct ScActivityTab {
       if (this.failedPage === 1) {
         SymbolGlyph($r('sys.symbol.exclamationmark_circle')).fontSize(36).fontColor([$r('sys.color.icon_secondary')])
         this.retry()
-        if (!scClient.hasSession()) {
-          Button($r('app.string.second_class_login_title'))
-            .onClick(() => indexPathStack.pushPathByName('secondClassLoginPage', true))
-        }
       } else {
         SymbolGlyph(this.filtered ? $r('sys.symbol.magnifyingglass') : $r('sys.symbol.calendar'))
           .fontSize(38).fontColor([$r('sys.color.icon_secondary')])

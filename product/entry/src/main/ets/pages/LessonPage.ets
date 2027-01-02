@@ -358,7 +358,7 @@ export struct LessonPage {
   @Builder
   private weekHeader(table: LessonWeek) {
     Row() {
-      Text((new Date(table.startDate).getMonth() + 1).toString() + ' /')
+      Text($r('app.string.campus_month', new Date(table.startDate).getMonth() + 1))
         .fontSize(12).fontColor($r('sys.color.font_secondary')).width(TIME_COLUMN_WIDTH).textAlign(TextAlign.Center)
       ForEach(this.weekdays, (name: string, weekday: number) => {
         Column({ space: 3 }) {
@@ -399,14 +399,14 @@ export struct LessonPage {
       Text(lesson.classroom)
         .fontSize(11)
         .lineHeight(14)
-        .maxLines(lesson.startClass === lesson.endClass ? 2 : 3)
+        .maxLines(lesson.startClass === lesson.endClass ? 1 : 3)
         .fontColor($r('app.color.text_color'))
         .textOverflow({ overflow: TextOverflow.Ellipsis })
-      if (lesson.teacher) {
+      if (lesson.teacher && lesson.startClass !== lesson.endClass) {
         Text(lesson.teacher)
           .fontSize(10)
           .lineHeight(12)
-          .maxLines(lesson.startClass === lesson.endClass ? 1 : 2)
+          .maxLines(2)
           .opacity(0.8)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
@@ -432,31 +432,46 @@ export struct LessonPage {
           }, (slot: LessonTimeItem) => slot.index + '|' + slot.start + '|' + slot.end)
         }.width(TIME_COLUMN_WIDTH)
 
-        Grid() {
-          ForEach(this.lessonList.filter((item: LessonItem) => item.week.includes(table.week)), (lesson: LessonItem) => {
-            GridItem() {
-              this.lessonCard(lesson)
-            }
-            .onDragStart((event) => {
-              const data = new unifiedDataChannel.PlainText()
-              data.textContent = lesson.name + '\n' + lesson.teacher + '\n' + lesson.classroom
-              event.setData(new unifiedDataChannel.UnifiedData(data))
-            })
-            .bindContextMenu(this.longPressMenu(lesson), ResponseType.LongPress,
-              { previewAnimationOptions: { hoverScale: [1.0, 0.95] } })
-            .bindContextMenu(this.longPressMenu(lesson), ResponseType.RightClick)
-            .opacity(lesson.ignore ? 0.5 : 1)
-            .padding(2)
-            .columnStart(lesson.weekday)
-            .columnEnd(lesson.weekday)
-            .rowStart(lesson.startClass)
-            .rowEnd(lesson.endClass)
-            .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
-            .onClick(() => this.showLesson(lesson, table))
-          }, (lesson: LessonItem) => lessonKey(lesson) + '|' + String(lesson.ignore))
+        Stack() {
+          Column() {
+            ForEach(this.timeTable, (slot: LessonTimeItem) => {
+              Row() {
+                ForEach(this.weekdays, (weekday: string) => {
+                  Column() {}
+                    .height(LESSON_ROW_HEIGHT - 4).layoutWeight(1)
+                    .backgroundColor($r('app.color.list_item_color')).borderRadius(9)
+                    .margin({ left: 2, right: 2 }).opacity(0.65)
+                }, (weekday: string) => weekday)
+              }.width('100%').height(LESSON_ROW_HEIGHT)
+            }, (slot: LessonTimeItem) => slot.index)
+          }.width('100%').hitTestBehavior(HitTestMode.None)
+          Grid() {
+            ForEach(this.lessonList.filter((item: LessonItem) => item.week.includes(table.week)), (lesson: LessonItem) => {
+              GridItem() {
+                this.lessonCard(lesson)
+              }
+              .onDragStart((event) => {
+                const data = new unifiedDataChannel.PlainText()
+                data.textContent = lesson.name + '\n' + lesson.teacher + '\n' + lesson.classroom
+                event.setData(new unifiedDataChannel.UnifiedData(data))
+              })
+              .bindContextMenu(this.longPressMenu(lesson), ResponseType.LongPress,
+                { previewAnimationOptions: { hoverScale: [1.0, 0.95] } })
+              .bindContextMenu(this.longPressMenu(lesson), ResponseType.RightClick)
+              .opacity(lesson.ignore ? 0.5 : 1)
+              .padding(2)
+              .columnStart(lesson.weekday)
+              .columnEnd(lesson.weekday)
+              .rowStart(lesson.startClass)
+              .rowEnd(lesson.endClass)
+              .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
+              .onClick(() => this.showLesson(lesson, table))
+            }, (lesson: LessonItem) => lessonKey(lesson) + '|' + String(lesson.ignore))
+          }
+          .columnsTemplate('1fr 1fr 1fr 1fr 1fr 1fr 1fr')
+          .rowsTemplate(this.rowsTemplateString)
+          .width('100%').height('100%')
         }
-        .columnsTemplate('1fr 1fr 1fr 1fr 1fr 1fr 1fr')
-        .rowsTemplate(this.rowsTemplateString)
         .layoutWeight(1)
         .height(LESSON_ROW_HEIGHT * this.timeTable.length)
       }.alignItems(VerticalAlign.Top).width('100%')

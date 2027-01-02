@@ -1079,6 +1079,10 @@
     {
       "name": "campus_version",
       "value": "AUST Helper 2.2.0"
+    },
+    {
+      "name": "campus_month",
+      "value": "%1$d"
     }
   ]
 }

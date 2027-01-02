@@ -10,7 +10,8 @@ export function SchoolSeal(large: boolean = false) {
       0, 0, 0, 1, 0
     ]))
     .opacity(large ? 0.135 : 0.12)
-    .translate({ x: large ? 42 : 31, y: large ? 44 : 26 })
+    .position(large ? { right: -42, bottom: -44 } : undefined)
+    .translate({ x: large ? 0 : 31, y: large ? 0 : 26 })
     .draggable(false)
     .accessibilityLevel('no')
 }
