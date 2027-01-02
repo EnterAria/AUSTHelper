@@ -53,7 +53,7 @@ final class Account {
     private var renewal: Task<Session, Error>?
 
     var signedIn: Bool { session != nil && !expired }
-    var allowsKeyEntry: Bool { service == .academic && Self.bundledKey == nil }
+    var allowsKeyEntry: Bool { false }
     var automatic: Bool { session?.savedPassword != nil }
     var owner: UUID? { session?.owner }
 
