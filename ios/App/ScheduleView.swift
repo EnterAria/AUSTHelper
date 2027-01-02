@@ -151,14 +151,20 @@ private struct WeekControls: View {
                     }
                 }
             } label: {
-                HStack(spacing: 6) {
-                    Text("第 \(week) 周").font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.75)
-                    Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
-                }
-                .frame(minWidth: 108, minHeight: 44)
-                .contentShape(Rectangle())
+                Text("第 \(week) 周")
+                    .font(.headline.monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 22)
+                    .frame(minWidth: 108, minHeight: 44)
+                    .overlay(alignment: .trailing) {
+                        Image(systemName: "chevron.down").font(.caption.bold())
+                            .foregroundStyle(.secondary).padding(.trailing, 4)
+                    }
+                    .contentShape(Rectangle())
             }
             .menuStyle(.button)
+            .menuIndicator(.hidden)
             .accessibilityLabel("第 \(week) 周")
             .accessibilityIdentifier("week-picker")
             Button { select(week + 1) } label: {

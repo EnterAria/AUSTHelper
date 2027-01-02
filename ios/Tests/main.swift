@@ -80,8 +80,8 @@ print("Swift / Rust contract checks passed.")
 if let path = CommandLine.arguments.dropFirst().first {
     let today = CampusTime.calendar.startOfDay(for: Date())
     let monday = CampusTime.offset(today, days: -CampusTime.weekday(today))
-    let session = Semester(id: "sample", title: "测试学期", start: CampusTime.offset(monday, days: -14),
-                           end: CampusTime.offset(monday, days: 42))
+    let session = Semester(id: "sample", title: "测试学期", start: CampusTime.offset(monday, days: -63),
+                           end: CampusTime.offset(monday, days: 13))
     let slots = try Period.parse([
         ("08:00", "08:45"), ("08:55", "09:40"), ("10:00", "10:45"), ("10:55", "11:40"),
         ("14:00", "14:45"), ("14:55", "15:40"), ("16:00", "16:45"), ("16:55", "17:40"),
@@ -95,7 +95,7 @@ if let path = CommandLine.arguments.dropFirst().first {
                 "start_unit": timing.1, "end_unit": timing.1 + 1,
                 "rooms": [["name": "A\(201 + index)"]]])
     }
-    let events = try Schedule.lessons(rows, range: session.range(week: 3), periods: slots)
+    let events = try Schedule.lessons(rows, range: session.range(week: session.week(of: today)), periods: slots)
     let timetable = Schedule(semester: session, periods: slots, events: events)
     let upcoming = try Schedule.exams([1, 3, 6].enumerated().map { index, offset in
         Record(["course_name": subjects[index], "time_start": "09:00", "time_end": "11:00",
