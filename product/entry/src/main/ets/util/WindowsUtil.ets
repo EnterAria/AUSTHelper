@@ -8,8 +8,9 @@ export class WindowsUtil {
   windowClass ?: window.Window
   @Trace windowWidth: number = 0
   @Trace windowHeight: number = 0
-  // PC 自绘标题栏(DecorBar)高度;手机端恒为 0,系统安全区由组件原生避让
+  // PC 使用自绘标题栏，移动端仅为前景内容预留状态栏与挖孔区域。
   @Trace windowTopRect: number = 0
+  @Trace topInset: number = 0
   @Trace bottomInset: number = 0
   @Trace isHicar: boolean = false
   @Trace isPC: boolean = false
@@ -46,10 +47,21 @@ export class WindowsUtil {
       this.windowClass = windowStage.getMainWindowSync()
       this.uiContext = this.windowClass.getUIContext()
       const uiContext = this.uiContext
+      const mainWindow = this.windowClass
+      const system = window.AvoidAreaType.TYPE_SYSTEM
+      const cutout = window.AvoidAreaType.TYPE_CUTOUT
+      const updateTopInset = (): void => {
+        const statusHeight = mainWindow.getWindowAvoidArea(system).topRect.height
+        const cutoutHeight = mainWindow.getWindowAvoidArea(cutout).topRect.height
+        this.topInset = uiContext.px2vp(Math.max(statusHeight, cutoutHeight))
+      }
+      updateTopInset()
       const indicator = window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR
       this.bottomInset = uiContext.px2vp(this.windowClass.getWindowAvoidArea(indicator).bottomRect.height)
       this.windowClass.on('avoidAreaChange', (change) => {
-        if (change.type === indicator) {
+        if (change.type === system || change.type === cutout) {
+          updateTopInset()
+        } else if (change.type === indicator) {
           this.bottomInset = uiContext.px2vp(change.area.bottomRect.height)
         }
       })

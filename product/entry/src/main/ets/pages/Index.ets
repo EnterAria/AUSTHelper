@@ -395,12 +395,6 @@ struct Index {
   build() {
     WithTheme({ theme: austTheme }) {
       Stack({ alignContent: Alignment.Top }) {
-        // 仅底色向上延伸，让导航和交互控件按系统安全区布局。
-        Column()
-          .width('100%').height('100%')
-          .backgroundColor($r('app.color.start_window_background'))
-          .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
-          .hitTestBehavior(HitTestMode.None)
         if (windowsUtil.isPC) {
           DecorBar().zIndex(2)
         }
@@ -412,7 +406,7 @@ struct Index {
           .navBarWidth(450)
           .navBarWidthRange({ minWidth: 360, maxWidth: 680 })
           .hideTitleBar(true)
-          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : 0 })
+          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : windowsUtil.topInset })
           .height('100%').width('100%')
         } else {
           Navigation(indexPathStack) {
@@ -422,10 +416,12 @@ struct Index {
           .navBarWidth(450)
           .navBarWidthRange([360, 680])
           .hideTitleBar(true)
-          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : 0 })
+          .padding({ top: windowsUtil.isPC ? windowsUtil.windowTopRect : windowsUtil.topInset })
           .height('100%').width('100%')
         }
       }
+      .backgroundColor($r('app.color.start_window_background'))
+      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP])
     }
   }
 }
