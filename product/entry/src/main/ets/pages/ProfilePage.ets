@@ -1,5 +1,5 @@
-﻿import { getEmptyUserProfileDetail, network, UserProfileDetail, userData } from 'core'
-import { riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { getEmptyUserProfileDetail, network, UserProfileDetail, userData } from 'core'
+import { listCardMod, pageBodyMod, pageEndOffset, riseIn, secondaryGlass } from '../component/LightStyles'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { AvatarButton } from '../component/AvatarButton'
 
@@ -128,10 +128,9 @@ struct ProfilePage {
               .fontSize(30)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('sys.color.warning'))
-            Text($r('app.string.retry'))
-              .fontSize(18)
-              .fontColor($r('app.color.main_color'))
-              .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.9 })
+            Button($r('app.string.retry'))
+              .fontSize(16)
+              .attributeModifier(secondaryGlass)
               .onClick(() => {
                 this.aboutToAppear()
               })
@@ -194,4 +193,3 @@ struct ProfilePage {
     }
   }
 }
-

@@ -1,6 +1,8 @@
 import { computeRoomWindows } from 'libauststudy.so'
 import { FreeRoomBuilding, FreeRoomFilterData, FreeRoomItem, LessonTimeItem, network } from 'core'
-import { controlMaterial, floatingMaterial, riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import {
+  controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, primaryGlass, riseIn, secondaryGlass
+} from '../component/LightStyles'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { globalContext } from '../entryability/EntryAbility'
 
@@ -232,25 +234,23 @@ struct FreeRoomPage {
     Scroll() {
       Row({ space: 3 }) {
         ForEach(this.days, (day: RoomDay, index: number) => {
-          Button({ type: ButtonType.Normal }) {
+          Button({ type: ButtonType.Capsule }) {
             Column({ space: 3 }) {
               Text(day.weekday)
                 .fontSize(12)
-                .fontColor(this.dateIndex === index ? Color.White : $r('sys.color.font'))
+                .fontColor(this.dateIndex === index ? $r('app.color.main_color') : $r('app.color.text_color'))
                 .opacity(0.8)
               Text(day.date.slice(-2))
                 .fontSize(17)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(this.dateIndex === index ? Color.White : $r('sys.color.font'))
+                .fontColor(this.dateIndex === index ? $r('app.color.main_color') : $r('app.color.text_color'))
             }
           }
           .height(58)
           .accessibilityText(day.date + ' ' + day.weekday)
           .padding(0)
           .layoutWeight(1)
-          .borderRadius(14)
-          .backgroundColor(this.dateIndex === index ? $r('app.color.agenda_surface') : Color.Transparent)
-          .systemMaterial(controlMaterial(this.dateIndex === index))
+          .attributeModifier(this.dateIndex === index ? primaryGlass : secondaryGlass)
           .onClick(() => {
             if (this.dateIndex !== index) {
               this.dateIndex = index
@@ -378,7 +378,8 @@ struct FreeRoomPage {
         } else if (this.buildingOptions.length === 0) {
           Column({ space: 12 }) {
             Text($r('app.string.acquisition_failed')).fontSize(18)
-            Button($r('app.string.retry'), { type: ButtonType.Capsule })
+            Button($r('app.string.retry'))
+              .attributeModifier(secondaryGlass)
               .onClick(() => {
                 this.loadFilters()
               })
@@ -416,8 +417,7 @@ struct FreeRoomPage {
                   Button(this.searchFailed ? $r('app.string.retry') : $r('app.string.refresh'),
                     { type: ButtonType.Capsule })
                     .fontSize(15)
-                    .fontColor($r('app.color.main_color'))
-                    .backgroundColor($r('app.color.card_back_color'))
+                    .attributeModifier(secondaryGlass)
                     .onClick(() => {
                       this.searchRooms()
                     })

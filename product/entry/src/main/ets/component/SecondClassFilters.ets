@@ -135,7 +135,7 @@ export struct ActivityFilterBar {
           selectedFontColor: ColorMetrics.resourceColor(Color.White),
           selectedBackgroundColor: ColorMetrics.resourceColor($r('app.color.agenda_surface')),
           backgroundSystemMaterial: controlMaterial(),
-          selectedBackgroundSystemMaterial: controlMaterial(true)
+          selectedBackgroundSystemMaterial: controlMaterial($r('app.color.selected_material_tint'))
         }),
         chipGroupSpace: new ChipGroupV2Space({ startSpace: 16, itemSpace: 5, endSpace: 16 }),
         chipGroupPadding: new ChipGroupV2Padding({ top: 6, bottom: 6 }),

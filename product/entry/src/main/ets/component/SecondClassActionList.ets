@@ -1,5 +1,5 @@
 import { pageStartOffset } from './PageDestination'
-import { controlMaterial, pageEndOffset } from './LightStyles'
+import { GlassButtonModifier, pageEndOffset, primaryGlass } from './LightStyles'
 
 const ACTION_HEIGHT = 48
 const ACTION_GAP = 10
@@ -8,24 +8,15 @@ const CONTENT_GAP = 16
 @ComponentV2
 export struct ScActionButton {
   @Param @Require label: Resource
-  @Param secondaryColor: Resource | undefined = undefined
+  @Param appearance: GlassButtonModifier = primaryGlass
   @Param canPress: boolean = true
   @Event action: () => void = () => {}
 
   build() {
-    Button(this.label, { type: ButtonType.Capsule })
+    Button(this.label)
       .width('47%').height(ACTION_HEIGHT)
-      .buttonStyle(ButtonStyleMode.NORMAL)
-      .fontColor(this.secondaryColor ?? $r('app.color.main_color'))
-      .backgroundColor(Color.Transparent)
-      .backgroundEffect({
-        radius: 18,
-        saturation: 1.6,
-        color: this.secondaryColor ? $r('app.color.sc_glass_surface') : $r('app.color.sc_glass_accent')
-      })
-      .border({ width: 0.85, color: $r('app.color.sc_glass_rim') })
+      .attributeModifier(this.appearance)
       .shadow(ShadowStyle.OUTER_DEFAULT_MD)
-      .systemMaterial(controlMaterial())
       .enabled(this.canPress)
       .onClick(() => this.action())
   }

@@ -1,4 +1,4 @@
-import { listCardMod, pageBodyMod, pageEndOffset } from './LightStyles'
+import { listCardMod, pageBodyMod, pageEndOffset, primaryGlass } from './LightStyles'
 import { pageStartOffset } from './PageDestination'
 
 @ObservedV2
@@ -130,16 +130,16 @@ export struct LoginForm {
         Button({ type: ButtonType.Capsule }) {
           Row({ space: 8 }) {
             if (this.form.isLoading) {
-              LoadingProgress().size({ width: 20, height: 20 }).color(Color.White)
+              LoadingProgress().size({ width: 20, height: 20 }).color($r('app.color.main_color'))
             }
             Text(this.form.isLoading ? $r('app.string.attempting_to_log_in') : $r('app.string.login'))
-              .fontSize(17).fontWeight(FontWeight.Medium).fontColor(Color.White)
+              .fontSize(17).fontWeight(FontWeight.Medium).fontColor($r('app.color.main_color'))
           }
         }
-        .backgroundColor($r('app.color.agenda_surface'))
+        .attributeModifier(primaryGlass)
         .enabled(!this.form.isLoading)
-        .width('100%')
-        .height(52)
+        .width('65%').constraintSize({ minWidth: 156, maxWidth: 240 })
+        .height(48)
         .onClick(() => this.onSubmit())
       }
       .constraintSize({ maxWidth: 520 })

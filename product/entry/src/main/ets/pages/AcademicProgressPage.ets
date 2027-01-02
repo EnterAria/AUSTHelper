@@ -1,7 +1,7 @@
 import { AcademicCourseDetail, AcademicInfo, AcademicModuleItem, network, userData } from 'core'
 import { indexPathStack, academicProgressShareData } from '../util/ShareData'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
-import { riseIn, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { listCardMod, pageBodyMod, pageEndOffset, riseIn, secondaryGlass } from '../component/LightStyles'
 import { globalContext } from '../entryability/EntryAbility'
 
 function formatAcademicMetric(value: number): string {
@@ -284,10 +284,9 @@ struct AcademicProgressPage {
               .fontSize(30)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('sys.color.warning'))
-            Text($r('app.string.retry'))
-              .fontSize(18)
-              .fontColor($r('app.color.main_color'))
-              .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.9 })
+            Button($r('app.string.retry'))
+              .fontSize(16)
+              .attributeModifier(secondaryGlass)
               .onClick(() => {
                 this.loadDetail()
               })

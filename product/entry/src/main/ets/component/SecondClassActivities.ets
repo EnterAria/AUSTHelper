@@ -1,5 +1,5 @@
 import { ScActivityItem, ScListResult, scClient } from 'core'
-import { controlMaterial, pageEndOffset } from './LightStyles'
+import { pageEndOffset, secondaryGlass } from './LightStyles'
 import { pageStartOffset } from './PageDestination'
 import { ActivityFilters } from './SecondClassFilters'
 import { ScActivitySummary } from './ScActivitySummary'
@@ -128,9 +128,7 @@ export struct ScActivityTab {
       Text($r('app.string.acquisition_failed')).fontSize(15)
       Button($r('app.string.retry'))
         .fontSize(15)
-        .fontColor($r('app.color.main_color'))
-        .buttonStyle(ButtonStyleMode.NORMAL)
-        .systemMaterial(controlMaterial())
+        .attributeModifier(secondaryGlass)
         .onClick(() => {
           if (this.failedPage > 0) {
             this.loadPage(this.failedPage)
@@ -155,9 +153,7 @@ export struct ScActivityTab {
           (this.filtered ? $r('app.string.second_class_no_match') : $r('app.string.second_class_no_activity')))
           .fontSize(16).fontColor($r('sys.color.font_secondary')).textAlign(TextAlign.Center)
         Button(this.filtered ? $r('app.string.second_class_reset') : $r('app.string.refresh'))
-          .fontColor($r('app.color.main_color'))
-          .buttonStyle(ButtonStyleMode.NORMAL)
-          .systemMaterial(controlMaterial())
+          .attributeModifier(secondaryGlass)
           .onClick(() => this.filters.reset())
       }
     }

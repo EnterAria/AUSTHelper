@@ -2,7 +2,7 @@ import { HdsNavigation, HdsNavigationTitleMode, hdsMaterial, ScrollEffectType, T
 import { ColorMetrics, SymbolGlyphModifier } from '@kit.ArkUI'
 import { AvatarState, avatarState } from '../util/Avatar'
 import { windowsUtil } from '../util/WindowsUtil'
-import { controlMaterial, pageEndOffset } from './LightStyles'
+import { pageEndOffset, secondaryGlass } from './LightStyles'
 
 function accessibleLabel(ui: UIContext, label: ResourceStr): string {
   if (typeof label === 'string') {
@@ -105,8 +105,7 @@ struct CampusHeading {
         }
         .width(40).height(40)
         .accessibilityText(accessibleLabel(this.getUIContext(), item.value))
-        .buttonStyle(ButtonStyleMode.NORMAL)
-        .systemMaterial(controlMaterial())
+        .attributeModifier(secondaryGlass)
         .enabled(item.isEnabled ?? true)
         .onClick(() => item.action?.())
       }, (item: NavigationMenuItem) => JSON.stringify(item.value) + String(item.isEnabled))
@@ -119,8 +118,7 @@ struct CampusHeading {
           }
         }
         .width(42).height(42)
-        .buttonStyle(ButtonStyleMode.NORMAL)
-        .systemMaterial(controlMaterial())
+        .attributeModifier(secondaryGlass)
         .accessibilityText($r('app.string.campus_tab_account'))
         .onClick(() => this.onAccount())
       }
@@ -308,9 +306,9 @@ export struct CampusSection {
               }
             }
           }
-          .padding({ left: 6, right: 2 })
+          .padding({ left: 14, right: 12 })
           .constraintSize({ minHeight: 36 })
-          .backgroundColor(Color.Transparent)
+          .attributeModifier(secondaryGlass)
           .accessibilityText(this.action)
           .onClick(() => this.onAction())
         }

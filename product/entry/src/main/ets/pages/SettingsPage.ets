@@ -5,7 +5,7 @@ import { promptAction } from '@kit.ArkUI'
 import { academicProgressShareData, indexNavigation, indexPathStack, SettingsData, settingsData } from '../util/ShareData'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { preferencesUtil } from 'preference'
-import { listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { destructiveGlass, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
 import { AvatarButton } from '../component/AvatarButton'
 
 @Builder
@@ -162,11 +162,10 @@ struct SettingsPage {
         }
         if (this.hasStudentData) {
           ListItem() {
-            Button($r('app.string.logoff'), { type: ButtonType.Normal })
-              .fontColor($r('sys.color.warning'))
-              .attributeModifier(listCardMod)
+            Button($r('app.string.logoff'))
+              .attributeModifier(destructiveGlass)
               .width('100%')
-              .height(54)
+              .height(48)
               .onClick(() => this.signOut())
           }
         }

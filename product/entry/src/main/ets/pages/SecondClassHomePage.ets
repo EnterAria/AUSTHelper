@@ -4,7 +4,7 @@ import { indexPathStack } from '../util/ShareData'
 import { ScActivityRoute } from '../util/SecondClassShare'
 import { PageDestination } from '../component/PageDestination'
 import { LoginPrompt } from '../component/LoginPrompt'
-import { controlMaterial, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { pageBodyMod, pageEndOffset, primaryGlass, secondaryGlass } from '../component/LightStyles'
 import { CampusRow, CampusTint, CAMPUS_TITLE_HEIGHT, campusTopInset, TAB_CLEARANCE } from '../component/CampusLayout'
 import { ActivityFilterBar, ActivityFilters } from '../component/SecondClassFilters'
 import { ScActivityTab } from '../component/SecondClassActivities'
@@ -86,10 +86,8 @@ export struct SecondClassHomePage {
       .fontSize(15)
       .height(38)
       .layoutWeight(1)
-      .buttonStyle(ButtonStyleMode.NORMAL)
-      .fontColor(this.selection === tab ? Color.White : $r('app.color.text_color'))
-      .backgroundColor(this.selection === tab ? $r('app.color.agenda_surface') : Color.Transparent)
-      .systemMaterial(controlMaterial(this.selection === tab))
+      .attributeModifier(this.selection === tab ? primaryGlass : secondaryGlass)
+      .fontWeight(this.selection === tab ? FontWeight.Bold : FontWeight.Medium)
       .onClick(() => {
         this.selection = tab
       })

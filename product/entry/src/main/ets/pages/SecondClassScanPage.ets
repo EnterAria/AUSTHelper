@@ -4,7 +4,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { ScActionResult, ScScanInfo, parseScScanValue, scClient } from 'core';
 import { globalContext } from '../entryability/EntryAbility';
 import { showToast } from '../util/ToolsUtil';
-import { riseIn, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { pageBodyMod, pageEndOffset, primaryGlass, riseIn } from '../component/LightStyles'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 
 const SCAN_CANCEL_ERROR: number = 1000500002
@@ -108,18 +108,18 @@ struct SecondClassScanPage {
           Button({ type: ButtonType.Capsule }) {
             Row({ space: 8 }) {
               if (this.isScanning || this.isSubmitting) {
-                LoadingProgress().size({ width: 20, height: 20 }).color(Color.White)
+                LoadingProgress().size({ width: 20, height: 20 }).color($r('app.color.main_color'))
               }
               Text(this.hasResult ?
               $r('app.string.second_class_scan_again') : $r('app.string.second_class_scan_start'))
                 .fontSize(17)
-                .fontColor(Color.White)
+                .fontColor($r('app.color.main_color'))
             }.justifyContent(FlexAlign.Center)
           }
+          .attributeModifier(primaryGlass)
           .width(220)
           .height(48)
           .enabled(!this.isScanning && !this.isSubmitting)
-          .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
           .onClick(() => {
             this.startScan()
           })
