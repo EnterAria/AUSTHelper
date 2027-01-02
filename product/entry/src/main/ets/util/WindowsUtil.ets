@@ -35,7 +35,7 @@ export class WindowsUtil {
     try {
       await this.windowClass?.setWindowSystemBarProperties({
         statusBarColor: '#00000000',
-        isStatusBarLightIcon: mode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK
+        statusBarContentColor: mode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK ? '#FFFFFFFF' : '#FF000000'
       })
     } catch {
       austLogger.addLog('WindowsUtil', 'Status bar style unavailable')
