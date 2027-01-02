@@ -4,8 +4,9 @@ import { globalContext } from '../entryability/EntryAbility'
 import { indexPathStack } from '../util/ShareData'
 import { openScFile, ScWorkRoute } from '../util/SecondClassShare'
 import { showToast } from '../util/ToolsUtil'
-import { PageDestination, pageStartOffset } from '../component/PageDestination'
-import { listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { PageDestination } from '../component/PageDestination'
+import { SecondClassActionList } from '../component/SecondClassActionList'
+import { controlMaterial, listCardMod, pageBodyMod } from '../component/LightStyles'
 import { ScLoading } from '../component/SecondClassLoading'
 
 @Builder
@@ -144,61 +145,71 @@ struct SecondClassWorkPage {
   }
 
   @Builder
-  private form() {
-    List({ space: 14 }) {
-      ListItem() {
-        Column({ space: 14 }) {
-          Text(this.detail.name).fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_color'))
+  private workActions() {
+    if (this.busy) {
+      LoadingProgress().size({ width: 40, height: 40 })
+    } else {
+      if (this.editing) {
+        Button($r('app.string.sc_work_add'))
+          .layoutWeight(1).height('100%')
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .fontColor($r('app.color.main_color'))
+          .backgroundColor(Color.Transparent)
+          .systemMaterial(controlMaterial())
+          .enabled(this.files.length + this.uploads.length < 9)
+          .onClick(() => this.pick())
+      }
+      Button(this.editing ? $r('app.string.sc_work_submit') : $r('app.string.sc_work_edit'))
+        .layoutWeight(1).height('100%')
+        .buttonStyle(ButtonStyleMode.NORMAL)
+        .fontColor(Color.White)
+        .backgroundColor($r('app.color.agenda_surface'))
+        .systemMaterial(controlMaterial(true))
+        .enabled(!this.editing || (this.text.trim().length > 0 && this.text.length <= 300))
+        .onClick(() => {
           if (this.editing) {
-            TextArea({ text: this.text, placeholder: $r('app.string.sc_work_body') })
-              .constraintSize({ minHeight: 148, maxHeight: 300 })
-              .fontSize(16).enabled(!this.busy)
-              .onChange((text: string) => {
-                this.text = text
-              })
-            Text(this.text.length + ' / 300').fontSize(13).width('100%').textAlign(TextAlign.End)
-              .fontColor(this.text.length > 300 ? $r('app.color.activity_destructive') : $r('sys.color.font_secondary'))
-            Text($r('app.string.sc_work_limit')).fontSize(13).fontColor($r('sys.color.font_secondary'))
+            this.confirm()
           } else {
-            Text(this.text).fontSize(16).fontColor($r('app.color.text_color')).copyOption(CopyOptions.LocalDevice)
+            this.editing = true
           }
+        })
+    }
+  }
+
+  @Builder
+  private form() {
+    ListItem() {
+      Column({ space: 14 }) {
+        Text(this.detail.name).fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_color'))
+        if (this.editing) {
+          TextArea({ text: this.text, placeholder: $r('app.string.sc_work_body') })
+            .constraintSize({ minHeight: 148, maxHeight: 300 })
+            .fontSize(16).enabled(!this.busy)
+            .onChange((text: string) => {
+              this.text = text
+            })
+          Text(this.text.length + ' / 300').fontSize(13).width('100%').textAlign(TextAlign.End)
+            .fontColor(this.text.length > 300 ? $r('app.color.activity_destructive') : $r('sys.color.font_secondary'))
+          Text($r('app.string.sc_work_limit')).fontSize(13).fontColor($r('sys.color.font_secondary'))
+        } else {
+          Text(this.text).fontSize(16).fontColor($r('app.color.text_color')).copyOption(CopyOptions.LocalDevice)
+        }
+      }.alignItems(HorizontalAlign.Start).padding(18).width('100%').attributeModifier(listCardMod)
+    }
+    if (this.files.length || this.uploads.length) {
+      ListItem() {
+        Column({ space: 8 }) {
+          Text($r('app.string.sc_work_attachment')).fontSize(17).fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_color'))
+          ForEach(this.files, (item: ScAttachment, index: number) => {
+            this.fileRow(item.name, item.url, index)
+          }, (item: ScAttachment, index: number) => index + ':' + item.url)
+          ForEach(this.uploads, (item: ScUpload, index: number) => {
+            this.fileRow(item.name, '', index)
+          }, (item: ScUpload, index: number) => index + ':' + item.path)
         }.alignItems(HorizontalAlign.Start).padding(18).width('100%').attributeModifier(listCardMod)
       }
-      if (this.editing || this.files.length) {
-        ListItem() {
-          Column({ space: 8 }) {
-            Text($r('app.string.sc_work_attachment')).fontSize(17).fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.text_color'))
-            ForEach(this.files, (item: ScAttachment, index: number) => {
-              this.fileRow(item.name, item.url, index)
-            }, (item: ScAttachment, index: number) => index + ':' + item.url)
-            ForEach(this.uploads, (item: ScUpload, index: number) => {
-              this.fileRow(item.name, '', index)
-            }, (item: ScUpload, index: number) => index + ':' + item.path)
-            if (this.editing && this.files.length + this.uploads.length < 9) {
-              Button($r('app.string.sc_work_add'))
-                .buttonStyle(ButtonStyleMode.NORMAL).fontColor($r('app.color.main_color'))
-                .width('100%').height(44).enabled(!this.busy).onClick(() => this.pick())
-            }
-          }.alignItems(HorizontalAlign.Start).padding(18).width('100%').attributeModifier(listCardMod)
-        }
-      }
     }
-    .padding({ left: 16, right: 16 }).width('100%').layoutWeight(1)
-    .contentStartOffset(pageStartOffset()).contentEndOffset(16).clip(true)
-    Row() {
-      if (this.busy) {
-        LoadingProgress().size({ width: 40, height: 40 })
-      } else if (this.editing) {
-        Button($r('app.string.sc_work_submit')).height(48).width('100%')
-          .enabled(this.text.trim().length > 0 && this.text.length <= 300).onClick(() => this.confirm())
-      } else {
-        Button($r('app.string.sc_work_edit')).height(48).width('100%').onClick(() => {
-          this.editing = true
-        })
-      }
-    }.width('100%').constraintSize({ maxWidth: 480 }).justifyContent(FlexAlign.Center)
-    .padding({ top: 10, left: 18, right: 18, bottom: pageEndOffset(12) })
   }
 
   build() {
@@ -226,7 +237,10 @@ struct SecondClassWorkPage {
           Text($r('app.string.acquisition_failed')).margin(12)
           Button($r('app.string.retry')).onClick(() => this.load())
         } else {
-          this.form()
+          SecondClassActionList({
+            actions: (): void => this.workActions(),
+            items: (): void => this.form()
+          })
         }
       }.width('100%').justifyContent(FlexAlign.Center).attributeModifier(pageBodyMod)
     }

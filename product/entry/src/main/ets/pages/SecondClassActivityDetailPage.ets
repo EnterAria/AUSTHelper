@@ -3,9 +3,10 @@ import { showToast } from '../util/ToolsUtil'
 import { openScFile, ScActivityRoute, ScWorkRoute, scEnrolled, scEnrollmentLabel, scTimeRange } from '../util/SecondClassShare'
 import { indexPathStack } from '../util/ShareData'
 import { ScActivitySummary } from '../component/ScActivitySummary'
-import { PageDestination, pageStartOffset } from '../component/PageDestination'
+import { PageDestination } from '../component/PageDestination'
+import { SecondClassActionList } from '../component/SecondClassActionList'
 import { ScLoading } from '../component/SecondClassLoading'
-import { controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset } from '../component/LightStyles'
+import { controlMaterial, floatingMaterial, listCardMod, pageBodyMod } from '../component/LightStyles'
 
 @Builder
 export function secondClassActivityDetailBuilder() {
@@ -413,62 +414,82 @@ struct SecondClassActivityDetailPage {
 
   @Builder
   private actionBar() {
-    Row({ space: 12 }) {
-      if (!this.loggedIn) {
-        Button($r('app.string.second_class_login_title'))
-          .layoutWeight(1).height(48)
+    if (!this.loggedIn) {
+      Button($r('app.string.second_class_login_title'))
+        .layoutWeight(1).height('100%')
+        .buttonStyle(ButtonStyleMode.NORMAL)
+        .backgroundColor(Color.Transparent)
+        .systemMaterial(controlMaterial())
+        .fontColor($r('app.color.main_color'))
+        .onClick(() => this.login())
+    } else {
+      if (this.canCancel()) {
+        Button($r('app.string.second_class_cancel_enroll'))
+          .layoutWeight(1).height('100%')
           .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(Color.Transparent)
+          .systemMaterial(controlMaterial())
+          .fontColor($r('app.color.activity_destructive'))
+          .onClick(() => {
+            this.cancelReason = ''
+            this.cancelDialogVisible = true
+          })
+      }
+      if (this.canScan()) {
+        Button($r('app.string.second_class_scan'))
+          .layoutWeight(1).height('100%')
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(Color.Transparent)
           .systemMaterial(controlMaterial())
           .fontColor($r('app.color.main_color'))
-          .onClick(() => this.login())
-      } else {
-        if (this.canCancel()) {
-          Button($r('app.string.second_class_cancel_enroll'))
-            .layoutWeight(1).height(48)
-            .buttonStyle(ButtonStyleMode.NORMAL)
-            .systemMaterial(controlMaterial())
-            .fontColor($r('app.color.activity_destructive'))
-            .onClick(() => {
-              this.cancelReason = ''
-              this.cancelDialogVisible = true
+          .onClick(() => {
+            this.needsRefresh = true
+            indexPathStack.pushPathByName('secondClassScan', this.detail.id)
+          })
+      } else if (!this.enrollmentBlock()) {
+        Button($r('app.string.second_class_enroll'))
+          .layoutWeight(1).height('100%')
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(Color.Transparent)
+          .systemMaterial(controlMaterial())
+          .fontColor($r('app.color.main_color'))
+          .onClick(() => {
+            this.getUIContext().showAlertDialog({
+              title: $r('app.string.second_class_enroll'),
+              message: this.detail.name,
+              primaryButton: { value: $r('app.string.cancel'), action: () => {} },
+              secondaryButton: { value: $r('app.string.sure'), action: () => this.updateEnrollment(false) }
             })
-        }
-        if (this.canScan()) {
-          Button($r('app.string.second_class_scan'))
-            .layoutWeight(1).height(48)
-            .buttonStyle(ButtonStyleMode.NORMAL)
-            .systemMaterial(controlMaterial())
-            .fontColor($r('app.color.main_color'))
-            .onClick(() => {
-              this.needsRefresh = true
-              indexPathStack.pushPathByName('secondClassScan', this.detail.id)
-            })
-        } else if (!this.enrollmentBlock()) {
-          Button($r('app.string.second_class_enroll'))
-            .layoutWeight(1).height(48)
-            .buttonStyle(ButtonStyleMode.NORMAL)
-            .systemMaterial(controlMaterial())
-            .fontColor($r('app.color.main_color'))
-            .onClick(() => {
-              this.getUIContext().showAlertDialog({
-                title: $r('app.string.second_class_enroll'),
-                message: this.detail.name,
-                primaryButton: { value: $r('app.string.cancel'), action: () => {} },
-                secondaryButton: { value: $r('app.string.sure'), action: () => this.updateEnrollment(false) }
-              })
-            })
-        }
+          })
       }
     }
-    .enabled(!this.operating)
-    .constraintSize({ maxWidth: 420 })
-    .width('100%')
-    .padding({ top: 12, left: 20, right: 20, bottom: pageEndOffset(12) })
-    .bindSheet(this.cancelDialogVisible!!, this.cancelSheet(), {
-      title: { title: $r('app.string.second_class_cancel_enroll') },
-      height: SheetSize.FIT_CONTENT,
-      systemMaterial: floatingMaterial()
-    })
+  }
+
+  @Builder
+  private detailItems() {
+    ListItem() {
+      ScActivitySummary({ activity: this.detail, detailed: true })
+    }
+    ListItem() {
+      this.information()
+    }
+    ListItem() {
+      this.tools()
+    }
+    if (this.detail.introduce.trim()) {
+      ListItem() {
+        Column({ space: 10 }) {
+          Text($r('app.string.second_class_intro'))
+            .fontSize(17).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_color'))
+          Text(this.detail.introduce.trim()).fontSize(15).lineHeight(24)
+            .fontColor($r('app.color.text_color'))
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding(18)
+        .attributeModifier(listCardMod)
+      }
+    }
   }
 
   build() {
@@ -506,46 +527,19 @@ struct SecondClassActivityDetailPage {
               })
           }
         } else {
-          Column() {
-            List({ space: 14 }) {
-              ListItem() {
-                ScActivitySummary({ activity: this.detail, detailed: true })
-              }
-              ListItem() {
-                this.information()
-              }
-              ListItem() {
-                this.tools()
-              }
-              if (this.detail.introduce.trim()) {
-                ListItem() {
-                  Column({ space: 10 }) {
-                    Text($r('app.string.second_class_intro'))
-                      .fontSize(17).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_color'))
-                    Text(this.detail.introduce.trim()).fontSize(15).lineHeight(24)
-                      .fontColor($r('app.color.text_color'))
-                  }
-                  .alignItems(HorizontalAlign.Start)
-                  .width('100%')
-                  .padding(18)
-                  .attributeModifier(listCardMod)
-                }
-              }
-            }
-            .width('100%').layoutWeight(1).clip(true)
-            .padding({ left: 16, right: 16 })
-            .contentStartOffset(pageStartOffset())
-            .contentEndOffset(this.hasActions() ? 16 : pageEndOffset(16))
-            .scrollBar(BarState.Off)
-
-            if (this.hasActions()) {
-              Column() {
-                this.actionBar()
-              }.width('100%').backgroundColor($r('app.color.card_back_color'))
-            }
-          }.width('100%').height('100%')
+          SecondClassActionList({
+            showActions: this.hasActions(),
+            actionsEnabled: !this.operating,
+            actions: (): void => this.actionBar(),
+            items: (): void => this.detailItems()
+          })
         }
       }.width('100%').attributeModifier(pageBodyMod)
+      .bindSheet(this.cancelDialogVisible!!, this.cancelSheet(), {
+        title: { title: $r('app.string.second_class_cancel_enroll') },
+        height: SheetSize.FIT_CONTENT,
+        systemMaterial: floatingMaterial()
+      })
     }
   }
 }
