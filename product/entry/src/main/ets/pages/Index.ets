@@ -395,6 +395,12 @@ struct Index {
   build() {
     WithTheme({ theme: austTheme }) {
       Stack({ alignContent: Alignment.Top }) {
+        // 仅底色向上延伸，让导航和交互控件按系统安全区布局。
+        Column()
+          .width('100%').height('100%')
+          .backgroundColor($r('app.color.start_window_background'))
+          .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
+          .hitTestBehavior(HitTestMode.None)
         if (windowsUtil.isPC) {
           DecorBar().zIndex(2)
         }
@@ -420,8 +426,6 @@ struct Index {
           .height('100%').width('100%')
         }
       }
-      .backgroundColor($r('app.color.start_window_background'))
-      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
     }
   }
 }
