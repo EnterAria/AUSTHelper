@@ -43,6 +43,7 @@ private enum Vault {
 
 @MainActor @Observable
 final class Account {
+    private static let bundledKey = (Bundle.main.object(forInfoDictionaryKey: "AUSTMobileJwKey") as? String)?.trimmed.nonempty
     let service: Service
     private(set) var session: Session?
     private(set) var expired = false
@@ -52,6 +53,7 @@ final class Account {
     private var renewal: Task<Session, Error>?
 
     var signedIn: Bool { session != nil && !expired }
+    var allowsKeyEntry: Bool { service == .academic && Self.bundledKey == nil }
     var automatic: Bool { session?.savedPassword != nil }
     var owner: UUID? { session?.owner }
 
@@ -59,21 +61,27 @@ final class Account {
         self.service = service
         do {
             session = try Vault.load(Session.self, service.rawValue)
-            if service == .academic { hasKey = try Vault.load(String.self, "mobile-key") != nil }
+            if allowsKeyEntry { hasKey = try Vault.load(String.self, "mobile-key")?.trimmed.nonempty != nil }
         } catch {
             storageError = ServiceError.storage.localizedDescription
         }
     }
 
+    private func loginKey(_ input: String = "") throws -> String {
+        guard service == .academic else { return "" }
+        if let key = Self.bundledKey ?? input.trimmed.nonempty { return key }
+        return try Vault.load(String.self, "mobile-key")?.trimmed ?? ""
+    }
+
     func login(_ account: String, password: String, remember: Bool, inputKey: String) async throws {
         resetRequests()
         let request = revision
-        let key = try service == .academic ? inputKey.trimmed.nonempty ?? Vault.load(String.self, "mobile-key") ?? "" : ""
+        let key = try loginKey(inputKey)
         var next = try await service.login(account: account, password: password, key: key)
         try check(request)
         if let session, session.account == account { next.owner = session.owner }
         next.savedPassword = remember ? password : nil
-        if service == .academic && !inputKey.trimmed.isEmpty {
+        if allowsKeyEntry && !inputKey.trimmed.isEmpty {
             try Vault.save(key, "mobile-key")
             hasKey = true
         }
@@ -130,7 +138,7 @@ final class Account {
         let task = Task { () throws -> Session in
             defer { if revision == request { renewal = nil } }
             do {
-                let key = try service == .academic ? Vault.load(String.self, "mobile-key") ?? "" : ""
+                let key = try loginKey()
                 var next = try await service.login(account: old.account, password: password, key: key)
                 try check(request)
                 next.owner = old.owner

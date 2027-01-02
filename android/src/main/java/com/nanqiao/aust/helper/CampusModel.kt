@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import java.io.File
+import java.io.FileNotFoundException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,7 +37,13 @@ private fun login(service: Service, user: String, password: String, key: String)
     Service.Activities -> ActivityApi("").login(user, password)
 }
 
-class Account(val service: Service, private val vault: Vault) {
+private fun Context.academicKey(): String = try {
+    assets.open("aust-jw.txt").bufferedReader().use { it.readText().trim() }
+} catch (_: FileNotFoundException) {
+    ""
+}
+
+class Account(val service: Service, private val vault: Vault, private val bundledKey: String = "") {
     private var data by mutableStateOf(AccountData())
     private var revision = 0L
     private val renewal = Mutex()
@@ -46,6 +53,7 @@ class Account(val service: Service, private val vault: Vault) {
     val owner get() = session?.owner
     val signedIn get() = session != null && !expired
     val hasKey get() = data.loginKey.isNotEmpty()
+    val allowsKeyEntry get() = service == Service.Academic && bundledKey.isEmpty()
 
     suspend fun restore() {
         data = withContext(Dispatchers.IO) { vault.account(service) }
@@ -63,8 +71,8 @@ class Account(val service: Service, private val vault: Vault) {
 
     suspend fun signIn(user: String, password: String, remember: Boolean, inputKey: String) {
         val expected = ++revision
-        val key = if (service == Service.Academic) inputKey.trim().ifEmpty { data.loginKey } else ""
-        val fresh = withContext(Dispatchers.IO) { login(service, user, password, key) }
+        val key = if (allowsKeyEntry) inputKey.trim().ifEmpty { data.loginKey } else ""
+        val fresh = withContext(Dispatchers.IO) { login(service, user, password, bundledKey.ifEmpty { key }) }
         renewal.withLock {
             if (revision != expected) throw CancellationException()
             val owner = session?.takeIf { it.account == user }?.owner ?: fresh.owner
@@ -94,7 +102,8 @@ class Account(val service: Service, private val vault: Vault) {
             throw Expired()
         }
         try {
-            val next = withContext(Dispatchers.IO) { login(service, current.account, password, data.loginKey) }
+            val key = bundledKey.ifEmpty { data.loginKey }
+            val next = withContext(Dispatchers.IO) { login(service, current.account, password, key) }
                 .copy(owner = current.owner, password = password)
             if (revision != expected) throw CancellationException()
             store(data.copy(session = next))
@@ -126,7 +135,7 @@ class Account(val service: Service, private val vault: Vault) {
 
 class CampusModel(private val app: Application) : AndroidViewModel(app) {
     private val vault = Vault(app)
-    val academic = Account(Service.Academic, vault)
+    val academic = Account(Service.Academic, vault, app.academicKey())
     val activities = Account(Service.Activities, vault)
     var ready by mutableStateOf(false)
         private set

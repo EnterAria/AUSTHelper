@@ -32,7 +32,8 @@ export struct PageDestination {
       CampusFrame({ title: this.title, menus: this.menus, header: this.header }) {
         this.body()
       }
-    } else if (canIUse('SystemCapability.UIDesign.HDSComponent.Core')) {
+    // HDS 子页的 bottomBuilder 在短列表下可能收不到点击，交互式筛选栏由 StandardPage 置顶。
+    } else if (!this.header && canIUse('SystemCapability.UIDesign.HDSComponent.Core')) {
       HdsNavDestination() {
         this.body()
       }
@@ -40,10 +41,9 @@ export struct PageDestination {
         avoidLayoutSafeArea: true,
         content: {
           title: { mainTitle: this.title },
-          menu: { value: this.menuItems() },
-          bottomBuilder: this.header ? { builder: this.header.builder, height: this.header.height } : undefined
+          menu: { value: this.menuItems() }
         },
-        style: immersiveTitleStyle(this.header !== undefined)
+        style: immersiveTitleStyle()
       })
       .onShown(() => this.onShown())
       .onHidden(() => this.onHidden())

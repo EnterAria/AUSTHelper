@@ -52,7 +52,7 @@ struct ScorePage {
   @Local isLoading: boolean = false
   @Local isFail: boolean = false
   @Local showShare: boolean = false
-  @Local termOptions: SelectOption[] = []
+  @Local termOptions: SelectOption[] = [{ value: $r('app.string.score_all_terms') }]
   @Local currentTermIndex: number = 0
   @Local query: string = ''
   @Local results: ScoreResults = new ScoreResults()
@@ -160,6 +160,7 @@ struct ScorePage {
           this.applyFilter(true)
         })
       Select(this.termOptions)
+        .enabled(this.termOptions.length > 1)
         .font({ size: 14, weight: FontWeight.Medium })
         .selected(this.currentTermIndex)
         .value(this.termOptions[this.currentTermIndex].value)
@@ -178,8 +179,7 @@ struct ScorePage {
   build() {
     PageDestination({
       title: $r('app.string.transcript'),
-      header: this.scoreList.length > 0 ?
-        { builder: (): void => this.filters(), height: SCORE_HEADER_HEIGHT } : undefined,
+      header: { builder: (): void => this.filters(), height: SCORE_HEADER_HEIGHT },
       menus: [
         {
           value: $r('app.string.refresh'),
@@ -255,7 +255,7 @@ struct ScorePage {
       .width('100%')
       .attributeModifier(pageBodyMod)
       .padding({
-        top: this.scoreList.length > 0 && (this.isLoading || this.isFail) ? pageStartOffset() + SCORE_HEADER_HEIGHT : 0,
+        top: this.results.count === 0 || this.isLoading || this.isFail ? pageStartOffset() + SCORE_HEADER_HEIGHT : 0,
         left: 16, right: 16
       })
       .justifyContent(FlexAlign.Center)

@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TimetableGrid: View {
     @Environment(CampusModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 68
     let schedule: Schedule
     @Binding var week: Int
@@ -57,7 +56,7 @@ struct TimetableGrid: View {
             guard abs(delta.width) > 60, abs(delta.width) > abs(delta.height) * 2 else { return }
             let target = week + (delta.width < 0 ? 1 : -1)
             guard (1...schedule.semester.weekCount).contains(target) else { return }
-            withAnimation(reduceMotion ? nil : .snappy) { week = target }
+            week = target
         })
     }
 

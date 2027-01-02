@@ -64,7 +64,8 @@ private fun WeekBrowser(table: Schedule, model: CampusModel, list: Boolean) {
                 enabled = pager.currentPage > 0) {
                 Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.previous_week))
             }
-            Picker("", pager.currentPage + 1, (1..term.weeks).toList(), { context.getString(R.string.week, it) }) {
+            Picker("", pager.currentPage + 1, (1..term.weeks).toList(),
+                { context.getString(R.string.week, it) }, centerLabel = true) {
                 scope.launch { pager.scrollToPage(it - 1) }
             }
             IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },

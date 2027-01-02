@@ -39,8 +39,19 @@ adb install -r "$(find build/outputs/apk/debug -name '*.apk' -print -quit)"
 adb install -r "$(find build/outputs/apk/androidTest -name '*.apk' -print -quit)"
 package=com.nanqiao.aust.helper
 adb shell cmd locale set-app-locales "$package" --user 0 --locales zh-Hans-CN
-# Run the dialog/IME scenario in its own app process to isolate window and focus state.
+current_focus() {
+    adb shell dumpsys window | sed -n '/mCurrentFocus=/p'
+}
+# A stalled Pixel Launcher can put its system dialog over the next activity.
+clear_launcher_dialog() {
+    case "$1" in
+        *"Not Responding: com.google.android.apps.nexuslauncher"*)
+            adb shell am force-stop com.google.android.apps.nexuslauncher
+            ;;
+    esac
+}
 run_tests() {
+    clear_launcher_dialog "$(current_focus)"
     adb shell am instrument -w -r "$@" "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee build/instrumentation.log
     if ! grep -q 'OK (' build/instrumentation.log; then
         adb exec-out screencap -p >build/previews/test-failure.png
@@ -49,9 +60,12 @@ run_tests() {
     fi
 }
 work_test="$package.DeviceTest#assignmentActionsStayVisibleWhileEditing"
-run_tests -e notClass "$work_test"
+square_test="$package.DeviceTest#squareSearchAndDetail"
+# Start home navigation with a fresh window before the search and dialog IME scenarios.
+run_tests -e configured true -e notClass "$work_test,$square_test"
+run_tests -e class "$square_test"
 run_tests -e class "$work_test"
-for screen in today study account activities timetable exams activity-detail activity-work; do
+for screen in today study account activities login timetable exams activity-detail activity-work; do
     adb exec-out run-as "$package" cat "files/$screen.png" > "build/previews/$screen.png"
     test -s "build/previews/$screen.png"
 done
@@ -69,9 +83,6 @@ unset SMOKE_PASSWORD
 adb install "$smoke_dir/smoke.apk"
 adb shell cmd locale set-app-locales "$package" --user 0 --locales zh-Hans-CN
 # Capture the whole display, including the status bar, in both appearances.
-current_focus() {
-    adb shell dumpsys window | sed -n '/mCurrentFocus=/p'
-}
 capture_release() {
     local mode=$1 screenshot=$2 focus
     adb shell cmd uimode night "$mode"
@@ -82,9 +93,6 @@ capture_release() {
         adb shell pidof "$package" >/dev/null || break
         focus=$(current_focus)
         case "$focus" in
-            *"Not Responding: com.google.android.apps.nexuslauncher"*)
-                adb shell am force-stop com.google.android.apps.nexuslauncher
-                ;;
             *" $package/"*"MainActivity"*)
                 adb exec-out screencap -p >"build/$screenshot.png"
                 if [[ "$(current_focus)" == "$focus" && -s "build/$screenshot.png" ]]; then
@@ -92,6 +100,7 @@ capture_release() {
                     return 0
                 fi
                 ;;
+            *) clear_launcher_dialog "$focus" ;;
         esac
     done
     current_focus

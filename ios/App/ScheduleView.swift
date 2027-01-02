@@ -4,6 +4,7 @@ struct ScheduleView: View {
     @Environment(CampusModel.self) private var model
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var week = 1
+    @State private var displayedSemester: Semester?
     @State private var listMode = false
     @State private var showingPeriods = false
     @State private var selected: StudyEvent?
@@ -22,6 +23,8 @@ struct ScheduleView: View {
                         WeekControls(week: $week, semester: schedule.semester)
                     }
                     .onChange(of: schedule.semester, initial: true) {
+                        guard displayedSemester != schedule.semester else { return }
+                        displayedSemester = schedule.semester
                         week = min(max(1, schedule.semester.week(of: Date())), schedule.semester.weekCount)
                     }
                     .toolbar {
@@ -116,28 +119,29 @@ struct ScheduleView: View {
 
 private struct WeekControls: View {
     @Environment(\.accessibilityReduceTransparency) private var solid
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var week: Int
     let semester: Semester
 
     var body: some View {
         Group {
-            if #available(iOS 26, *), !solid {
-                GlassEffectContainer(spacing: 12) {
-                    controls.buttonStyle(.glass)
-                }
+            if solid {
+                controls.background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+            } else if #available(iOS 26, *) {
+                controls.glassEffect(.regular, in: Capsule())
             } else {
-                controls.buttonStyle(.bordered)
-                    .padding(6)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+                controls.background(.regularMaterial, in: Capsule())
             }
-        }.padding(.vertical, 5)
+        }
+        .padding(.vertical, 4)
     }
 
     private var controls: some View {
-        HStack(spacing: 12) {
-            Button { select(week - 1) } label: { Image(systemName: "chevron.left") }
-                .disabled(week <= 1).accessibilityLabel("上一周")
+        HStack(spacing: 0) {
+            Button { select(week - 1) } label: {
+                Image(systemName: "chevron.backward").frame(width: 48, height: 44).contentShape(Rectangle())
+            }
+            .disabled(week <= 1).accessibilityLabel("上一周")
+            .accessibilityIdentifier("previous-week")
             Menu {
                 Button("回到本周") { select(semester.week(of: Date())) }
                 Picker("选择周次", selection: $week) {
@@ -147,18 +151,34 @@ private struct WeekControls: View {
                     }
                 }
             } label: {
-                HStack {
-                    Text("第 \(week) 周").font(.headline.monospacedDigit())
-                    Image(systemName: "chevron.down").font(.caption)
-                }
+                Text("第 \(week) 周")
+                    .font(.headline.monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 22)
+                    .frame(minWidth: 108, minHeight: 44)
+                    .overlay(alignment: .trailing) {
+                        Image(systemName: "chevron.down").font(.caption.bold())
+                            .foregroundStyle(.secondary).padding(.trailing, 4)
+                    }
+                    .contentShape(Rectangle())
             }
-            Button { select(week + 1) } label: { Image(systemName: "chevron.right") }
-                .disabled(week >= semester.weekCount).accessibilityLabel("下一周")
-        }.controlSize(.large)
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .accessibilityLabel("第 \(week) 周")
+            .accessibilityIdentifier("week-picker")
+            Button { select(week + 1) } label: {
+                Image(systemName: "chevron.forward").frame(width: 48, height: 44).contentShape(Rectangle())
+            }
+            .disabled(week >= semester.weekCount).accessibilityLabel("下一周")
+            .accessibilityIdentifier("next-week")
+        }
+        .font(.body.weight(.semibold))
+        .buttonStyle(.plain)
     }
 
     private func select(_ index: Int) {
-        withAnimation(reduceMotion ? nil : .snappy) { week = max(1, min(index, semester.weekCount)) }
+        week = max(1, min(index, semester.weekCount))
     }
 }
 

@@ -38,14 +38,22 @@ struct RoomsView: View {
                     }
                     results(filters)
                 }
-                .searchable(text: $search, prompt: "教室名称或编号")
+                .scrollDismissesKeyboard(.interactively)
                 .task(id: query) { await loadRooms() }
                 .refreshable { await loadRooms() }
             } else if let error { RetryView(error: error, retry: load) }
             else { ProgressView() }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea(.container))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if model.academic.signedIn {
+                PinnedSearchField(prompt: "教室名称或编号", text: $search)
+            }
+        }
         .navigationTitle("空教室")
         .navigationBarTitleDisplayMode(.inline)
+        .campusTitleBar()
         .task(id: model.academic.signedIn) { await load() }
     }
 

@@ -14,8 +14,8 @@ android {
         applicationId = "com.nanqiao.aust.helper"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2020500
-        versionName = "2.2.5"
+        versionCode = 2020700
+        versionName = "2.2.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
@@ -26,6 +26,9 @@ android {
     }
 
     buildFeatures { compose = true }
+    if (providers.environmentVariable("GITHUB_ACTIONS").isPresent) {
+        sourceSets.getByName("debug").assets.srcDir("src/androidTest/fixtures")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

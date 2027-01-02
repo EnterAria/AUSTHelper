@@ -5,16 +5,21 @@ import android.graphics.Bitmap
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -53,6 +58,10 @@ class DeviceTest {
         }
         compose.waitForIdle()
         val image = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        saveImage(image, file)
+    }
+
+    private fun saveImage(image: Bitmap, file: String) {
         app.openFileOutput("$file.png", 0).use { output ->
             assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, output))
         }
@@ -64,6 +73,22 @@ class DeviceTest {
             .putExtra("destination", destination)
         ActivityScenario.launch<MainActivity>(intent).use {
             capture(label, file)
+            if (destination == "courses") {
+                fun week(index: Int) = compose.onNodeWithText(app.getString(R.string.week, index))
+                val previous = compose.onNodeWithContentDescription(app.getString(R.string.previous_week))
+                val next = compose.onNodeWithContentDescription(app.getString(R.string.next_week))
+                previous.performClick()
+                week(9).assertIsDisplayed()
+                next.performClick()
+                week(10).performClick()
+                week(1).performClick()
+                previous.assertIsNotEnabled()
+                compose.onNodeWithText(app.getString(R.string.home)).performClick()
+                compose.onNodeWithText(app.getString(R.string.timetable)).performClick()
+                week(1).assertIsDisplayed()
+                compose.onNodeWithContentDescription(app.getString(R.string.today)).performClick()
+                week(10).assertIsDisplayed()
+            }
             if (destination == "today") {
                 compose.onNodeWithText(app.getString(R.string.all)).performClick()
                 capture(app.getString(R.string.classes_exams), "study")
@@ -73,9 +98,33 @@ class DeviceTest {
                 compose.onNodeWithText(app.getString(R.string.square)).performClick()
                 capture(app.getString(R.string.activities_hint), "activities")
                 compose.onNodeWithText(app.getString(R.string.home)).performClick()
+                compose.onNodeWithText(app.getString(R.string.activities_short)).performClick()
+                compose.onNodeWithText(app.getString(R.string.activities_hint)).assertIsDisplayed()
+                compose.onNodeWithText(app.getString(R.string.home)).performClick()
                 compose.onNodeWithText(app.getString(R.string.login_academic)).performClick()
+                val password = app.getString(R.string.academic_password)
                 compose.waitUntil(8_000) {
-                    compose.onAllNodesWithText(app.getString(R.string.api_key), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodesWithText(password, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithText(password).assertIsDisplayed()
+                val field = compose.onNodeWithText(app.getString(R.string.api_key))
+                val configured = "aust-jw.txt" in app.assets.list("").orEmpty()
+                if (InstrumentationRegistry.getArguments().getString("configured") == "true") {
+                    assertTrue("Missing login fixture", configured)
+                }
+                if (configured) {
+                    field.assertDoesNotExist()
+                    compose.onNodeWithText(app.getString(R.string.import_key)).assertDoesNotExist()
+                    val submit = compose.onNodeWithText(app.getString(R.string.login))
+                    submit.assertIsNotEnabled()
+                    val sheet = compose.onNode(isDialog())
+                    sheet.assertIsDisplayed()
+                    saveImage(sheet.captureToImage().asAndroidBitmap(), "login")
+                    compose.onNodeWithText(app.getString(R.string.student_id)).performTextInput("fixture")
+                    compose.onNodeWithText(password).performTextInput("sample")
+                    submit.assertIsEnabled()
+                } else {
+                    field.assertExists()
                 }
             }
         }
@@ -169,11 +218,71 @@ class DeviceTest {
         }
     }
 
+    @Test fun squareSearchAndDetail() {
+        val activities = (1..30).map { id ->
+            checkNotNull(CampusActivity.parse(JSONObject().put("id", id.toString()).put("name", "活动 $id")))
+        }
+        var opened = ""
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    CampusTheme {
+                        Surface(Modifier.safeDrawingPadding()) {
+                            ActivityList(0, record = {}, detail = { opened = it }) { filter, _ ->
+                                ActivityPage(activities.filter { it.name.contains(filter.query) }, more = false)
+                            }
+                        }
+                    }
+                }
+            }
+            val field = compose.onNode(hasSetTextAction())
+            val top = field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
+            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(18)
+            assertEquals(top, field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top, 1f)
+            field.performTextInput("24")
+            compose.waitUntil(8_000) {
+                compose.onAllNodesWithText("活动 24").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("活动 24").performScrollTo().assertIsDisplayed().performClick()
+            compose.runOnIdle { assertEquals("24", opened) }
+            compose.onNodeWithContentDescription(app.getString(R.string.clear)).performClick()
+            compose.onNodeWithText("活动 1").performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test fun studySearchStaysPinned() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    CampusTheme {
+                        Surface(Modifier.safeDrawingPadding()) {
+                            StudySearchPage(R.string.search_subject, signedIn = true) { query ->
+                                for (index in 1..50) {
+                                    if (index.toString().contains(query)) Text("课程 $index")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            val field = compose.onNode(hasSetTextAction())
+            val top = field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
+            compose.onNodeWithText("课程 12").performScrollTo().performTouchInput { swipeUp() }
+            compose.onNodeWithText("课程 50").performScrollTo().assertIsDisplayed()
+            assertEquals(top, field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top, 1f)
+            field.performTextInput("24")
+            compose.onNodeWithText("课程 24").assertIsDisplayed()
+            assertEquals(top, field.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top, 1f)
+            compose.onNodeWithContentDescription(app.getString(R.string.clear)).performClick()
+            compose.onNodeWithText("课程 1").assertIsDisplayed()
+        }
+    }
+
     @Test fun nativeScreensAndAccountIsolation() {
         val vault = Vault(app)
         val now = System.currentTimeMillis()
         val monday = LocalDate.now(campusZone).with(java.time.DayOfWeek.MONDAY)
-        val term = Semester("sample", "测试学期", monday.minusWeeks(2).toString(), monday.plusWeeks(5).toString())
+        val term = Semester("sample", "测试学期", monday.minusWeeks(9).toString(), monday.plusWeeks(1).toString())
         val slots = (0..9).map { Period(it + 1, "%02d:00".format(8 + it), "%02d:45".format(8 + it)) }
         val subjects = listOf("高等数学", "大学英语", "数据结构", "线性代数", "计算机网络", "大学物理")
         val lessons = List(12) { index ->

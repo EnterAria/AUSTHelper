@@ -114,7 +114,7 @@ private struct GradeLoader<Content: View>: View {
 
     var body: some View {
         Group {
-            if !model.academic.signedIn {
+            if !model.canShowGrades {
                 SignInPrompt(service: .academic)
             } else if let transcript = model.transcript {
                 content(transcript, failure)
@@ -140,6 +140,7 @@ private struct GradeLoader<Content: View>: View {
 }
 
 struct GradesView: View {
+    @Environment(CampusModel.self) private var model
     @State private var term = ""
     @State private var search = ""
 
@@ -171,11 +172,19 @@ struct GradesView: View {
                     }
                 }
             }
-            .searchable(text: $search, prompt: "搜索课程名")
+            .scrollDismissesKeyboard(.interactively)
             .onChange(of: transcript.terms) { _, terms in if !terms.contains(term) { term = "" } }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea(.container))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if model.canShowGrades {
+                PinnedSearchField(prompt: "搜索课程名", text: $search)
+            }
         }
         .navigationTitle("成绩查询")
         .navigationBarTitleDisplayMode(.inline)
+        .campusTitleBar()
     }
 }
 

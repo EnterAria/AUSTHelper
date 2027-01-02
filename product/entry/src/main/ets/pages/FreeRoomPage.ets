@@ -1,10 +1,12 @@
 import { computeRoomWindows } from 'libauststudy.so'
 import { FreeRoomBuilding, FreeRoomFilterData, FreeRoomItem, LessonTimeItem, network } from 'core'
 import {
-  controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, primaryGlass, riseIn, secondaryGlass
+  controlMaterial, floatingMaterial, listCardMod, pageBodyMod, pageEndOffset, riseIn, secondaryGlass
 } from '../component/LightStyles'
 import { PageDestination, pageStartOffset } from '../component/PageDestination'
 import { globalContext } from '../entryability/EntryAbility'
+
+const ROOM_SEARCH_HEIGHT = 56
 
 interface AvailableRoom {
   id: string
@@ -79,6 +81,7 @@ struct FreeRoomPage {
   @Local private searchFailed: boolean = false
   @Local private days: RoomDay[] = []
   @Local private dateIndex: number = 0
+  private roomScroller: Scroller = new Scroller()
   @Local private buildingIndex: number = 0
   @Local private startUnit: number = 1
   @Local private endUnit: number = 2
@@ -250,7 +253,8 @@ struct FreeRoomPage {
           .accessibilityText(day.date + ' ' + day.weekday)
           .padding(0)
           .layoutWeight(1)
-          .attributeModifier(this.dateIndex === index ? primaryGlass : secondaryGlass)
+          .buttonStyle(ButtonStyleMode.NORMAL)
+          .backgroundColor(this.dateIndex === index ? $r('app.color.glass_accent') : Color.Transparent)
           .onClick(() => {
             if (this.dateIndex !== index) {
               this.dateIndex = index
@@ -314,6 +318,15 @@ struct FreeRoomPage {
         this.periodSelector(true)
         this.periodSelector(false)
       }.width('100%')
+    }
+    .padding(14)
+    .width('100%')
+    .attributeModifier(listCardMod)
+  }
+
+  @Builder
+  private roomSearch() {
+    Row() {
       Search({ value: this.roomName, placeholder: $r('app.string.room_search_hint') })
         .height(42)
         .textFont({ size: 15 })
@@ -322,11 +335,14 @@ struct FreeRoomPage {
         .systemMaterial(controlMaterial())
         .onChange((text: string) => {
           this.roomName = text
+          if (!this.isLoading && this.buildingOptions.length > 0) {
+            this.roomScroller.scrollToIndex(0)
+          }
         })
     }
-    .padding(14)
+    .height(ROOM_SEARCH_HEIGHT)
     .width('100%')
-    .attributeModifier(listCardMod)
+    .padding({ left: 16, right: 16 })
   }
 
   @Builder
@@ -366,6 +382,7 @@ struct FreeRoomPage {
   build() {
     PageDestination({
       title: $r('app.string.free_room_query'),
+      header: { builder: (): void => this.roomSearch(), height: ROOM_SEARCH_HEIGHT },
       onShown: () => {
         if (this.days.length > 0 && this.days[0].date !== formatRoomDate(new Date())) {
           this.loadFilters()
@@ -385,7 +402,7 @@ struct FreeRoomPage {
               })
           }.transition(riseIn())
         } else {
-          List({ space: 10 }) {
+          List({ space: 10, scroller: this.roomScroller }) {
             ListItem() {
               this.filters()
             }
@@ -457,10 +474,9 @@ struct FreeRoomPage {
           }
           .width('100%')
           .height('100%')
-          .contentStartOffset(pageStartOffset())
+          .contentStartOffset(pageStartOffset() + ROOM_SEARCH_HEIGHT)
           .contentEndOffset(pageEndOffset())
           .scrollBar(BarState.Off)
-          .transition(riseIn())
         }
       }
       .padding({ left: 16, right: 16 })

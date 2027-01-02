@@ -137,12 +137,23 @@ fun <T : Any> Load(model: CampusModel, key: Any, service: Service = Service.Acad
 }
 
 @Composable
-fun <T> Picker(label: String, selected: T, choices: List<T>, describe: (T) -> String, onSelect: (T) -> Unit) {
+fun <T> Picker(
+    label: String, selected: T, choices: List<T>, describe: (T) -> String,
+    centerLabel: Boolean = false, onSelect: (T) -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { expanded = true }) {
-            Text(listOf(label, describe(selected)).filter(String::isNotBlank).joinToString(" · "), maxLines = 2)
-            Icon(Icons.Outlined.ArrowDropDown, null)
+            val text = listOf(label, describe(selected)).filter(String::isNotBlank).joinToString(" · ")
+            if (centerLabel) {
+                Box(contentAlignment = Alignment.CenterEnd) {
+                    Text(text, Modifier.padding(horizontal = 20.dp), textAlign = TextAlign.Center, maxLines = 2)
+                    Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(20.dp))
+                }
+            } else {
+                Text(text, maxLines = 2)
+                Icon(Icons.Outlined.ArrowDropDown, null)
+            }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             choices.forEach {

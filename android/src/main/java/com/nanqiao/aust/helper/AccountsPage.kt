@@ -21,13 +21,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import java.io.File
@@ -50,6 +54,26 @@ fun LoginSheet(model: CampusModel, service: Service) {
     var rememberPassword by remember { mutableStateOf(account.session?.password != null) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val focus = LocalFocusManager.current
+    val needsKey = account.allowsKeyEntry && !account.hasKey
+    val canSubmit = user.isNotBlank() && password.isNotEmpty() && (!needsKey || key.isNotBlank())
+    fun submit() {
+        if (working || !canSubmit) return
+        working = true
+        error = null
+        focus.clearFocus()
+        scope.launch {
+            try {
+                model.signIn(service, user, password, rememberPassword, key)
+                key = ""
+                password = ""
+            } catch (e: Exception) {
+                error = context.describe(e)
+            } finally {
+                working = false
+            }
+        }
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -88,22 +112,26 @@ fun LoginSheet(model: CampusModel, service: Service) {
                 }
             }
             OutlinedTextField(user, { user = it }, Modifier.fillMaxWidth(), singleLine = true, enabled = !working,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 label = { Text(stringResource(R.string.student_id)) })
             OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), singleLine = true, enabled = !working,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password,
+                    imeAction = if (account.allowsKeyEntry && showKey) ImeAction.Next else ImeAction.Go),
+                keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Next) }, onGo = { submit() }),
                 visualTransformation = PasswordVisualTransformation(),
                 label = { Text(stringResource(if (service == Service.Academic) R.string.academic_password else R.string.activity_password)) })
-            if (service == Service.Academic) {
+            if (account.allowsKeyEntry) {
                 if (showKey) {
                     OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), singleLine = true, enabled = !working,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                        keyboardActions = KeyboardActions(onGo = { submit() }),
                         visualTransformation = PasswordVisualTransformation(), label = { Text(stringResource(R.string.api_key)) })
                     TextButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !working) {
                         Icon(Icons.Outlined.FileOpen, null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.import_key))
                     }
-                    Subtle(stringResource(R.string.key_hint))
+                    if (needsKey) Subtle(stringResource(R.string.key_hint))
                 } else TextButton(onClick = { showKey = true }, enabled = !working) {
                     Text(stringResource(R.string.update_key))
                 }
@@ -114,23 +142,8 @@ fun LoginSheet(model: CampusModel, service: Service) {
             }
             Subtle(stringResource(R.string.auto_hint))
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(onClick = {
-                working = true
-                error = null
-                scope.launch {
-                    try {
-                        model.signIn(service, user, password, rememberPassword, key)
-                        key = ""
-                        password = ""
-                    } catch (e: Exception) {
-                        error = context.describe(e)
-                    } finally {
-                        working = false
-                    }
-                }
-            }, Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                enabled = !working && user.isNotBlank() && password.isNotEmpty() &&
-                    (service != Service.Academic || account.hasKey || key.isNotBlank())) {
+            Button(onClick = { submit() }, Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                enabled = !working && canSubmit) {
                 if (working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else Text(stringResource(R.string.login))
             }
